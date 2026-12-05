@@ -1,1 +1,306 @@
-15m Window + Target + Entry Price script
+//@version=6
+indicator("15m Window + Target + Entry Price", shorttitle = "15m Combo", overlay = true, max_lines_count = 500)
+
+if timeframe.period != "1"
+    runtime.error("Put this on the 1-minute chart.")
+
+// ═════════ Theme: cream / sage / terracotta ═════════
+color cCream = color.rgb(230, 218, 196)   // E6DAC4
+color cSage  = color.rgb(143, 174, 107)   // 8fae6b
+color cTerra = color.rgb(196, 87, 58)     // c4573a
+color cCell  = color.new(cCream, 85)
+color cHead  = color.new(cCream, 60)
+color clear  = color.new(color.black, 100)
+
+// ═════════ Inputs ═════════
+// 15m window lines
+startCol    = input.color(color.rgb(230, 218, 196), "Start line color", group = "15m Window")
+endCol      = input.color(color.rgb(143, 174, 107), "End line color",   group = "15m Window")
+lineWidth   = input.int(2, "Line width", minval = 1, maxval = 4, group = "15m Window")
+keepHistory = input.bool(false, "Keep previous windows on chart", group = "15m Window")
+
+// Entry price (chart symbol)
+sigLen  = input.int(30, "Volatility lookback (1m bars)", minval = 10, group = "Entry Price")
+spreadC = input.float(2.0, "Spread cushion (cents above fair value)", minval = 0, maxval = 15, group = "Entry Price",
+     tooltip = "Entry price = model fair price + this cushion. Tune it to match what you actually end up paying.")
+
+// Flip average
+lookDays = input.int(7, "Flip average lookback (days)", minval = 1, maxval = 30, group = "Flip Average")
+flipTz   = input.string("America/New_York", "Time zone for the hour", group = "Flip Average")
+
+// Target + est prices
+sym       = input.symbol("COINBASE:BTCUSD", "BTC symbol", group = "Target")
+ethSym    = input.symbol("COINBASE:ETHUSD", "ETH symbol (reference)", group = "Target")
+showExtra = input.bool(true, "Show extra coin column", group = "Target")
+extraSym  = input.symbol("COINBASE:SOLUSD", "Extra coin symbol", group = "Target")
+extraName = input.string("SOL", "Extra coin label", group = "Target")
+sameLen   = input.int(100, "Same-side lookback (15m windows)", minval = 5, maxval = 500, group = "Target")
+aboveCol  = input.color(color.rgb(143, 174, 107), "Above target color", group = "Target")
+belowCol  = input.color(color.rgb(196, 87, 58), "Below target color", group = "Target")
+showLine  = input.bool(true, "Show BTC target line on chart", group = "Target")
+volLen    = input.int(30, "Volatility lookback (1m bars)", minval = 5, maxval = 200, group = "Target")
+volMult   = input.float(1.0, "Volatility multiplier", minval = 0.1, step = 0.1, group = "Target",
+     tooltip = "Raise to make estimates less extreme (more uncertainty), lower to make them more extreme.")
+
+// Table
+tblPosStr = input.string("Top right", "Table position", options = ["Top left", "Top right", "Bottom left", "Bottom right"], group = "Table")
+tblSizeIn = input.string("Tiny", "Table text size", options = ["Tiny", "Small", "Normal"], group = "Table")
+
+tblSize = switch tblSizeIn
+    "Tiny"  => size.tiny
+    "Small" => size.small
+    => size.normal
+
+tblPos = switch tblPosStr
+    "Top left"     => position.top_left
+    "Bottom left"  => position.bottom_left
+    "Bottom right" => position.bottom_right
+    => position.top_right
+
+// ═════════ Helpers ═════════
+// Normal CDF (Abramowitz-Stegun approximation)
+normCdf(float x) =>
+    float k = 1.0 / (1.0 + 0.2316419 * math.abs(x))
+    float poly = k * (0.319381530 + k * (-0.356563782 + k * (1.781477937 + k * (-1.821255978 + k * 1.330274429))))
+    float c = 1.0 - (1.0 / math.sqrt(2.0 * math.pi)) * math.exp(-0.5 * x * x) * poly
+    x >= 0 ? c : 1.0 - c
+
+// Estimated ABOVE price in cents (target section)
+estAboveFn(float price, float openP, float sig1m, float minsLeft) =>
+    float sigRem = nz(sig1m, 0.0) * volMult * math.sqrt(minsLeft)
+    float zz = sigRem > 0 ? math.log(price / openP) / sigRem : (price >= openP ? 10.0 : -10.0)
+    math.max(1.0, math.min(99.0, normCdf(zz) * 100.0))
+
+// "6pm-7pm" style label for an hour 0-23
+hourTxt(int h) =>
+    int h1 = h % 12 == 0 ? 12 : h % 12
+    int nx = (h + 1) % 24
+    int h2 = nx % 12 == 0 ? 12 : nx % 12
+    str.tostring(h1) + (h < 12 ? "am" : "pm") + "-" + str.tostring(h2) + (nx < 12 ? "am" : "pm")
+
+// ═════════ 15m window clock ═════════
+winMs  = 15 * 60 * 1000
+winId  = math.floor(time / winMs)
+newWin = winId != winId[1]
+
+int t15      = time("15")
+int winStart = t15
+int winEnd   = na(t15) ? na : t15 + winMs
+
+// ═════════ 15m window start / end lines ═════════
+var line startLn = na
+var line endLn   = na
+
+if newWin
+    if not keepHistory
+        line.delete(startLn)
+        line.delete(endLn)
+
+    int lnStart = winId * winMs
+    int lnEnd   = lnStart + winMs
+
+    startLn := line.new(lnStart, open, lnStart, open + syminfo.mintick,
+         xloc = xloc.bar_time, extend = extend.both, color = startCol, width = lineWidth)
+    endLn   := line.new(lnEnd, open, lnEnd, open + syminfo.mintick,
+         xloc = xloc.bar_time, extend = extend.both, color = endCol, width = lineWidth)
+
+// ═════════ Entry price + flips (chart symbol) ═════════
+var float barOpen = na
+bool newBar = ta.change(t15) != 0
+if newBar
+    barOpen := open
+
+int elapsed    = na(t15) ? 0 : int((time - t15) / 60000) + 1
+float minLeftE = math.max(15 - elapsed, 0.5)
+
+// Flip counter state (declared up here so the close-out block can read it)
+var int flips    = 0
+var int lastSide = 0
+
+// History of completed windows: hour of day, start time, flips
+var array<int>   wHour  = array.new_int()
+var array<int>   wTime  = array.new_int()
+var array<float> wFlips = array.new_float()
+var int  curHour  = -1
+var int  curStart = 0
+var bool haveWin  = false
+
+// Close out the previous window BEFORE the flip counter resets
+if newBar
+    if haveWin
+        array.push(wHour,  curHour)
+        array.push(wTime,  curStart)
+        array.push(wFlips, flips)
+    haveWin  := true
+    curHour  := hour(time, flipTz)
+    curStart := time
+
+    // Drop windows older than the lookback
+    int cutoff = time - lookDays * 24 * 60 * 60 * 1000
+    while array.size(wTime) > 0 and array.get(wTime, 0) < cutoff
+        array.shift(wHour)
+        array.shift(wTime)
+        array.shift(wFlips)
+
+// Flip counter (crossings of the 15m open)
+if newBar
+    flips    := 0
+    lastSide := 0
+
+int side = na(barOpen) ? 0 : (close > barOpen ? 1 : close < barOpen ? -1 : 0)
+if side != 0
+    if lastSide != 0 and side != lastSide
+        flips += 1
+    lastSide := side
+
+// Fair price -> entry price
+float sigma = ta.stdev(math.log(close / close[1]), sigLen) * close
+float z     = (not na(barOpen) and sigma > 0) ? (close - barOpen) / (sigma * math.sqrt(minLeftE)) : 0.0
+float pUp   = normCdf(z)
+
+float upEntry = math.max(1.0, math.min(99.0, math.round(pUp * 100.0 + spreadC)))
+float dnEntry = math.max(1.0, math.min(99.0, math.round((1.0 - pUp) * 100.0 + spreadC)))
+
+// ═════════ Target + est prices (BTC and extra coin) ═════════
+spotPrice  = request.security(sym, "1", close, lookahead = barmerge.lookahead_off)
+winOpen    = request.security(sym, "15", open, lookahead = barmerge.lookahead_on)
+sigma1m    = request.security(sym, "1", ta.stdev(math.log(close / close[1]), volLen), lookahead = barmerge.lookahead_off)
+
+extraPrice = request.security(extraSym, "1", close, lookahead = barmerge.lookahead_off)
+extraOpen  = request.security(extraSym, "15", open, lookahead = barmerge.lookahead_on)
+extraSigma = request.security(extraSym, "1", ta.stdev(math.log(close / close[1]), volLen), lookahead = barmerge.lookahead_off)
+
+msLeft    = math.max(0, winEnd - timenow)
+mLeft     = math.floor(msLeft / 60000)
+sLeft     = math.floor((msLeft % 60000) / 1000)
+timeStr   = str.format("{0,number,00}:{1,number,00}", mLeft, sLeft)
+minLeftF  = msLeft / 60000.0
+
+// BTC vs target
+diff     = spotPrice - winOpen
+diffPct  = diff / winOpen * 100
+isAbove  = diff >= 0
+stateCol = isAbove ? aboveCol : belowCol
+stateTxt = isAbove ? "ABOVE ▲" : "BELOW ▼"
+
+estAbove = estAboveFn(spotPrice, winOpen, sigma1m, minLeftF)
+estBelow = 100.0 - estAbove
+
+// Extra coin vs its own target
+xDiff     = extraPrice - extraOpen
+xDiffPct  = extraOpen != 0 ? xDiff / extraOpen * 100 : 0.0
+xIsAbove  = xDiff >= 0
+xStateCol = xIsAbove ? aboveCol : belowCol
+xStateTxt = xIsAbove ? "ABOVE ▲" : "BELOW ▼"
+
+xEstAbove = estAboveFn(extraPrice, extraOpen, extraSigma, minLeftF)
+xEstBelow = 100.0 - xEstAbove
+
+// Same-side finish rates (vs ETH): last completed 15m window, 1 = up, 0 = down
+btcUpPrev   = request.security(sym,      "15", close[1] > open[1] ? 1 : 0, lookahead = barmerge.lookahead_off)
+ethUpPrev   = request.security(ethSym,   "15", close[1] > open[1] ? 1 : 0, lookahead = barmerge.lookahead_off)
+extraUpPrev = request.security(extraSym, "15", close[1] > open[1] ? 1 : 0, lookahead = barmerge.lookahead_off)
+
+var array<int> agreeArr      = array.new_int()   // BTC vs ETH
+var array<int> agreeExtraArr = array.new_int()   // Extra vs ETH
+if newWin and not na(btcUpPrev) and not na(ethUpPrev)
+    array.push(agreeArr, btcUpPrev == ethUpPrev ? 1 : 0)
+    if array.size(agreeArr) > sameLen
+        array.shift(agreeArr)
+if newWin and not na(extraUpPrev) and not na(ethUpPrev)
+    array.push(agreeExtraArr, extraUpPrev == ethUpPrev ? 1 : 0)
+    if array.size(agreeExtraArr) > sameLen
+        array.shift(agreeExtraArr)
+
+nWin     = array.size(agreeArr)
+samePct  = nWin > 0 ? array.sum(agreeArr) / nWin * 100.0 : na
+sameTxt  = na(samePct) ? "n/a" : str.tostring(samePct, "0.0") + "% (" + str.tostring(nWin) + ")"
+
+nWinX    = array.size(agreeExtraArr)
+samePctX = nWinX > 0 ? array.sum(agreeExtraArr) / nWinX * 100.0 : na
+sameTxtX = na(samePctX) ? "n/a" : str.tostring(samePctX, "0.0") + "% (" + str.tostring(nWinX) + ")"
+
+// BTC target line
+var line tgtLine = na
+if showLine
+    if barstate.islast
+        line.delete(tgtLine)
+        tgtLine := line.new(winStart, winOpen, winEnd, winOpen, xloc = xloc.bar_time, color = cCream, width = 2, style = line.style_dashed)
+
+plot(winOpen, "Target", color = color.new(cCream, 0), style = plot.style_stepline, linewidth = 1)
+
+// ═════════ One combined table ═════════
+var table tbl = table.new(tblPos, 3, 13, border_width = 1, frame_color = color.new(cCream, 40), frame_width = 1)
+
+if barstate.islast
+    bool upLeads = pUp >= 0.5
+
+    // Average flips for windows in the current hour of day, within the lookback
+    int nowHour = hour(time, flipTz)
+    float sumF = 0.0
+    int cntF = 0
+    if array.size(wHour) > 0
+        for i = 0 to array.size(wHour) - 1
+            if array.get(wHour, i) == nowHour
+                sumF += array.get(wFlips, i)
+                cntF += 1
+    string avgStr = cntF > 0 ? str.tostring(sumF / cntF, "0.00") + "  (" + str.tostring(cntF) + " windows)" : "-"
+
+    // Column 0: labels
+    table.cell(tbl, 0, 0, "Coin",             text_color = color.white, bgcolor = cHead, text_halign = text.align_left, text_size = tblSize)
+    table.cell(tbl, 0, 1, "Target",           text_color = color.white, bgcolor = cCell, text_halign = text.align_left, text_size = tblSize)
+    table.cell(tbl, 0, 2, "Status",           text_color = color.white, bgcolor = cCell, text_halign = text.align_left, text_size = tblSize)
+    table.cell(tbl, 0, 3, "Distance",         text_color = color.white, bgcolor = cCell, text_halign = text.align_left, text_size = tblSize)
+    table.cell(tbl, 0, 4, "Time left",        text_color = color.white, bgcolor = cCell, text_halign = text.align_left, text_size = tblSize)
+    table.cell(tbl, 0, 5, "Est ABOVE",        text_color = color.white, bgcolor = color.new(aboveCol, 40), text_halign = text.align_left, text_size = tblSize)
+    table.cell(tbl, 0, 6, "Est BELOW",        text_color = color.white, bgcolor = color.new(belowCol, 40), text_halign = text.align_left, text_size = tblSize)
+    table.cell(tbl, 0, 7, "Same side as ETH", text_color = color.white, bgcolor = cCell, text_halign = text.align_left, text_size = tblSize)
+
+    // Column 1: BTC
+    table.cell(tbl, 1, 0, "BTC",                                 text_color = color.white, bgcolor = cHead, text_size = tblSize)
+    table.cell(tbl, 1, 1, str.tostring(winOpen, "#,###.00"),     text_color = cCream,      bgcolor = cCell, text_size = tblSize)
+    table.cell(tbl, 1, 2, stateTxt,                              text_color = color.white, bgcolor = stateCol, text_size = tblSize)
+    table.cell(tbl, 1, 3, str.tostring(diff, "+#,###.00;-#,###.00") + " (" + str.tostring(diffPct, "+0.000;-0.000") + "%)", text_color = color.white, bgcolor = stateCol, text_size = tblSize)
+    table.cell(tbl, 1, 4, timeStr,                               text_color = color.white, bgcolor = cCell, text_size = tblSize)
+    table.cell(tbl, 1, 5, str.tostring(estAbove, "0") + "¢",     text_color = color.white, bgcolor = color.new(aboveCol, 40), text_size = tblSize)
+    table.cell(tbl, 1, 6, str.tostring(estBelow, "0") + "¢",     text_color = color.white, bgcolor = color.new(belowCol, 40), text_size = tblSize)
+    table.cell(tbl, 1, 7, sameTxt,                               text_color = cCream,      bgcolor = cCell, text_size = tblSize)
+
+    // Column 2: extra coin
+    if showExtra
+        table.cell(tbl, 2, 0, extraName,                               text_color = color.white, bgcolor = cHead, text_size = tblSize)
+        table.cell(tbl, 2, 1, str.tostring(extraOpen, "#,###.00"),     text_color = cCream,      bgcolor = cCell, text_size = tblSize)
+        table.cell(tbl, 2, 2, xStateTxt,                               text_color = color.white, bgcolor = xStateCol, text_size = tblSize)
+        table.cell(tbl, 2, 3, str.tostring(xDiff, "+#,###.00;-#,###.00") + " (" + str.tostring(xDiffPct, "+0.000;-0.000") + "%)", text_color = color.white, bgcolor = xStateCol, text_size = tblSize)
+        table.cell(tbl, 2, 4, timeStr,                                 text_color = color.white, bgcolor = cCell, text_size = tblSize)
+        table.cell(tbl, 2, 5, str.tostring(xEstAbove, "0") + "¢",      text_color = color.white, bgcolor = color.new(aboveCol, 40), text_size = tblSize)
+        table.cell(tbl, 2, 6, str.tostring(xEstBelow, "0") + "¢",      text_color = color.white, bgcolor = color.new(belowCol, 40), text_size = tblSize)
+        table.cell(tbl, 2, 7, sameTxtX,                                text_color = cCream,      bgcolor = cCell, text_size = tblSize)
+    else
+        for r = 0 to 7
+            table.cell(tbl, 2, r, "", bgcolor = clear)
+
+    // Entry price rows (chart symbol), values span both coin columns
+    table.cell(tbl, 0, 8, "Entry UP", text_color = cSage, text_halign = text.align_left, text_size = tblSize,
+         bgcolor = upLeads ? color.new(cSage, 70) : color.new(color.black, 20))
+    table.cell(tbl, 1, 8, str.tostring(upEntry, "0") + "¢", text_color = color.white, text_size = tblSize,
+         bgcolor = upLeads ? color.new(cSage, 70) : color.new(color.black, 20))
+    table.merge_cells(tbl, 1, 8, 2, 8)
+
+    table.cell(tbl, 0, 9, "Entry DOWN", text_color = cTerra, text_halign = text.align_left, text_size = tblSize,
+         bgcolor = upLeads ? color.new(color.black, 20) : color.new(cTerra, 70))
+    table.cell(tbl, 1, 9, str.tostring(dnEntry, "0") + "¢", text_color = color.white, text_size = tblSize,
+         bgcolor = upLeads ? color.new(color.black, 20) : color.new(cTerra, 70))
+    table.merge_cells(tbl, 1, 9, 2, 9)
+
+    // Flips (crossings of the 15m open)
+    table.cell(tbl, 0, 10, "Flips", text_color = cCream, bgcolor = cCell, text_halign = text.align_left, text_size = tblSize)
+    table.cell(tbl, 1, 10, str.tostring(flips), text_color = color.white, bgcolor = cCell, text_size = tblSize)
+    table.merge_cells(tbl, 1, 10, 2, 10)
+
+    // Avg flips per window at this hour over the lookback
+    table.cell(tbl, 0, 11, "Avg flips / window, " + hourTxt(nowHour) + " (last " + str.tostring(lookDays) + "d)", text_color = cCream, bgcolor = cHead, text_size = tblSize)
+    table.merge_cells(tbl, 0, 11, 2, 11)
+    table.cell(tbl, 0, 12, hourTxt(nowHour), text_color = cCream, bgcolor = color.new(cCream, 75), text_halign = text.align_left, text_size = tblSize)
+    table.cell(tbl, 1, 12, avgStr, text_color = color.white, bgcolor = color.new(cCream, 75), text_size = tblSize)
+    table.merge_cells(tbl, 1, 12, 2, 12)

@@ -8,6 +8,13 @@
 <meta name="description" content="Meet Sensei Sam: a free TradingView indicator that tells you when to enter, wait, or sit out every 15-minute above/below window.">
 <meta property="og:title" content="Sensei Sam | Free 15-Minute Trading Indicator">
 <meta property="og:description" content="He knows when to strike. A free TradingView indicator for 15-minute above/below windows.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://15minstrategy.com/">
+<meta property="og:image" content="https://15minstrategy.com/chart.png">
+<meta property="og:image:alt" content="Sensei Sam running on a live TradingView chart">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://15minstrategy.com/">
+<meta name="theme-color" content="#1e1a14">
 <style>
   :root {
     --bg: #1e1a14;
@@ -113,6 +120,7 @@
   .ind.small textarea.code { height: 140px; }
   .copy { background: var(--panel); color: var(--text); border: 1px solid var(--gold); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
   .ind.star .copy { background: var(--gold); color: #1e1a14; }
+  .copy:disabled { opacity: 0.5; cursor: wait; }
   .copy.done { background: var(--sage) !important; border-color: var(--sage); color: #1e1a14 !important; }
 
   ol.steps { padding-left: 22px; color: var(--muted); }
@@ -140,9 +148,16 @@
   footer img { width: 44px; height: 44px; margin-bottom: 10px; }
   .disclaimer { font-size: 0.85rem; color: var(--muted); }
 
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .scroll q { transition: none; }
+  }
+
   @media (max-width: 640px) {
     h1 { font-size: 2.1rem; }
     nav ul { gap: 12px; }
+    /* keep "Get Sam Free" pinned on the right while the other links scroll under it */
+    nav ul li:last-child { position: sticky; right: 0; background: #1e1a14; padding-left: 10px; box-shadow: -14px 0 12px -2px #1e1a14; }
     .logo-text { display: none; }
     .btn.ghost { margin-left: 0; margin-top: 10px; }
     .contact-box .btn.ghost { margin-left: 0; }
@@ -285,15 +300,15 @@
 
     <div class="shots">
       <div class="shot">
-        <div class="img"><img src="record-1.png" alt="Sensei Sam's table showing his belt, record and bullets dodged" onerror="this.parentNode.textContent='Screenshot coming soon'"></div>
+        <div class="img"><img src="record-1.png" loading="lazy" decoding="async" alt="Sensei Sam's table showing his belt, record and bullets dodged" onerror="this.parentNode.textContent='Screenshot coming soon'"></div>
         <div class="cap"><b>Sam's table</b><span>Belt, all-time record, today's record, and bullets dodged.</span></div>
       </div>
       <div class="shot loss">
-        <div class="img"><img src="record-2.png" alt="A losing day for Sensei Sam" onerror="this.parentNode.textContent='Screenshot coming soon'"></div>
+        <div class="img"><img src="record-2.png" loading="lazy" decoding="async" alt="A losing day for Sensei Sam" onerror="this.parentNode.textContent='Screenshot coming soon'"></div>
         <div class="cap"><b>A bad day</b><span>"Today the market was the teacher. We bow and return tomorrow."</span></div>
       </div>
       <div class="shot win">
-        <div class="img"><img src="record-3.png" alt="A winning day for Sensei Sam" onerror="this.parentNode.textContent='Screenshot coming soon'"></div>
+        <div class="img"><img src="record-3.png" loading="lazy" decoding="async" alt="A winning day for Sensei Sam" onerror="this.parentNode.textContent='Screenshot coming soon'"></div>
         <div class="cap"><b>A good day</b><span>"A good day in the dojo. Tomorrow, we sharpen the blade."</span></div>
       </div>
     </div>
@@ -422,9 +437,9 @@
         <td class="why">So you never miss a call. Free TradingView plans limit how many alerts you can have, so set these two first.</td>
       </tr>
     </table>
-    
-        <div class="shot win" style="max-width:640px;margin:28px auto 0">
-      <div class="img"><img src="sermon.png" alt="Example of Sensei Sam's end-of-day sermon on a TradingView chart" onerror="this.parentNode.textContent='Sermon screenshot coming soon'"></div>
+
+    <div class="shot win" style="max-width:640px;margin:28px auto 0">
+      <div class="img"><img src="sermon.png" loading="lazy" decoding="async" alt="Example of Sensei Sam's end-of-day sermon on a TradingView chart" onerror="this.parentNode.textContent='Sermon screenshot coming soon'"></div>
       <div class="cap"><b>📜 Example: the End-of-Day Sermon</b><span>At midnight, Sam sums up the day: his record, his belt, bullets dodged, and a parting word of wisdom.</span></div>
     </div>
 
@@ -538,17 +553,50 @@
 <script>
   document.getElementById('yr').textContent = new Date().getFullYear();
 
+  // Copies text. Uses the modern clipboard API when it's there, and falls back to
+  // the older "select and copy" method (needed on plain http or older browsers).
+  // If both fail, the text is left selected so the visitor can press Ctrl/Cmd+C.
+  function copyText(text, field) {
+    function legacy() {
+      var el = field;
+      if (!el) {
+        el = document.createElement('textarea');
+        el.value = text;
+        el.setAttribute('readonly', '');
+        el.style.position = 'fixed';
+        el.style.opacity = '0';
+        document.body.appendChild(el);
+      }
+      el.focus();
+      el.select();
+      el.setSelectionRange(0, text.length);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      if (!field) document.body.removeChild(el);
+      return ok ? Promise.resolve() : Promise.reject();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(legacy);
+    }
+    return legacy();
+  }
+
+  function flash(btn, msg, original, cls) {
+    btn.textContent = msg;
+    if (cls) btn.classList.add(cls);
+    setTimeout(function () { btn.textContent = original; if (cls) btn.classList.remove(cls); }, cls ? 2000 : 4000);
+  }
+
   // Email is assembled here so spam bots scanning the page can't read it easily
   var em = ['gabe.berns', 'gmail.com'].join('@');
   document.getElementById('emailText').textContent = em;
   document.getElementById('emailBtn').href = 'mailto:' + em + '?subject=' + encodeURIComponent('Sensei Sam');
   var ce = document.getElementById('copyEmail');
   ce.addEventListener('click', function () {
-    navigator.clipboard.writeText(em).then(function () {
-      ce.textContent = 'Copied!';
-      ce.classList.add('done');
-      setTimeout(function () { ce.textContent = 'Copy Email'; ce.classList.remove('done'); }, 2000);
-    });
+    copyText(em).then(
+      function () { flash(ce, 'Copied!', 'Copy Email', 'done'); },
+      function () { flash(ce, 'Select the email above', 'Copy Email'); }
+    );
   });
 
   var wisdom = [
@@ -565,7 +613,9 @@
   ];
   var wi = 0;
   var wEl = document.getElementById('wisdom');
-  setInterval(function () {
+  // Visitors who turned on "reduce motion" on their device keep the first quote.
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!calm) setInterval(function () {
     wEl.style.opacity = 0;
     setTimeout(function () {
       wi = (wi + 1) % wisdom.length;
@@ -574,22 +624,25 @@
     }, 400);
   }, 4500);
 
-  document.querySelectorAll('textarea[data-src]').forEach(function (ta) {
+  // Each copy button stays off until its code has actually loaded,
+  // so nobody copies "Loading code…" into TradingView by accident.
+  document.querySelectorAll('.ind').forEach(function (box) {
+    var ta = box.querySelector('textarea[data-src]');
+    var btn = box.querySelector('.copy');
+    if (!ta || !btn) return;
+    var original = btn.textContent;
+    btn.disabled = true;
+
     fetch(ta.getAttribute('data-src'), { cache: 'no-cache' })
       .then(function (r) { if (!r.ok) throw new Error(); return r.text(); })
-      .then(function (txt) { ta.value = txt; })
+      .then(function (txt) { ta.value = txt; btn.disabled = false; })
       .catch(function () { ta.value = '// Could not load this code. Refresh the page and try again.'; });
-  });
 
-  document.querySelectorAll('.copy').forEach(function (btn) {
-    var original = btn.textContent;
     btn.addEventListener('click', function () {
-      var code = btn.closest('.ind').querySelector('textarea').value;
-      navigator.clipboard.writeText(code).then(function () {
-        btn.textContent = 'Copied! Hai!';
-        btn.classList.add('done');
-        setTimeout(function () { btn.textContent = original; btn.classList.remove('done'); }, 2000);
-      });
+      copyText(ta.value, ta).then(
+        function () { flash(btn, 'Copied! Hai!', original, 'done'); },
+        function () { ta.focus(); ta.select(); flash(btn, 'Press Ctrl+C (Cmd+C on Mac)', original); }
+      );
     });
   });
 </script>

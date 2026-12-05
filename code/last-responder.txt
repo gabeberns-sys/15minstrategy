@@ -12,10 +12,18 @@ color cLabel = color.new(cMain, 40)
 color cTblBg = color.rgb(30, 26, 20)
 
 // ───────────── Inputs ─────────────
-winStart  = input.int(10, "Call window starts (minutes elapsed)", minval=1, maxval=14, group="Call window")
-winEnd    = input.int(14, "Call window ends (minutes elapsed)",   minval=1, maxval=14, group="Call window")
-minScore  = input.int(4,  "Min score to make a call (3-7)", minval=3, maxval=7, group="Call window",
+nameA     = input.string("S1", "Name", group="Signal 1")
+winStartA = input.int(10, "Call window starts (minutes elapsed)", minval=1, maxval=14, group="Signal 1")
+winEndA   = input.int(14, "Call window ends (minutes elapsed)",   minval=1, maxval=14, group="Signal 1")
+minScoreA = input.int(6,  "Min score to make a call (3-7)", minval=3, maxval=7, group="Signal 1",
      tooltip="Score runs -7 to +7. Grades: A = 6-7, B = 5, C = 4, D = 3. Below 3 is never a call.")
+
+nameB     = input.string("S2", "Name", group="Signal 2")
+winStartB = input.int(12, "Call window starts (minutes elapsed)", minval=1, maxval=14, group="Signal 2")
+winEndB   = input.int(14, "Call window ends (minutes elapsed)",   minval=1, maxval=14, group="Signal 2")
+minScoreB = input.int(6,  "Min score to make a call (3-7)", minval=3, maxval=7, group="Signal 2",
+     tooltip="Score runs -7 to +7. Grades: A = 6-7, B = 5, C = 4, D = 3. Below 3 is never a call.")
+
 sigLen    = input.int(30, "Volatility lookback (1m bars)", minval=10, group="Model")
 rsiLen    = input.int(14, "RSI length", group="Model")
 showTbl   = input.bool(true, "Show stats table", group="Display")
@@ -26,6 +34,11 @@ tblPos = switch tblPosStr
     "Bottom Right" => position.bottom_right
     "Bottom Left"  => position.bottom_left
     => position.top_right
+
+array<string> sigNames = array.from(nameA, nameB)
+array<int>    winS     = array.from(winStartA, winStartB)
+array<int>    winE     = array.from(winEndA, winEndB)
+array<int>    minS     = array.from(minScoreA, minScoreB)
 
 // ───────────── Normal CDF (for entry price estimate) ─────────────
 normCdf(float x) =>
@@ -47,99 +60,122 @@ winStats(array<int> times, array<int> results, float windowMs) =>
                 w += array.get(results, i)
     [w, n]
 
-// ───────────── State ─────────────
+// ───────────── Shared state ─────────────
 var float barOpen = na
 var int   ups     = 0
 var int   downs   = 0
+varip int lastSettled = -1
+var array<string> gradeNames = array.from("A", "B", "C", "D")
 
-varip bool   called      = false
-varip int    callDir     = 0
-varip int    callGrade   = -1
-varip int    callBarIdx  = -1
-varip string callTxt     = ""
-varip float  callEntry   = na
-varip int    lastSettled = -1
-varip string resTxt      = ""
-varip bool   resWon      = false
+// ───────────── Per-signal state (index 0 = Signal 1, 1 = Signal 2) ─────────────
+varip array<bool>   called     = array.new_bool(2, false)
+varip array<int>    callDir    = array.new_int(2, 0)
+varip array<int>    callGrade  = array.new_int(2, -1)
+varip array<int>    callBarIdx = array.new_int(2, -1)
+varip array<string> callTxt    = array.new_string(2, "")
+varip array<float>  callEntry  = array.new_float(2, na)
+varip array<string> resTxt     = array.new_string(2, "")
+varip array<bool>   resWon     = array.new_bool(2, false)
 
-varip int wins   = 0
-varip int losses = 0
-varip int skips  = 0
-varip int streak = 0
-varip float entrySum = 0.0
-varip int   entryN   = 0
+varip array<int>   wins     = array.new_int(2, 0)
+varip array<int>   losses   = array.new_int(2, 0)
+varip array<int>   skips    = array.new_int(2, 0)
+varip array<int>   streak   = array.new_int(2, 0)
+varip array<float> entrySum = array.new_float(2, 0.0)
+varip array<int>   entryN   = array.new_int(2, 0)
 
-varip array<int>    gradeW = array.new_int(4, 0)
-varip array<int>    gradeN = array.new_int(4, 0)
-varip array<string> recent = array.new_string()
-var   array<string> gradeNames = array.from("A", "B", "C", "D")
+// grade stats: index = signal*4 + grade
+varip array<int> gradeW = array.new_int(8, 0)
+varip array<int> gradeN = array.new_int(8, 0)
 
-// streak history: index 1-5 (5 = 5+), how many next calls and how many lost
-varip array<int> afterWinN     = array.new_int(6, 0)
-varip array<int> afterWinLoss  = array.new_int(6, 0)
-varip array<int> afterLossN    = array.new_int(6, 0)
-varip array<int> afterLossLoss = array.new_int(6, 0)
+// streak history: index = signal*6 + bucket (1-5, 5 = 5+)
+varip array<int> afterWinN     = array.new_int(12, 0)
+varip array<int> afterWinLoss  = array.new_int(12, 0)
+varip array<int> afterLossN    = array.new_int(12, 0)
+varip array<int> afterLossLoss = array.new_int(12, 0)
 
-// settled calls for rolling win rates (time, 1 = win / 0 = loss)
-varip array<int> resTimes   = array.new_int()
-varip array<int> resResults = array.new_int()
+varip array<string> recentA     = array.new_string()
+varip array<string> recentB     = array.new_string()
+varip array<int>    resTimesA   = array.new_int()
+varip array<int>    resResultsA = array.new_int()
+varip array<int>    resTimesB   = array.new_int()
+varip array<int>    resResultsB = array.new_int()
 
 // ───────────── 15m clock ─────────────
 int t15     = time("15")
 bool newBar = ta.change(t15) != 0
 int elapsed = na(t15) ? 0 : int((time - t15) / 60000) + 1
 int remain  = math.max(15 - elapsed, 1)
+float prevClose = close[1]
 
-// ───────────── New 15m bar: settle last call, reset ─────────────
+// ───────────── New 15m bar: settle last calls, reset ─────────────
 if newBar
     if bar_index != lastSettled
-        resTxt := ""
-        if not na(barOpen)
-            if called
-                bool won = callDir == 1 ? close[1] >= barOpen : close[1] < barOpen
-                array.set(gradeN, callGrade, array.get(gradeN, callGrade) + 1)
-                if streak != 0
-                    int bk = math.min(math.abs(streak), 5)
-                    if streak > 0
-                        array.set(afterWinN, bk, array.get(afterWinN, bk) + 1)
-                        if not won
-                            array.set(afterWinLoss, bk, array.get(afterWinLoss, bk) + 1)
+        for s = 0 to 1
+            array.set(resTxt, s, "")
+            if not na(barOpen)
+                if array.get(called, s)
+                    int  dir = array.get(callDir, s)
+                    int  g   = s * 4 + array.get(callGrade, s)
+                    bool won = dir == 1 ? prevClose >= barOpen : prevClose < barOpen
+                    array.set(gradeN, g, array.get(gradeN, g) + 1)
+                    int stk = array.get(streak, s)
+                    if stk != 0
+                        int bk = s * 6 + math.min(math.abs(stk), 5)
+                        if stk > 0
+                            array.set(afterWinN, bk, array.get(afterWinN, bk) + 1)
+                            if not won
+                                array.set(afterWinLoss, bk, array.get(afterWinLoss, bk) + 1)
+                        else
+                            array.set(afterLossN, bk, array.get(afterLossN, bk) + 1)
+                            if not won
+                                array.set(afterLossLoss, bk, array.get(afterLossLoss, bk) + 1)
+                    if won
+                        array.set(wins, s, array.get(wins, s) + 1)
+                        array.set(gradeW, g, array.get(gradeW, g) + 1)
+                        array.set(streak, s, stk > 0 ? stk + 1 : 1)
                     else
-                        array.set(afterLossN, bk, array.get(afterLossN, bk) + 1)
-                        if not won
-                            array.set(afterLossLoss, bk, array.get(afterLossLoss, bk) + 1)
-                if won
-                    wins += 1
-                    array.set(gradeW, callGrade, array.get(gradeW, callGrade) + 1)
-                    streak := streak > 0 ? streak + 1 : 1
+                        array.set(losses, s, array.get(losses, s) + 1)
+                        array.set(streak, s, stk < 0 ? stk - 1 : -1)
+                    array<int> rt = s == 0 ? resTimesA : resTimesB
+                    array<int> rr = s == 0 ? resResultsA : resResultsB
+                    array.push(rt, time)
+                    array.push(rr, won ? 1 : 0)
+                    while array.size(rt) > 0 and array.get(rt, 0) < time - 2592000000
+                        array.shift(rt)
+                        array.shift(rr)
+                    array<string> rc = s == 0 ? recentA : recentB
+                    array.push(rc, won ? "✓" : "✗")
+                    if array.size(rc) > 5
+                        array.shift(rc)
+                    array.set(resTxt, s, won ? "✓ WIN" : "✗ LOSS")
+                    array.set(resWon, s, won)
                 else
-                    losses += 1
-                    streak := streak < 0 ? streak - 1 : -1
-                array.push(resTimes, time)
-                array.push(resResults, won ? 1 : 0)
-                while array.size(resTimes) > 0 and array.get(resTimes, 0) < time - 2592000000
-                    array.shift(resTimes)
-                    array.shift(resResults)
-                array.push(recent, won ? "✓" : "✗")
-                if array.size(recent) > 5
-                    array.shift(recent)
-                resTxt := won ? "✓ WIN" : "✗ LOSS"
-                resWon := won
-            else
-                skips += 1
-        called     := false
-        callDir    := 0
-        callGrade  := -1
-        callBarIdx := -1
-        callTxt    := ""
-        callEntry  := na
+                    array.set(skips, s, array.get(skips, s) + 1)
+            array.set(called, s, false)
+            array.set(callDir, s, 0)
+            array.set(callGrade, s, -1)
+            array.set(callBarIdx, s, -1)
+            array.set(callTxt, s, "")
+            array.set(callEntry, s, na)
         lastSettled := bar_index
     barOpen := open
     ups := 0
     downs := 0
-    if resTxt != ""
-        label.new(bar_index - 1, high[1], "Last Responder\n" + resTxt, yloc=yloc.price, style=label.style_label_down,
-             color=color.new(resWon ? cUp : cDn, 15), textcolor=resWon ? cTblBg : color.white, size=size.tiny)
+
+    string rTxt = ""
+    int nRes = 0
+    int nWon = 0
+    for s = 0 to 1
+        string rs = array.get(resTxt, s)
+        if rs != ""
+            rTxt += (nRes > 0 ? "\n" : "") + array.get(sigNames, s) + "  " + rs
+            nRes += 1
+            nWon += array.get(resWon, s) ? 1 : 0
+    if nRes > 0
+        color rCol = nWon == nRes ? cUp : nWon == 0 ? cDn : cMain
+        label.new(bar_index - 1, high[1], "Last Responder\n" + rTxt, yloc=yloc.price, style=label.style_label_down,
+             color=color.new(rCol, 15), textcolor=nWon == 0 ? color.white : cTblBg, size=size.tiny)
 
 if close > open
     ups += 1
@@ -166,76 +202,135 @@ int score    = vZ + vVwap + vMom + vTrend + vRsi + vCandle
 int absScore = math.abs(score)
 int gIdx     = absScore >= 6 ? 0 : absScore == 5 ? 1 : absScore == 4 ? 2 : absScore == 3 ? 3 : -1
 
-// ───────────── The call (fires on any tick, then holds) ─────────────
-bool inWindow = not na(barOpen) and elapsed >= winStart and elapsed <= winEnd
-bool newCall  = inWindow and not called and gIdx >= 0 and absScore >= minScore
-if newCall
-    called    := true
-    callDir   := score > 0 ? 1 : -1
-    callGrade := gIdx
-    callEntry := math.max(1.0, math.min(99.0, normCdf(callDir * z) * 100.0))
-    entrySum  += callEntry
-    entryN    += 1
-    callTxt   := array.get(gradeNames, gIdx) + (callDir == 1 ? "  ▲ UP" : "  ▼ DOWN") + "  (~" + str.tostring(callEntry, "0") + "¢)"
-    callBarIdx := bar_index
+// ───────────── The calls (each fires on any tick, then holds) ─────────────
+array<bool> fired    = array.new_bool(2, false)
+array<bool> inWinArr = array.new_bool(2, false)
+bool anyInWindow = false
 
-if called and bar_index == callBarIdx
-    label.new(bar_index, callDir == 1 ? low : high, "Last Responder\n" + callTxt,
-         yloc=callDir == 1 ? yloc.belowbar : yloc.abovebar,
-         style=callDir == 1 ? label.style_label_up : label.style_label_down,
-         color=color.new(callDir == 1 ? cUp : cDn, 10), textcolor=color.white, size=size.small)
+for s = 0 to 1
+    bool inWin = not na(barOpen) and elapsed >= array.get(winS, s) and elapsed <= array.get(winE, s)
+    array.set(inWinArr, s, inWin)
+    if inWin
+        anyInWindow := true
+    if inWin and not array.get(called, s) and gIdx >= 0 and absScore >= array.get(minS, s)
+        int   dir   = score > 0 ? 1 : -1
+        float entry = math.max(1.0, math.min(99.0, normCdf(dir * z) * 100.0))
+        array.set(called, s, true)
+        array.set(callDir, s, dir)
+        array.set(callGrade, s, gIdx)
+        array.set(callEntry, s, entry)
+        array.set(entrySum, s, array.get(entrySum, s) + entry)
+        array.set(entryN, s, array.get(entryN, s) + 1)
+        array.set(callTxt, s, array.get(gradeNames, gIdx) + (dir == 1 ? "  ▲ UP" : "  ▼ DOWN") + "  (~" + str.tostring(entry, "0") + "¢)")
+        array.set(callBarIdx, s, bar_index)
+        array.set(fired, s, true)
 
-alertcondition(newCall and callDir == 1,  "15m UP call",   "Last Responder: UP call")
-alertcondition(newCall and callDir == -1, "15m DOWN call", "Last Responder: DOWN call")
+string cLbl = ""
+int cDir = 0
+for s = 0 to 1
+    if array.get(called, s) and bar_index == array.get(callBarIdx, s)
+        cLbl += (cLbl == "" ? "" : "\n") + array.get(sigNames, s) + "  " + array.get(callTxt, s)
+        cDir := array.get(callDir, s)
+if cLbl != ""
+    label.new(bar_index, cDir == 1 ? low : high, "Last Responder\n" + cLbl,
+         yloc=cDir == 1 ? yloc.belowbar : yloc.abovebar,
+         style=cDir == 1 ? label.style_label_up : label.style_label_down,
+         color=color.new(cDir == 1 ? cUp : cDn, 10), textcolor=color.white, size=size.small)
+
+bool firedA = array.get(fired, 0)
+bool firedB = array.get(fired, 1)
+alertcondition(firedA and array.get(callDir, 0) == 1,  "Signal 1 UP call",   "Last Responder S1: UP call")
+alertcondition(firedA and array.get(callDir, 0) == -1, "Signal 1 DOWN call", "Last Responder S1: DOWN call")
+alertcondition(firedB and array.get(callDir, 1) == 1,  "Signal 2 UP call",   "Last Responder S2: UP call")
+alertcondition(firedB and array.get(callDir, 1) == -1, "Signal 2 DOWN call", "Last Responder S2: DOWN call")
 
 plot(barOpen, "15m open", color=cMain, style=plot.style_linebr, linewidth=1)
-bgcolor(called ? color.new(callDir == 1 ? cUp : cDn, 92) : inWindow ? color.new(cMain, 94) : na)
+bool calledA = array.get(called, 0)
+bool calledB = array.get(called, 1)
+int bgDir = calledA ? array.get(callDir, 0) : calledB ? array.get(callDir, 1) : 0
+bgcolor(bgDir != 0 ? color.new(bgDir == 1 ? cUp : cDn, 92) : anyInWindow ? color.new(cMain, 94) : na)
 
 // ───────────── Stats table ─────────────
 pctText(w, n) => n > 0 ? str.tostring(w * 100.0 / n, "0.0") + "%  (" + str.tostring(w) + "/" + str.tostring(n) + ")" : "—"
 rateColor(w, n) => n > 0 ? (w * 2 >= n ? cUp : cDn) : color.white
 
-var table t = table.new(tblPos, 2, 14, bgcolor=color.new(cTblBg, 10), border_width=1, border_color=color.new(cMain, 60))
+var table t = table.new(tblPos, 3, 16, bgcolor=color.new(cTblBg, 10), border_width=1, border_color=color.new(cMain, 60))
 
-row(int r, string name, string val, color c) =>
-    table.cell(t, 0, r, name, text_color=cLabel, text_size=size.small)
-    table.cell(t, 1, r, val, text_color=c, text_size=size.small)
+cell(int c, int r, string v, color tc) =>
+    table.cell(t, c, r, v, text_color=tc, text_size=size.small)
 
-if barstate.islast and showTbl
-    int total = wins + losses
-    table.cell(t, 0, 0, "Last Responder", text_color=cMain, text_size=size.small)
-    table.merge_cells(t, 0, 0, 1, 0)
+sigCol(int s) =>
+    int col   = s + 1
+    int w     = array.get(wins, s)
+    int l     = array.get(losses, s)
+    int total = w + l
+    array<int>    rt = s == 0 ? resTimesA : resTimesB
+    array<int>    rr = s == 0 ? resResultsA : resResultsB
+    array<string> rc = s == 0 ? recentA : recentB
 
     int dayStart = timestamp("America/New_York", year(timenow, "America/New_York"), month(timenow, "America/New_York"), dayofmonth(timenow, "America/New_York"), 0, 0)
-    [w24, n24] = winStats(resTimes, resResults, 86400000.0)
-    [w7,  n7]  = winStats(resTimes, resResults, 604800000.0)
-    [wD,  nD]  = winStats(resTimes, resResults, float(timenow - dayStart))
+    [w24, n24] = winStats(rt, rr, 86400000.0)
+    [w7,  n7]  = winStats(rt, rr, 604800000.0)
+    [wD,  nD]  = winStats(rt, rr, float(timenow - dayStart))
 
-    row(1, "Win rate (all-time)", pctText(wins, total), rateColor(wins, total))
-    row(2, "Win rate (24h)",      pctText(w24, n24),    rateColor(w24, n24))
-    row(3, "Win rate (7d)",       pctText(w7, n7),      rateColor(w7, n7))
-    row(4, "Win rate (today)",    pctText(wD, nD),      rateColor(wD, nD))
-    row(5, "W - L", str.tostring(wins) + " - " + str.tostring(losses), color.white)
-    row(6, "No-call bars", str.tostring(skips), color.white)
+    cell(col, 1, array.get(sigNames, s) + "  (min " + str.tostring(array.get(winS, s)) + "-" + str.tostring(array.get(winE, s)) + ", score ≥" + str.tostring(array.get(minS, s)) + ")", cMain)
+    cell(col, 2, pctText(w, total), rateColor(w, total))
+    cell(col, 3, pctText(w24, n24), rateColor(w24, n24))
+    cell(col, 4, pctText(w7, n7),   rateColor(w7, n7))
+    cell(col, 5, pctText(wD, nD),   rateColor(wD, nD))
+    cell(col, 6, str.tostring(w) + " - " + str.tostring(l), color.white)
+    cell(col, 7, str.tostring(array.get(skips, s)), color.white)
 
+    // only show grades this signal can actually fire
+    array<int> gradeMin = array.from(6, 5, 4, 3)
     string gTxt = ""
     for i = 0 to 3
-        int gn = array.get(gradeN, i)
-        gTxt += array.get(gradeNames, i) + ": " + (gn > 0 ? str.tostring(array.get(gradeW, i) * 100.0 / gn, "0") + "% (" + str.tostring(gn) + ")" : "—") + "   "
-    row(7, "By grade", gTxt, color.white)
+        if array.get(gradeMin, i) >= array.get(minS, s)
+            int gn = array.get(gradeN, s * 4 + i)
+            gTxt += array.get(gradeNames, i) + ": " + (gn > 0 ? str.tostring(array.get(gradeW, s * 4 + i) * 100.0 / gn, "0") + "% (" + str.tostring(gn) + ")" : "—") + "   "
+    cell(col, 8, gTxt, color.white)
 
-    row(8, "Streak", (streak > 0 ? "W" : streak < 0 ? "L" : "") + str.tostring(math.abs(streak)), streak >= 0 ? cUp : cDn)
-    row(9, "Last 5", array.size(recent) > 0 ? array.join(recent, " ") : "—", color.white)
+    int stk = array.get(streak, s)
+    cell(col, 9, (stk > 0 ? "W" : stk < 0 ? "L" : "") + str.tostring(math.abs(stk)), stk >= 0 ? cUp : cDn)
+    cell(col, 10, array.size(rc) > 0 ? array.join(rc, " ") : "—", color.white)
+
+    bool cs = array.get(called, s)
+    cell(col, 11, cs ? array.get(callTxt, s) : array.get(inWinArr, s) ? "waiting…" : "—", cs ? (array.get(callDir, s) == 1 ? cUp : cDn) : color.white)
+
+    int en = array.get(entryN, s)
+    cell(col, 12, en > 0 ? str.tostring(array.get(entrySum, s) / en, "0.0") + "¢  (" + str.tostring(en) + " calls)" : "—", color.white)
+
+    int bk   = s * 6 + math.min(math.abs(stk), 5)
+    int nNow = stk > 0 ? array.get(afterWinN, bk) : stk < 0 ? array.get(afterLossN, bk) : 0
+    int lNow = stk > 0 ? array.get(afterWinLoss, bk) : stk < 0 ? array.get(afterLossLoss, bk) : 0
+    string streakName = stk > 0 ? "W" + str.tostring(stk) : stk < 0 ? "L" + str.tostring(math.abs(stk)) : "none"
+    string sample = nNow > 0 and nNow < 5 ? "  low sample" : ""
+    cell(col, 13, "after " + streakName + ": " + pctText(lNow, nNow) + sample, nNow > 0 ? (lNow * 2 > nNow ? cDn : cUp) : color.white)
+    cell(col, 14, pctText(l, total), color.white)
+
+if barstate.islast and showTbl
+    cell(0, 0, "Last Responder", cMain)
+    table.merge_cells(t, 0, 0, 2, 0)
+
+    cell(0, 1,  "Signal", cLabel)
+    cell(0, 2,  "Win rate (all-time)", cLabel)
+    cell(0, 3,  "Win rate (24h)", cLabel)
+    cell(0, 4,  "Win rate (7d)", cLabel)
+    cell(0, 5,  "Win rate (today)", cLabel)
+    cell(0, 6,  "W - L", cLabel)
+    cell(0, 7,  "No-call bars", cLabel)
+    cell(0, 8,  "By grade", cLabel)
+    cell(0, 9,  "Streak", cLabel)
+    cell(0, 10, "Last 5", cLabel)
+    cell(0, 11, "Call (this bar)", cLabel)
+    cell(0, 12, "Avg entry price", cLabel)
+    cell(0, 13, "Next call wrong", cLabel)
+    cell(0, 14, "Baseline wrong (all calls)", cLabel)
+
+    sigCol(0)
+    sigCol(1)
 
     string live = "min " + str.tostring(elapsed) + " | " + (score > 0 ? "+" : "") + str.tostring(score) + " | " + (gIdx >= 0 ? array.get(gradeNames, gIdx) : "-")
-    string callStatus = called ? callTxt : inWindow ? "waiting…" : "—"
-    row(10, "Live / Call", live + "  →  " + callStatus, called ? (callDir == 1 ? cUp : cDn) : color.white)
-    row(11, "Avg entry price", entryN > 0 ? str.tostring(entrySum / entryN, "0.0") + "¢  (" + str.tostring(entryN) + " calls)" : "—", color.white)
-
-    int bkNow = math.min(math.abs(streak), 5)
-    int nNow = streak > 0 ? array.get(afterWinN, bkNow) : streak < 0 ? array.get(afterLossN, bkNow) : 0
-    int lNow = streak > 0 ? array.get(afterWinLoss, bkNow) : streak < 0 ? array.get(afterLossLoss, bkNow) : 0
-    string streakName = streak > 0 ? "W" + str.tostring(streak) : streak < 0 ? "L" + str.tostring(math.abs(streak)) : "none"
-    string sample = nNow > 0 and nNow < 5 ? "  low sample" : ""
-    row(12, "Next call wrong (after " + streakName + ")", pctText(lNow, nNow) + sample, nNow > 0 ? (lNow * 2 > nNow ? cDn : cUp) : color.white)
-    row(13, "Baseline wrong (all calls)", pctText(losses, total), color.white)
+    cell(0, 15, "Live (shared)", cLabel)
+    cell(1, 15, live, color.white)
+    table.merge_cells(t, 1, 15, 2, 15)

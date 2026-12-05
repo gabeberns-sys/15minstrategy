@@ -119,6 +119,15 @@
   ol.steps li { margin-bottom: 10px; }
   ol.steps b { color: var(--text); }
 
+  /* settings */
+  .set-table { width: 100%; border-collapse: collapse; margin-top: 28px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .set-table th, .set-table td { text-align: left; padding: 14px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .set-table th { font-size: 0.75rem; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); background: #241f18; }
+  .set-table tr:last-child td { border-bottom: none; }
+  .set-table td:first-child { color: var(--text); font-weight: 700; }
+  .set-table td.val { color: var(--gold); font-weight: 700; white-space: nowrap; }
+  .set-table td.why { color: var(--muted); font-size: 0.95rem; }
+
   /* contact */
   .contact-box { max-width: 680px; margin: 30px auto 0; background: var(--panel); border: 1px solid var(--gold); border-radius: 16px; padding: 30px; text-align: center; }
   .contact-box .email { display: block; font-size: 1.3rem; font-weight: 700; color: var(--text); margin: 6px 0 20px; word-break: break-all; }
@@ -139,6 +148,8 @@
     .contact-box .btn.ghost { margin-left: 0; }
     .avatar { width: 150px; height: 150px; }
     .scroll img { width: 48px; height: 48px; }
+    .set-table th:nth-child(3), .set-table td.why { display: none; }
+    .set-table td.val { white-space: normal; }
   }
 </style>
 </head>
@@ -151,6 +162,7 @@
       <li><a href="#verdicts">Meet Sam</a></li>
       <li><a href="#council">How He Decides</a></li>
       <li><a href="#record">Record</a></li>
+      <li><a href="#settings">Settings</a></li>
       <li><a href="#faq">FAQ</a></li>
       <li><a href="#contact">Contact Gabe</a></li>
       <li><a href="#get-sam" class="cta">Get Sam Free</a></li>
@@ -350,6 +362,70 @@
       <li><b>Turn on alerts</b> for "Sensei Sam: ENTER UP" and "ENTER DOWN" so you never miss a call.</li>
       <li><b>Be patient, grasshopper.</b> His time-of-day scrolls and belt rank fill in as more chart history loads.</li>
     </ol>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section id="settings">
+  <div class="wrap">
+    <div class="center">
+      <span class="kicker">Sensei's settings</span>
+      <h2>How Sam likes his dojo set up</h2>
+      <p class="lead">"Before the student can strike, he must first adjust his inputs." These are the settings Sam trains with. Start here, then adjust once you know him.</p>
+    </div>
+
+    <table class="set-table">
+      <tr><th>Setting</th><th>Suggested</th><th>Why</th></tr>
+      <tr>
+        <td>Chart timeframe</td>
+        <td class="val">1 minute</td>
+        <td class="why">Sam needs to see every minute inside the 15-minute window. On anything bigger, he won't run.</td>
+      </tr>
+      <tr>
+        <td>Symbol</td>
+        <td class="val">BTCUSD</td>
+        <td class="why">Sam's home dojo. ETH and other coins work too, but each chart builds its own record from scratch.</td>
+      </tr>
+      <tr>
+        <td>Bitcoin feed</td>
+        <td class="val">Leave default</td>
+        <td class="why">Sam checks Bitcoin's direction even on other coins. Only change this if your exchange's BTC feed is missing.</td>
+      </tr>
+      <tr>
+        <td>Time of Day minimum</td>
+        <td class="val">85%</td>
+        <td class="why">If this time of day hits under 85%, Sam won't say ENTER. Lowering it gets you more calls, but weaker ones.</td>
+      </tr>
+      <tr>
+        <td>Sensei quotes</td>
+        <td class="val">On</td>
+        <td class="why">Sam speaks every call in character, plus streak wisdom. Turn it off if you just want the verdict.</td>
+      </tr>
+      <tr>
+        <td>Bullets Dodged</td>
+        <td class="val">On</td>
+        <td class="why">Shows whether the trades Sam skipped would have lost. This is how you learn to trust a DON'T ENTER.</td>
+      </tr>
+      <tr>
+        <td>Black Belt tracker</td>
+        <td class="val">On</td>
+        <td class="why">Sam's own record and belt rank. Black belt takes 85%+ over at least 20 calls.</td>
+      </tr>
+      <tr>
+        <td>End-of-Day Sermon</td>
+        <td class="val">On</td>
+        <td class="why">A recap of the day's record, belt, and bullets dodged at midnight.</td>
+      </tr>
+      <tr>
+        <td>Alerts</td>
+        <td class="val">ENTER UP + ENTER DOWN</td>
+        <td class="why">So you never miss a call. Free TradingView plans limit how many alerts you can have, so set these two first.</td>
+      </tr>
+    </table>
+
+    <div class="honest">
+      <p><b style="color:var(--text)">Grasshopper's warning:</b> loosening Sam's settings gets you more calls, not better ones. If you change something, watch his Black Belt record for a while before you trust the new setup.</p>
+    </div>
   </div>
 </section>
 

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>15 Minute Strategy | Free 15m Above/Below Strategy</title>
+<meta name="description" content="A free 15-minute above/below strategy with TradingView indicators. Copy, paste, and trade smarter.">
+<style>
+  :root {
+    --bg: #0b0f17;
+    --panel: #121826;
+    --line: #232c3d;
+    --text: #e6eaf2;
+    --muted: #8b95a8;
+    --green: #22c55e;
+    --red: #ef4444;
+    --gold: #f5b942;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.6; }
+  a { color: var(--gold); }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+  nav { position: sticky; top: 0; background: rgba(11,15,23,0.95); border-bottom: 1px solid var(--line); z-index: 10; }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 16px; }
+  .logo { font-weight: 800; font-size: 1.1rem; color: var(--text); text-decoration: none; white-space: nowrap; }
+  .logo span { color: var(--gold); }
+  nav ul { display: flex; gap: 18px; list-style: none; overflow-x: auto; }
+  nav ul a { color: var(--muted); text-decoration: none; font-size: 0.95rem; white-space: nowrap; }
+  nav ul a:hover { color: var(--text); }
+
+  section { padding: 80px 0; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 2.8rem; line-height: 1.15; margin-bottom: 18px; }
+  h2 { font-size: 1.9rem; margin-bottom: 14px; }
+  h3 { font-size: 1.15rem; margin-bottom: 8px; }
+  p { color: var(--muted); margin-bottom: 14px; }
+  .lead { font-size: 1.2rem; max-width: 640px; }
+
+  .btn { display: inline-block; background: var(--gold); color: #111; font-weight: 700; padding: 14px 26px; border-radius: 10px; text-decoration: none; border: none; cursor: pointer; font-size: 1rem; }
+  .btn:hover { filter: brightness(1.1); }
+  .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); margin-left: 10px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-top: 28px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+  .card p { margin-bottom: 0; }
+  .num { display: inline-block; width: 30px; height: 30px; border-radius: 50%; background: var(--gold); color: #111; font-weight: 800; text-align: center; line-height: 30px; margin-bottom: 10px; }
+
+  .ind { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px; margin-top: 22px; }
+  .ind-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+  textarea.code { width: 100%; height: 220px; background: #070a10; color: #cfe3ff; border: 1px solid var(--line); border-radius: 10px; padding: 14px; font-family: Menlo, Consolas, monospace; font-size: 0.85rem; resize: vertical; }
+  .copy { background: var(--panel); color: var(--text); border: 1px solid var(--gold); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+  .copy.done { background: var(--green); border-color: var(--green); color: #111; }
+
+  ol.steps { padding-left: 22px; color: var(--muted); }
+  ol.steps li { margin-bottom: 10px; }
+  ol.steps b { color: var(--text); }
+
+  .claim { text-align: center; }
+  .claim p { margin: 0 auto 22px; max-width: 560px; }
+
+  .disclaimer { font-size: 0.85rem; color: var(--muted); padding: 40px 0; text-align: center; }
+
+  @media (max-width: 640px) {
+    h1 { font-size: 2rem; }
+    nav ul { gap: 12px; }
+    .btn.ghost { margin-left: 0; margin-top: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a href="#home" class="logo">15<span>MIN</span>STRATEGY</a>
+    <ul>
+      <li><a href="#strategy">Strategy</a></li>
+      <li><a href="#indicators">Indicators</a></li>
+      <li><a href="#setup">Setup</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#get-strategy">Get It Free</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- HOME -->
+<section id="home">
+  <div class="wrap">
+    <h1>Call the 15-minute window<br>before it closes.</h1>
+    <p class="lead">A free, rules-based strategy for 15-minute above/below markets, built on TradingView indicators that tell you when to enter, when to wait, and when to sit out.</p>
+    <a href="#get-strategy" class="btn">Claim Your Free Strategy</a>
+    <a href="#strategy" class="btn ghost">How It Works</a>
+
+    <div class="grid">
+      <div class="card"><h3>100% Free</h3><p>No sign-up and no paywall. Copy the code and use it.</p></div>
+      <div class="card"><h3>Built for 15m Windows</h3><p>Every indicator is made for the 1-minute chart and 15-minute windows.</p></div>
+      <div class="card"><h3>Tracks Its Own Record</h3><p>Win rates are tracked on the chart, so you can see what's working.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- STRATEGY -->
+<section id="strategy">
+  <div class="wrap">
+    <h2>The Strategy</h2>
+    <p class="lead">Only enter when several signals agree. If they don't all line up, you don't trade.</p>
+
+    <div class="grid">
+      <div class="card"><div class="num">1</div><h3>Early Call</h3><p>The First Responder makes an early call on which way the window is heading.</p></div>
+      <div class="card"><div class="num">2</div><h3>Right Time of Day</h3><p>The Time of Day tracker checks the hit rate for this hour. Below 85%, skip it.</p></div>
+      <div class="card"><div class="num">3</div><h3>Bitcoin Confirms</h3><p>The 15M Combo reads Bitcoin's direction to confirm the move.</p></div>
+      <div class="card"><div class="num">4</div><h3>Final Judge</h3><p>The Last Responder gives the final call late in the window.</p></div>
+      <div class="card"><div class="num">5</div><h3>Good Entry Price</h3><p>Only enter if the contract price is below 85¢. Overpaying kills your edge.</p></div>
+    </div>
+
+    <p style="margin-top:28px">Sensei Sam combines all of these into one call: <b style="color:var(--green)">ENTER</b>, <b style="color:var(--red)">DON'T ENTER</b>, or <b style="color:var(--gold)">WAIT</b>.</p>
+  </div>
+</section>
+
+<!-- INDICATORS -->
+<section id="indicators">
+  <div class="wrap">
+    <h2>The Indicators</h2>
+    <p class="lead">Click "Copy Code," then paste it into TradingView's Pine Editor. The Setup section below walks you through it.</p>
+
+    <div class="ind">
+      <div class="ind-head"><h3>🥋 Sensei Sam (All-in-One)</h3><button class="copy">Copy Code</button></div>
+      <p>The master indicator. It combines everything below into one call, with a black belt record tracker.</p>
+      <textarea class="code" readonly>// PASTE SENSEI SAM CODE HERE</textarea>
+    </div>
+
+    <div class="ind">
+      <div class="ind-head"><h3>First Responder</h3><button class="copy">Copy Code</button></div>
+      <p>Makes the early call for each 15-minute window.</p>
+      <textarea class="code" readonly>// PASTE FIRST RESPONDER CODE HERE</textarea>
+    </div>
+
+    <div class="ind">
+      <div class="ind-head"><h3>Last Responder</h3><button class="copy">Copy Code</button></div>
+      <p>The final judge. Graded calls late in the window, plus a bankroll tracker.</p>
+      <textarea class="code" readonly>// PASTE LAST RESPONDER CODE HERE</textarea>
+    </div>
+
+    <div class="ind">
+      <div class="ind-head"><h3>15M Combo</h3><button class="copy">Copy Code</button></div>
+      <p>Reads Bitcoin's direction: up, down, or about to turn.</p>
+      <textarea class="code" readonly>// PASTE 15M COMBO CODE HERE</textarea>
+    </div>
+
+    <div class="ind">
+      <div class="ind-head"><h3>Time of Day</h3><button class="copy">Copy Code</button></div>
+      <p>Tracks win/loss rates by hour so you know when the strategy works best.</p>
+      <textarea class="code" readonly>// PASTE TIME OF DAY CODE HERE</textarea>
+    </div>
+  </div>
+</section>
+
+<!-- SETUP -->
+<section id="setup">
+  <div class="wrap">
+    <h2>Setup in 2 Minutes</h2>
+    <ol class="steps">
+      <li><b>Open TradingView</b> (a free account works) and load a chart like BTCUSD.</li>
+      <li><b>Set the chart to 1 minute.</b> The indicators are built for the 1m chart.</li>
+      <li><b>Open the Pine Editor</b> at the bottom of the screen.</li>
+      <li><b>Delete everything</b> in the editor, then paste the code you copied.</li>
+      <li><b>Click "Add to chart."</b> Repeat for each indicator you want.</li>
+      <li><b>Follow the call.</b> Only enter when the signals line up and the entry price is below 85¢.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="wrap">
+    <h2>About</h2>
+    <p class="lead">I built these indicators to trade 15-minute above/below markets with rules instead of gut feeling. After a lot of testing and rebuilding, I'm giving the whole strategy away for free.</p>
+    <p>— Gabe</p>
+  </div>
+</section>
+
+<!-- GET STRATEGY -->
+<section id="get-strategy" class="claim">
+  <div class="wrap">
+    <h2>Claim Your Free Strategy</h2>
+    <p>Everything is on this page: the rules, the indicators, and the setup guide. No email or credit card needed.</p>
+    <a href="#indicators" class="btn">Get the Indicators</a>
+  </div>
+</section>
+
+<div class="disclaimer wrap">
+  For educational purposes only. This is not financial advice. Trading and event contracts involve risk, and you can lose money. Past win rates don't guarantee future results.<br>
+  © <span id="yr"></span> 15minstrategy.com
+</div>
+
+<script>
+  document.getElementById('yr').textContent = new Date().getFullYear();
+  document.querySelectorAll('.copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var code = btn.closest('.ind').querySelector('textarea').value;
+      navigator.clipboard.writeText(code).then(function () {
+        btn.textContent = 'Copied!';
+        btn.classList.add('done');
+        setTimeout(function () { btn.textContent = 'Copy Code'; btn.classList.remove('done'); }, 2000);
+      });
+    });
+  });
+</script>
+
+</body>
+</html>

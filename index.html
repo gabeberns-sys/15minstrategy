@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>15 Minute Strategy | Free 15m Above/Below Strategy</title>
+<title>Sensei Sam | Free 15-Minute Strategy Indicator</title>
 <link rel="icon" type="image/svg+xml" href="logo.svg">
-<meta name="description" content="A free 15-minute above/below strategy with TradingView indicators. Copy, paste, and trade smarter.">
+<meta name="description" content="Meet Sensei Sam: a free TradingView indicator that tells you when to enter, wait, or sit out every 15-minute above/below window.">
 <style>
   :root {
     --bg: #1e1a14;
@@ -33,50 +33,77 @@
   nav ul { display: flex; gap: 18px; list-style: none; overflow-x: auto; }
   nav ul a { color: var(--muted); text-decoration: none; font-size: 0.95rem; white-space: nowrap; }
   nav ul a:hover { color: var(--text); }
+  nav ul a.cta { color: var(--gold); font-weight: 700; }
 
   section { padding: 80px 0; border-bottom: 1px solid var(--line); }
-  h1 { font-size: 2.8rem; line-height: 1.15; margin-bottom: 18px; }
+  h1 { font-size: 3rem; line-height: 1.1; margin-bottom: 18px; }
+  h1 em { font-style: normal; color: var(--gold); }
   h2 { font-size: 1.9rem; margin-bottom: 14px; }
   h3 { font-size: 1.15rem; margin-bottom: 8px; }
   p { color: var(--muted); margin-bottom: 14px; }
-  .lead { font-size: 1.2rem; max-width: 640px; }
-
-  .hero-logo { width: 110px; height: 110px; margin-bottom: 24px; }
-  .chart-box { margin-top: 36px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
-  .chart-box img { width: 100%; border-radius: 10px; display: block; }
-  .chart-cap { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 6px 4px; }
-  .chart-cap p { margin: 0; }
+  .lead { font-size: 1.2rem; max-width: 660px; }
+  .center { text-align: center; }
+  .center .lead { margin-left: auto; margin-right: auto; }
+  .kicker { display: inline-block; font-size: 0.8rem; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; }
 
   .btn { display: inline-block; background: var(--gold); color: #1e1a14; font-weight: 700; padding: 14px 26px; border-radius: 10px; text-decoration: none; border: none; cursor: pointer; font-size: 1rem; }
   .btn:hover { filter: brightness(1.1); }
   .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); margin-left: 10px; }
 
+  /* hero */
+  .hero { text-align: center; padding-top: 70px; }
+  .badge { width: 120px; height: 120px; border-radius: 50%; border: 3px solid var(--gold); display: flex; align-items: center; justify-content: center; margin: 0 auto 22px; font-size: 3.6rem; background: var(--panel); }
+  .scroll { max-width: 620px; margin: 26px auto 30px; background: var(--panel); border: 1px solid var(--gold); border-radius: 14px; padding: 22px 26px; min-height: 110px; display: flex; flex-direction: column; justify-content: center; }
+  .scroll .says { font-size: 0.75rem; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+  .scroll q { font-size: 1.2rem; font-style: italic; color: var(--text); quotes: "“" "”"; transition: opacity 0.4s; }
+
+  .chart-box { margin-top: 44px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; text-align: left; }
+  .chart-box img { width: 100%; border-radius: 10px; display: block; }
+  .chart-cap { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 6px 4px; }
+  .chart-cap p { margin: 0; }
+
+  /* verdicts */
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-top: 28px; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
   .card p { margin-bottom: 0; }
-  .num { display: inline-block; width: 30px; height: 30px; border-radius: 50%; background: var(--gold); color: #1e1a14; font-weight: 800; text-align: center; line-height: 30px; margin-bottom: 10px; }
+  .verdict { border-top: 4px solid; }
+  .verdict.enter { border-top-color: var(--sage); }
+  .verdict.wait { border-top-color: var(--gold); }
+  .verdict.dont { border-top-color: var(--terra); }
+  .verdict h3 { font-size: 1.4rem; letter-spacing: 1px; }
+  .verdict.enter h3 { color: var(--sage); }
+  .verdict.wait h3 { color: var(--gold); }
+  .verdict.dont h3 { color: var(--terra); }
+  .verdict .line { font-style: italic; color: var(--text); margin: 10px 0 12px; }
 
+  /* council */
+  .voice { display: flex; gap: 16px; align-items: flex-start; }
+  .num { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--gold); color: #1e1a14; font-weight: 800; text-align: center; line-height: 34px; }
+  .role { font-size: 0.8rem; color: var(--gold); letter-spacing: 1px; text-transform: uppercase; }
+
+  /* belts */
+  .belts { display: flex; gap: 6px; margin: 26px 0 8px; flex-wrap: wrap; }
+  .belt { flex: 1; min-width: 90px; border-radius: 8px; padding: 10px 8px; text-align: center; font-size: 0.8rem; font-weight: 700; }
+  .belt small { display: block; font-weight: 400; opacity: 0.85; }
+
+  /* code */
   .ind { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px; margin-top: 22px; }
-  .ind.star { border-color: var(--gold); }
+  .ind.star { border: 2px solid var(--gold); }
   .ind-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
-  .tag { font-size: 0.8rem; color: var(--muted); }
   textarea.code { width: 100%; height: 220px; background: #14110c; color: #e6dac4; border: 1px solid var(--line); border-radius: 10px; padding: 14px; font-family: Menlo, Consolas, monospace; font-size: 0.8rem; resize: vertical; white-space: pre; }
+  .ind.small textarea.code { height: 140px; }
   .copy { background: var(--panel); color: var(--text); border: 1px solid var(--gold); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
-  .copy.done { background: var(--sage); border-color: var(--sage); color: #1e1a14; }
+  .ind.star .copy { background: var(--gold); color: #1e1a14; }
+  .copy.done { background: var(--sage) !important; border-color: var(--sage); color: #1e1a14 !important; }
 
   ol.steps { padding-left: 22px; color: var(--muted); }
   ol.steps li { margin-bottom: 10px; }
   ol.steps b { color: var(--text); }
 
-  .quote { font-style: italic; color: var(--gold); border-left: 3px solid var(--gold); padding-left: 14px; margin: 20px 0; }
-
-  .claim { text-align: center; }
-  .claim p { margin: 0 auto 22px; max-width: 560px; }
-
   .disclaimer { font-size: 0.85rem; color: var(--muted); padding: 40px 0; text-align: center; }
 
   @media (max-width: 640px) {
-    h1 { font-size: 2rem; }
+    h1 { font-size: 2.1rem; }
     nav ul { gap: 12px; }
     .logo-text { display: none; }
     .btn.ghost { margin-left: 0; margin-top: 10px; }
@@ -89,94 +116,157 @@
   <div class="wrap">
     <a href="#home" class="logo"><img src="logo.svg" alt="15minstrategy logo"><span class="logo-text"><b>15min</b><i>strategy</i></span></a>
     <ul>
-      <li><a href="#strategy">Strategy</a></li>
-      <li><a href="#indicators">Indicators</a></li>
+      <li><a href="#verdicts">Meet Sam</a></li>
+      <li><a href="#council">How He Decides</a></li>
+      <li><a href="#dojo">The Dojo</a></li>
       <li><a href="#setup">Setup</a></li>
-      <li><a href="#about">About</a></li>
-      <li><a href="#get-strategy">Get It Free</a></li>
+      <li><a href="#get-sam" class="cta">Get Sam Free</a></li>
     </ul>
   </div>
 </nav>
 
-<!-- HOME -->
-<section id="home">
+<!-- HERO -->
+<section id="home" class="hero">
   <div class="wrap">
-    <img src="logo.svg" alt="" class="hero-logo">
-    <h1>Call the 15-minute window<br>before it closes.</h1>
-    <p class="lead">A free, rules-based strategy for 15-minute above/below markets, built on TradingView indicators that tell you when to enter, when to wait, and when to sit out.</p>
-    <a href="#get-strategy" class="btn">Claim Your Free Strategy</a>
-    <a href="#strategy" class="btn ghost">How It Works</a>
+    <div class="badge" aria-hidden="true">🥋</div>
+    <span class="kicker">Free TradingView indicator</span>
+    <h1>Meet <em>Sensei Sam</em>.<br>He knows when to strike.</h1>
+    <p class="lead" style="margin:0 auto 6px">Every 15-minute above/below window, Sensei Sam listens to four signals and gives you one answer: <b style="color:var(--sage)">ENTER</b>, <b style="color:var(--gold)">WAIT</b>, or <b style="color:var(--terra)">DON'T ENTER</b>.</p>
+
+    <div class="scroll">
+      <div class="says">Sensei Sam says</div>
+      <q id="wisdom">My son, the sun has risen. This window is most definitely UP.</q>
+    </div>
+
+    <a href="#get-sam" class="btn">Train With Sensei Sam (Free)</a>
+    <a href="#council" class="btn ghost">How He Decides</a>
 
     <div class="chart-box">
       <a href="https://www.tradingview.com/chart/vCvmshKj/" target="_blank" rel="noopener">
-        <img src="chart.png" alt="The 15min strategy indicators running on a live TradingView chart">
+        <img src="chart.png" alt="Sensei Sam running on a live TradingView chart">
       </a>
       <div class="chart-cap">
-        <p>The indicators running on a live 1-minute chart.</p>
+        <p>Sensei Sam and his students on a live 1-minute chart.</p>
         <a href="https://www.tradingview.com/chart/vCvmshKj/" target="_blank" rel="noopener" class="btn">Open Live Chart ↗</a>
       </div>
     </div>
+  </div>
+</section>
 
+<!-- VERDICTS -->
+<section id="verdicts">
+  <div class="wrap center">
+    <span class="kicker">One window, one answer</span>
+    <h2>Sensei Sam only speaks three ways</h2>
+    <p class="lead">No guessing and no gut feeling. Sam waits for the Last Responder to speak, checks everything else, then makes his call. That call is locked once he makes it.</p>
+  </div>
+  <div class="wrap">
     <div class="grid">
-      <div class="card"><h3>100% Free</h3><p>No sign-up and no paywall. Copy the code and use it.</p></div>
-      <div class="card"><h3>Built for 15m Windows</h3><p>Every indicator runs on the 1-minute chart and tracks each 15-minute window.</p></div>
-      <div class="card"><h3>Tracks Its Own Record</h3><p>Win rates, streaks, and entry prices are tracked right on the chart.</p></div>
+      <div class="card verdict enter">
+        <h3>ENTER</h3>
+        <p class="line">"As the dragon ascends, so does this candle. UP, my son."</p>
+        <p>All four signals agree, the time of day is strong, and Bitcoin confirms. Sam tells you the direction.</p>
+      </div>
+      <div class="card verdict wait">
+        <h3>WAIT</h3>
+        <p class="line">"The water is muddy, my son. Let it settle before you drink."</p>
+        <p>The window is too choppy, or Bitcoin is about to turn. Sam holds until things are clear.</p>
+      </div>
+      <div class="card verdict dont">
+        <h3>DON'T ENTER</h3>
+        <p class="line">"He who chases every window catches only regret."</p>
+        <p>The signals disagree or this hour has a bad track record. Your coins stay in your gi.</p>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- STRATEGY -->
-<section id="strategy">
+<!-- COUNCIL -->
+<section id="council">
   <div class="wrap">
-    <h2>The Strategy</h2>
-    <p class="lead">Four signals have to agree before you enter. If any of them says no, you sit out.</p>
-
-    <div class="grid">
-      <div class="card"><div class="num">1</div><h3>First Responder</h3><p>Makes an early call between minutes 5 and 12 of the window.</p></div>
-      <div class="card"><div class="num">2</div><h3>Time of Day</h3><p>Checks how well calls have done at this time of day. Under 85%, you don't enter.</p></div>
-      <div class="card"><div class="num">3</div><h3>Bitcoin Confirms</h3><p>Bitcoin has to be on the same side of its target and moving the same way. If it's too choppy, you wait.</p></div>
-      <div class="card"><div class="num">4</div><h3>Last Responder</h3><p>Gives the final call between minutes 10 and 14.</p></div>
+    <div class="center">
+      <span class="kicker">The council</span>
+      <h2>How Sensei Sam decides</h2>
+      <p class="lead">Sam listens to four voices. If any one of them says no, he doesn't enter.</p>
     </div>
-
-    <p style="margin-top:28px">Sensei Sam runs all four checks for you and gives one answer: <b style="color:var(--sage)">ENTER</b>, <b style="color:var(--terra)">DON'T ENTER</b>, or <b style="color:var(--gold)">WAIT</b>.</p>
-    <p class="quote">"My son, the sun has risen. This window is most definitely UP." — Sensei Sam</p>
+    <div class="grid">
+      <div class="card voice"><div class="num">1</div><div><div class="role">The scout</div><h3>First Responder</h3><p>Makes an early call in minutes 5-12. Sam needs the scout to agree with the final call.</p></div></div>
+      <div class="card voice"><div class="num">2</div><div><div class="role">The scrolls</div><h3>Time of Day</h3><p>Checks how this time of day has gone. Under an 85% hit rate, the dojo is closed.</p></div></div>
+      <div class="card voice"><div class="num">3</div><div><div class="role">The wind</div><h3>Bitcoin</h3><p>Bitcoin has to be on the same side of its target and moving the same way. If it's too choppy, Sam waits.</p></div></div>
+      <div class="card voice"><div class="num">4</div><div><div class="role">The final judge</div><h3>Last Responder</h3><p>Gives the final call in minutes 10-14. Once the judge speaks, Sam gives his verdict.</p></div></div>
+    </div>
   </div>
 </section>
 
-<!-- INDICATORS -->
-<section id="indicators">
+<!-- DOJO -->
+<section id="dojo">
   <div class="wrap">
-    <h2>The Indicators</h2>
-    <p class="lead">Click "Copy Code," then paste it into TradingView's Pine Editor. All of them go on the <b>1-minute chart</b>.</p>
+    <div class="center">
+      <span class="kicker">The dojo</span>
+      <h2>Sam keeps score on himself</h2>
+      <p class="lead">Sensei Sam doesn't just make calls. He tracks every one of them, right on your chart.</p>
+    </div>
+
+    <div class="grid">
+      <div class="card"><h3>🥋 Black Belt Rank</h3><p>Sam's own win rate earns him a belt. To reach black belt he needs 85%+ over at least 20 calls.</p></div>
+      <div class="card"><h3>🛡 Bullets Dodged</h3><p>When Sam says no, he checks whether that trade would have lost. You see how many losers he kept you out of, and how many winners he missed.</p></div>
+      <div class="card"><h3>📜 End-of-Day Sermon</h3><p>At midnight, Sam sums up the day: record, belt, bullets dodged, and a parting word of wisdom.</p></div>
+      <div class="card"><h3>🔥 Streak Wisdom</h3><p>On a win streak Sam gets confident. After losses he stays humble. Either way, he says so.</p></div>
+    </div>
+
+    <div class="belts" aria-label="Belt ranks">
+      <div class="belt" style="background:#e6dac4;color:#1e1a14">White<small>under 60%</small></div>
+      <div class="belt" style="background:#e8c547;color:#1e1a14">Yellow<small>60%+</small></div>
+      <div class="belt" style="background:#e08a3c;color:#1e1a14">Orange<small>65%+</small></div>
+      <div class="belt" style="background:#8fae6b;color:#1e1a14">Green<small>70%+</small></div>
+      <div class="belt" style="background:#4f7bb5;color:#fff">Blue<small>75%+</small></div>
+      <div class="belt" style="background:#7a5233;color:#fff">Brown<small>80%+</small></div>
+      <div class="belt" style="background:#0d0b08;color:#d6af54;border:1px solid #d6af54">Black<small>85%+, 20 calls</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- GET SAM -->
+<section id="get-sam">
+  <div class="wrap">
+    <div class="center">
+      <span class="kicker">Free, always</span>
+      <h2>Train with Sensei Sam</h2>
+      <p class="lead">Copy the code, paste it into TradingView, and Sam goes to work. Sam works on his own: you don't need the other indicators to use him.</p>
+    </div>
 
     <div class="ind star">
-      <div class="ind-head"><h3>🥋 Sensei Sam <span class="tag">· start here</span></h3><button class="copy">Copy Code</button></div>
-      <p>The all-in-one indicator. It runs First Responder, Time of Day, Bitcoin and Last Responder together and says ENTER, DON'T ENTER, or WAIT. It also tracks its own black belt record, the bad trades it kept you out of, and gives an end-of-day sermon.</p>
+      <div class="ind-head"><h3>🥋 Sensei Sam</h3><button class="copy">Copy Sensei Sam</button></div>
       <textarea class="code" readonly data-src="code/sensei-sam.txt">Loading code…</textarea>
     </div>
 
-    <div class="ind">
-      <div class="ind-head"><h3>First Responder</h3><button class="copy">Copy Code</button></div>
-      <p>Early call in minutes 5-12, graded A-D, with win rates (all-time, 24h, 7d, today), streak odds, and a bankroll tracker.</p>
+    <div class="center" style="margin-top:50px">
+      <h3>Sam's students</h3>
+      <p>Want to see each voice on its own chart? Here are the four indicators Sam is built from.</p>
+    </div>
+
+    <div class="ind small">
+      <div class="ind-head"><h3>First Responder <span style="color:var(--muted);font-weight:400">· the scout</span></h3><button class="copy">Copy Code</button></div>
+      <p>Early call in minutes 5-12, graded A-D, with win rates, streak odds, and a bankroll tracker.</p>
       <textarea class="code" readonly data-src="code/first-responder.txt">Loading code…</textarea>
     </div>
 
-    <div class="ind">
-      <div class="ind-head"><h3>Last Responder</h3><button class="copy">Copy Code</button></div>
-      <p>The final judge in minutes 10-14. Graded calls, average entry price, streak odds, and a bankroll tracker.</p>
-      <textarea class="code" readonly data-src="code/last-responder.txt">Loading code…</textarea>
+    <div class="ind small">
+      <div class="ind-head"><h3>Time of Day <span style="color:var(--muted);font-weight:400">· the scrolls</span></h3><button class="copy">Copy Code</button></div>
+      <p>Win/loss rates by time of day for two entry windows side by side.</p>
+      <textarea class="code" readonly data-src="code/time-of-day.txt">Loading code…</textarea>
     </div>
 
-    <div class="ind">
-      <div class="ind-head"><h3>15M Combo</h3><button class="copy">Copy Code</button></div>
-      <p>Window lines, BTC's target and distance, estimated above/below prices, entry prices, plus the flip count and the average number of flips for this hour.</p>
+    <div class="ind small">
+      <div class="ind-head"><h3>15M Combo <span style="color:var(--muted);font-weight:400">· the wind</span></h3><button class="copy">Copy Code</button></div>
+      <p>Window lines, BTC's target and distance, estimated above/below prices, entry prices, and flip counts.</p>
       <textarea class="code" readonly data-src="code/15m-combo.txt">Loading code…</textarea>
     </div>
 
-    <div class="ind">
-      <div class="ind-head"><h3>Time of Day</h3><button class="copy">Copy Code</button></div>
-      <p>Win/loss rates by time of day for two entry windows side by side, so you know which hours to trade and which to skip.</p>
-      <textarea class="code" readonly data-src="code/time-of-day.txt">Loading code…</textarea>
+    <div class="ind small">
+      <div class="ind-head"><h3>Last Responder <span style="color:var(--muted);font-weight:400">· the final judge</span></h3><button class="copy">Copy Code</button></div>
+      <p>The final call in minutes 10-14, with grades, average entry price, streak odds, and a bankroll tracker.</p>
+      <textarea class="code" readonly data-src="code/last-responder.txt">Loading code…</textarea>
     </div>
   </div>
 </section>
@@ -184,15 +274,15 @@
 <!-- SETUP -->
 <section id="setup">
   <div class="wrap">
-    <h2>Setup in 2 Minutes</h2>
+    <h2>Bring Sam into your dojo</h2>
     <ol class="steps">
       <li><b>Open TradingView</b> (a free account works) and load your chart, for example BTCUSD.</li>
-      <li><b>Set the chart to 1 minute.</b> The indicators won't run on other timeframes.</li>
+      <li><b>Set the chart to 1 minute.</b> Sam only trains on the 1-minute chart.</li>
       <li><b>Open the Pine Editor</b> at the bottom of the screen.</li>
-      <li><b>Delete everything</b> in the editor, then paste the code you copied.</li>
-      <li><b>Click "Add to chart."</b> Repeat for each indicator you want.</li>
-      <li><b>If tables overlap,</b> open the indicator's settings and change "Table position."</li>
-      <li><b>Let it build a record.</b> Win rates and time-of-day stats fill in as more chart history loads.</li>
+      <li><b>Delete everything</b> in the editor, then paste Sensei Sam's code.</li>
+      <li><b>Click "Add to chart."</b> Sam's table shows up in the bottom right.</li>
+      <li><b>Turn on alerts</b> for "Sensei Sam: ENTER UP" and "ENTER DOWN" so you never miss a call.</li>
+      <li><b>Be patient, grasshopper.</b> His time-of-day scrolls and belt rank fill in as more chart history loads.</li>
     </ol>
   </div>
 </section>
@@ -201,27 +291,42 @@
 <section id="about">
   <div class="wrap">
     <h2>About</h2>
-    <p class="lead">I built these indicators to trade 15-minute above/below markets with rules instead of gut feeling. After a lot of testing and rebuilding, I'm giving the whole strategy away for free.</p>
+    <p class="lead">I built Sensei Sam because I had too many indicators and not enough discipline. Sam combines them into one call, holds me back when the signals don't line up, and keeps score on himself. Now I'm giving him away for free.</p>
     <p>— Gabe</p>
   </div>
 </section>
 
-<!-- GET STRATEGY -->
-<section id="get-strategy" class="claim">
-  <div class="wrap">
-    <h2>Claim Your Free Strategy</h2>
-    <p>Everything is on this page: the rules, the indicators, and the setup guide. No email or credit card needed.</p>
-    <a href="#indicators" class="btn">Get the Indicators</a>
-  </div>
-</section>
-
 <div class="disclaimer wrap">
-  For educational purposes only. This is not financial advice. Trading and event contracts involve risk, and you can lose money. Past win rates don't guarantee future results.<br>
+  For educational purposes only. This is not financial advice. Sensei Sam is a character, not a financial advisor. Trading and event contracts involve risk, and you can lose money. Past win rates don't guarantee future results.<br>
   © <span id="yr"></span> 15minstrategy.com
 </div>
 
 <script>
   document.getElementById('yr').textContent = new Date().getFullYear();
+
+  // Rotating Sensei Sam wisdom
+  var wisdom = [
+    "My son, the sun has risen. This window is most definitely UP.",
+    "The river flows downhill, young one, and so shall this window. DOWN.",
+    "The tiger waits in the tall grass. So shall you. WAIT.",
+    "He who chases every window catches only regret. DO NOT ENTER.",
+    "I saw the arrow before it was fired, grasshopper.",
+    "Your coins remain in your gi. You are welcome.",
+    "Even the master falls from the tree, my son.",
+    "The student has become the master.",
+    "Haste is the enemy of the samurai.",
+    "Not every battle must be fought, grasshopper."
+  ];
+  var wi = 0;
+  var wEl = document.getElementById('wisdom');
+  setInterval(function () {
+    wEl.style.opacity = 0;
+    setTimeout(function () {
+      wi = (wi + 1) % wisdom.length;
+      wEl.textContent = wisdom[wi];
+      wEl.style.opacity = 1;
+    }, 400);
+  }, 4500);
 
   // Load each indicator's code from its file in the /code folder
   document.querySelectorAll('textarea[data-src]').forEach(function (ta) {
@@ -233,12 +338,13 @@
 
   // Copy buttons
   document.querySelectorAll('.copy').forEach(function (btn) {
+    var original = btn.textContent;
     btn.addEventListener('click', function () {
       var code = btn.closest('.ind').querySelector('textarea').value;
       navigator.clipboard.writeText(code).then(function () {
-        btn.textContent = 'Copied!';
+        btn.textContent = 'Copied! Hai!';
         btn.classList.add('done');
-        setTimeout(function () { btn.textContent = 'Copy Code'; btn.classList.remove('done'); }, 2000);
+        setTimeout(function () { btn.textContent = original; btn.classList.remove('done'); }, 2000);
       });
     });
   });

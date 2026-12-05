@@ -1,1 +1,521 @@
-Sensei Sam script
+//@version=6
+indicator("Sensei Sam", shorttitle="Sensei Sam", overlay=true, max_labels_count=500)
+
+if timeframe.period != "1"
+    runtime.error("Sensei Sam only trains on the 1-minute chart, my son.")
+
+// ───────────── Theme: cream / sage / terracotta + sensei gold ─────────────
+color cCream = color.rgb(230, 218, 196)
+color cSage  = color.rgb(143, 174, 107)
+color cTerra = color.rgb(196, 87, 58)
+color cGold  = color.rgb(214, 175, 84)
+color cBg    = color.rgb(30, 26, 20)
+color cLabel = color.new(cCream, 40)
+
+// ───────────── Inputs ─────────────
+frStart = input.int(5,  "Window start (minutes elapsed)", minval=1, maxval=14, group="1) First Responder")
+frEnd   = input.int(12, "Window end (minutes elapsed)",   minval=1, maxval=14, group="1) First Responder")
+frMin   = input.int(4,  "Min score (3-7)", minval=3, maxval=7, group="1) First Responder")
+needFR  = input.bool(true, "First Responder must agree", group="1) First Responder")
+
+blockHrs  = input.int(4, "Hours per time block", options=[1, 2, 3, 4, 6, 8, 12], group="2) Time of Day")
+tzStr     = input.string("America/New_York", "Timezone", group="2) Time of Day")
+todMinPct = input.float(85.0, "Minimum hit rate to enter (%)", minval=1, maxval=100, group="2) Time of Day")
+todMinN   = input.int(10, "Min calls in this block before it counts", minval=1, group="2) Time of Day")
+todMode   = input.string("Both panels", "Which panels must pass", options=["Both panels", "Left only", "Right only", "Either panel"], group="2) Time of Day")
+tlStart   = input.int(10, "LEFT panel start (min)", minval=1, maxval=14, group="2) Time of Day")
+tlEnd     = input.int(14, "LEFT panel end (min)",   minval=1, maxval=14, group="2) Time of Day")
+tlMin     = input.int(6,  "LEFT panel min score",   minval=3, maxval=7,  group="2) Time of Day")
+trStart   = input.int(14, "RIGHT panel start (min)", minval=1, maxval=14, group="2) Time of Day")
+trEnd     = input.int(14, "RIGHT panel end (min)",   minval=1, maxval=14, group="2) Time of Day")
+trMin     = input.int(6,  "RIGHT panel min score",   minval=3, maxval=7,  group="2) Time of Day")
+
+btcSym    = input.symbol("COINBASE:BTCUSD", "BTC symbol", group="3) 15M Combo (Bitcoin)")
+needBtc   = input.bool(true, "Bitcoin must agree", group="3) 15M Combo (Bitcoin)")
+flipLook  = input.int(7, "Flip average lookback (days)", minval=1, maxval=30, group="3) 15M Combo (Bitcoin)")
+flipMult  = input.float(1.5, "Too choppy if flips > hourly avg x", minval=1.0, step=0.1, group="3) 15M Combo (Bitcoin)")
+flipFloor = input.int(3, "...and at least this many flips", minval=1, group="3) 15M Combo (Bitcoin)")
+
+lrStart = input.int(10, "Window start (minutes elapsed)", minval=1, maxval=14, group="4) Last Responder (final judge)")
+lrEnd   = input.int(14, "Window end (minutes elapsed)",   minval=1, maxval=14, group="4) Last Responder (final judge)")
+lrMin   = input.int(4,  "Min score (3-7)", minval=3, maxval=7, group="4) Last Responder (final judge)")
+
+sigLen = input.int(30, "Volatility lookback (1m bars)", minval=10, group="Model")
+rsiLen = input.int(14, "RSI length", group="Model")
+
+showTbl     = input.bool(true, "Show Sensei's table", group="Display")
+showDodge   = input.bool(true, "Show bullets dodged / missed labels", group="Display")
+showSermon  = input.bool(true, "Show end-of-day sermon", group="Display")
+tblPosStr   = input.string("Bottom Right", "Table position", options=["Top Right", "Top Left", "Bottom Right", "Bottom Left"], group="Display")
+tblSizeIn   = input.string("Small", "Table text size", options=["Tiny", "Small", "Normal"], group="Display")
+
+tblPos = switch tblPosStr
+    "Top Left"     => position.top_left
+    "Top Right"    => position.top_right
+    "Bottom Left"  => position.bottom_left
+    => position.bottom_right
+
+tblSize = switch tblSizeIn
+    "Tiny"  => size.tiny
+    "Small" => size.small
+    => size.normal
+
+// ───────────── The Sensei's wisdom ─────────────
+var array<string> upQ = array.from(
+     "My son, the sun has risen.\nThis window is most definitely UP.",
+     "Young grasshopper, the bamboo bends upward.\nEnter with confidence. UP.",
+     "The crane flies toward the mountain.\nSo shall price. UP.",
+     "As the dragon ascends, so does this candle.\nUP, my son.",
+     "The tide rises for those who wait.\nThis window is UP.")
+var array<string> dnQ = array.from(
+     "The river flows downhill, young one,\nand so shall this window. DOWN.",
+     "When the cherry blossom falls,\nthe wise trader falls with it. DOWN.",
+     "The sun sets in the west, grasshopper.\nThis window is DOWN.",
+     "The stone sinks. It does not argue.\nDOWN, my son.",
+     "Even the eagle must land.\nThis window goes DOWN.")
+var array<string> waitQ = array.from(
+     "A wise man does not swing the sword in the storm.\nPatience, grasshopper.",
+     "The water is muddy, my son.\nLet it settle before you drink.",
+     "The tiger waits in the tall grass.\nSo shall you. WAIT.",
+     "Haste is the enemy of the samurai.\nWAIT.")
+var array<string> dontQ = array.from(
+     "He who chases every window\ncatches only regret. DO NOT ENTER.",
+     "The path is unclear, young one.\nKeep your coins in your gi.",
+     "The masters speak with different tongues.\nToday we follow no one.",
+     "Not every battle must be fought, grasshopper.\nDO NOT ENTER.")
+var array<string> dojoQ = array.from(
+     "Today the dojo is closed.\nReturn when the sun is kind.",
+     "This hour has betrayed us before, my son.\nWe do not trust it.",
+     "The scrolls of this hour are not yet worthy.\nDO NOT ENTER.")
+var array<string> winQ = array.from(
+     "The student has become the master.",
+     "Three victories... the ancestors smile upon us.",
+     "My sword is sharp today, grasshopper.")
+var array<string> lossQ = array.from(
+     "Even the master falls from the tree, my son.",
+     "The market has humbled your sensei.",
+     "We bow, we breathe, we try again.")
+var array<string> dodgeQ = array.from(
+     "I saw the arrow before it was fired, grasshopper.",
+     "The wise man steps aside. The fool catches the sword.",
+     "Your coins remain in your gi. You are welcome.",
+     "The trap was set. We did not walk into it.")
+var array<string> missQ = array.from(
+     "Even the sensei blinks sometimes.",
+     "The fish escaped the net. There will be more fish.",
+     "A missed blossom still teaches the gardener.")
+var array<string> serGreat = array.from(
+     "The student has become the master.\nRest well, grasshopper.",
+     "The ancestors are proud today.\nSharpen your blade for tomorrow.")
+var array<string> serGood = array.from(
+     "A good day in the dojo.\nTomorrow, we sharpen the blade.",
+     "More victories than defeats.\nThe path is long, but we walk it well.")
+var array<string> serBad = array.from(
+     "Today the market was the teacher.\nWe bow and return tomorrow.",
+     "The mountain does not care about one bad day.\nNeither should you.")
+var array<string> serQuiet = array.from(
+     "Today the sensei only watched.\nPatience is also a victory.",
+     "No sword was drawn today.\nThe wise warrior chooses his battles.")
+
+pick(array<string> a) =>
+    int n = array.size(a)
+    array.get(a, math.min(n - 1, int(math.random(0, n))))
+
+// ───────────── Helpers ─────────────
+normCdf(float x) =>
+    float k = 1.0 / (1.0 + 0.2316419 * math.abs(x))
+    float poly = k * (0.319381530 + k * (-0.356563782 + k * (1.781477937 + k * (-1.821255978 + k * 1.330274429))))
+    float c = 1.0 - (1.0 / math.sqrt(2.0 * math.pi)) * math.exp(-0.5 * x * x) * poly
+    x >= 0 ? c : 1.0 - c
+
+hrLabel(int h) =>
+    int hh  = h % 24
+    int h12 = hh % 12 == 0 ? 12 : hh % 12
+    str.tostring(h12) + (hh < 12 ? "a" : "p")
+
+blockName(int i, int sz) =>
+    hrLabel(i * sz) + "-" + hrLabel((i + 1) * sz)
+
+pctText(int w, int n) =>
+    n > 0 ? str.tostring(w * 100.0 / n, "0.0") + "%  (" + str.tostring(w) + "/" + str.tostring(n) + ")" : "—"
+
+beltOf(int w, int n) =>
+    float p = n > 0 ? w * 100.0 / n : 0.0
+    n < 5 ? "White belt (still training)" : p >= 85.0 and n >= 20 ? "BLACK BELT" : p >= 80.0 ? "Brown belt" : p >= 75.0 ? "Blue belt" : p >= 70.0 ? "Green belt" : p >= 65.0 ? "Orange belt" : p >= 60.0 ? "Yellow belt" : "White belt"
+
+// ───────────── State ─────────────
+var float barOpen = na
+var int   ups     = 0
+var int   downs   = 0
+varip int lastSettled = -1
+
+// First Responder / Last Responder
+varip bool frCalled = false
+varip int  frDir    = 0
+varip bool lrCalled = false
+varip int  lrDir    = 0
+
+// Time of day panels (LEFT / RIGHT), per time block
+varip bool tlCalled = false
+varip int  tlDir    = 0
+varip int  tlBucket = -1
+varip bool trCalled = false
+varip int  trDir    = 0
+varip int  trBucket = -1
+varip array<int> blkWL = array.new_int(int(24 / blockHrs), 0)
+varip array<int> blkNL = array.new_int(int(24 / blockHrs), 0)
+varip array<int> blkWR = array.new_int(int(24 / blockHrs), 0)
+varip array<int> blkNR = array.new_int(int(24 / blockHrs), 0)
+
+// Sensei: 0 = watching, 1 = wait, 2 = ENTER (locked), 3 = don't enter (locked)
+varip int    sState    = 0
+varip int    senseiDir = 0
+varip int    sBarIdx   = -1
+varip string sQuote    = ""
+varip string sReason   = ""
+varip string resTxt    = ""
+varip bool   resWon    = false
+
+// Black belt record (ENTER calls only)
+varip int sWins   = 0
+varip int sLosses = 0
+varip int sStreak = 0
+varip array<string> recent   = array.new_string()
+varip array<int>    setTimes = array.new_int()
+varip array<int>    setWon   = array.new_int()
+
+// Bullets dodged (vetoed calls): 1 = dodged a loser, 0 = missed a winner
+varip int    dodged    = 0
+varip int    missed    = 0
+varip array<int> dTimes = array.new_int()
+varip array<int> dKind  = array.new_int()
+varip string dodgeTxt  = ""
+varip bool   dodgeGood = false
+
+// End-of-day sermon
+varip int    dayW      = 0
+varip int    dayL      = 0
+varip int    dayDodge  = 0
+varip int    dayMiss   = 0
+varip string sermonTxt = ""
+
+// ───────────── 15m clock ─────────────
+int t15       = time("15")
+bool newBar   = ta.change(t15) != 0
+int elapsed   = na(t15) ? 0 : int((time - t15) / 60000) + 1
+int remain    = math.max(15 - elapsed, 1)
+int curBucket = int(math.floor(hour(time, tzStr) / blockHrs))
+float atr     = ta.atr(14)
+
+// ───────────── New 15m bar: settle once, reset ─────────────
+if newBar
+    bool firstPass = bar_index != lastSettled
+    if firstPass
+        resTxt := ""
+        dodgeTxt := ""
+        sermonTxt := ""
+        if not na(barOpen)
+            if tlCalled
+                bool wonL = tlDir == 1 ? close[1] >= barOpen : close[1] < barOpen
+                array.set(blkNL, tlBucket, array.get(blkNL, tlBucket) + 1)
+                if wonL
+                    array.set(blkWL, tlBucket, array.get(blkWL, tlBucket) + 1)
+            if trCalled
+                bool wonR = trDir == 1 ? close[1] >= barOpen : close[1] < barOpen
+                array.set(blkNR, trBucket, array.get(blkNR, trBucket) + 1)
+                if wonR
+                    array.set(blkWR, trBucket, array.get(blkWR, trBucket) + 1)
+            if sState == 2
+                bool won = senseiDir == 1 ? close[1] >= barOpen : close[1] < barOpen
+                if won
+                    sWins += 1
+                    dayW += 1
+                    sStreak := sStreak > 0 ? sStreak + 1 : 1
+                else
+                    sLosses += 1
+                    dayL += 1
+                    sStreak := sStreak < 0 ? sStreak - 1 : -1
+                array.push(setTimes, time)
+                array.push(setWon, won ? 1 : 0)
+                while array.size(setTimes) > 0 and array.get(setTimes, 0) < time - 2 * 86400000
+                    array.shift(setTimes)
+                    array.shift(setWon)
+                array.push(recent, won ? "✓" : "✗")
+                if array.size(recent) > 5
+                    array.shift(recent)
+                resTxt := won ? "Sensei ✓  Hai!" : "Sensei ✗  The master bows."
+                resWon := won
+            else if lrCalled and (sState == 1 or sState == 3)
+                // Sensei held you back: would Last Responder's call have won?
+                bool lrWon = lrDir == 1 ? close[1] >= barOpen : close[1] < barOpen
+                if lrWon
+                    missed += 1
+                    dayMiss += 1
+                    dodgeTxt := "Sensei · missed one\n" + pick(missQ)
+                    dodgeGood := false
+                else
+                    dodged += 1
+                    dayDodge += 1
+                    dodgeTxt := "Sensei 🛡 bullet dodged\n" + pick(dodgeQ)
+                    dodgeGood := true
+                array.push(dTimes, time)
+                array.push(dKind, lrWon ? 0 : 1)
+                while array.size(dTimes) > 0 and array.get(dTimes, 0) < time - 2 * 86400000
+                    array.shift(dTimes)
+                    array.shift(dKind)
+
+        // ── End of day (midnight New York): the sermon ──
+        if not na(time[1]) and dayofmonth(time, "America/New_York") != dayofmonth(time[1], "America/New_York")
+            int dN = dayW + dayL
+            float dPct = dN > 0 ? dayW * 100.0 / dN : 0.0
+            string ser = dN == 0 ? pick(serQuiet) : dPct >= 80.0 and dN >= 3 ? pick(serGreat) : dPct >= 60.0 ? pick(serGood) : pick(serBad)
+            string recTxt = dN > 0 ? str.tostring(dayW) + "-" + str.tostring(dayL) + "  (" + str.tostring(dPct, "0") + "%)" : "no entries"
+            sermonTxt := "SENSEI'S SERMON\nToday: " + recTxt + "\nBelt: " + beltOf(sWins, sWins + sLosses) + "\nDodged " + str.tostring(dayDodge) + "  ·  Missed " + str.tostring(dayMiss) + "\n\n" + ser
+            dayW := 0
+            dayL := 0
+            dayDodge := 0
+            dayMiss := 0
+
+        frCalled := false
+        frDir := 0
+        lrCalled := false
+        lrDir := 0
+        tlCalled := false
+        tlDir := 0
+        tlBucket := -1
+        trCalled := false
+        trDir := 0
+        trBucket := -1
+        sState := 0
+        senseiDir := 0
+        sBarIdx := -1
+        sQuote := ""
+        sReason := ""
+        lastSettled := bar_index
+    barOpen := open
+    ups := 0
+    downs := 0
+    // redrawn on every tick of this candle so they can't be rolled back
+    if resTxt != ""
+        label.new(bar_index - 1, low[1] - atr * 1.5, resTxt, yloc=yloc.price, style=label.style_label_up, color=resWon ? color.new(cSage, 15) : color.new(cTerra, 15), textcolor=color.white, size=size.tiny)
+    if showDodge and dodgeTxt != ""
+        label.new(bar_index - 1, high[1] + atr * 2.5, dodgeTxt, yloc=yloc.price, style=label.style_label_down, color=dodgeGood ? color.new(cGold, 15) : color.new(color.gray, 30), textcolor=dodgeGood ? color.black : color.white, size=size.tiny)
+    if showSermon and sermonTxt != ""
+        label.new(bar_index - 1, high[1] + atr * 5, sermonTxt, yloc=yloc.price, style=label.style_label_down, color=cBg, textcolor=cGold, size=size.normal)
+
+if close > open
+    ups += 1
+else if close < open
+    downs += 1
+
+// ───────────── Flips vs this hour's average (from the 15M Combo) ─────────────
+var int flips    = 0
+var int lastSide = 0
+var array<int>   fHour  = array.new_int()
+var array<int>   fTime  = array.new_int()
+var array<int>   fCount = array.new_int()
+var array<float> hrSum  = array.new_float(24, 0.0)
+var array<int>   hrCnt  = array.new_int(24, 0)
+var int  curHour  = -1
+var int  curStart = 0
+var bool haveWin  = false
+
+if newBar
+    if haveWin
+        array.push(fHour, curHour)
+        array.push(fTime, curStart)
+        array.push(fCount, flips)
+        array.set(hrSum, curHour, array.get(hrSum, curHour) + flips)
+        array.set(hrCnt, curHour, array.get(hrCnt, curHour) + 1)
+    haveWin  := true
+    curHour  := hour(time, tzStr)
+    curStart := time
+    int cutoff = time - flipLook * 86400000
+    while array.size(fTime) > 0 and array.get(fTime, 0) < cutoff
+        int h0 = array.shift(fHour)
+        array.shift(fTime)
+        int f0 = array.shift(fCount)
+        array.set(hrSum, h0, array.get(hrSum, h0) - f0)
+        array.set(hrCnt, h0, array.get(hrCnt, h0) - 1)
+    flips    := 0
+    lastSide := 0
+
+int side = na(barOpen) ? 0 : close > barOpen ? 1 : close < barOpen ? -1 : 0
+if side != 0
+    if lastSide != 0 and side != lastSide
+        flips += 1
+    lastSide := side
+
+int   nowHour   = hour(time, tzStr)
+int   hc        = array.get(hrCnt, nowHour)
+float avgFlips  = hc > 0 ? array.get(hrSum, nowHour) / hc : na
+bool  tooChoppy = flips >= flipFloor and (na(avgFlips) or flips > avgFlips * flipMult)
+
+// ───────────── Score (-7 to +7), same engine as your responders ─────────────
+float sigma = ta.stdev(math.log(close / close[1]), sigLen) * close
+float z = (not na(barOpen) and sigma > 0) ? (close - barOpen) / (sigma * math.sqrt(remain)) : 0.0
+int vZ = z >= 1.0 ? 2 : z >= 0.4 ? 1 : z <= -1.0 ? -2 : z <= -0.4 ? -1 : 0
+float vw = ta.vwap(hlc3, newBar)
+int vVwap   = na(vw) ? 0 : close > vw ? 1 : close < vw ? -1 : 0
+int vMom    = ta.ema(close, 5) > ta.ema(close, 13) ? 1 : ta.ema(close, 5) < ta.ema(close, 13) ? -1 : 0
+int vTrend  = close > ta.ema(close, 60) ? 1 : close < ta.ema(close, 60) ? -1 : 0
+float rsi   = ta.rsi(close, rsiLen)
+int vRsi    = rsi > 55 ? 1 : rsi < 45 ? -1 : 0
+int vCandle = ups > downs ? 1 : downs > ups ? -1 : 0
+int score    = vZ + vVwap + vMom + vTrend + vRsi + vCandle
+int absScore = math.abs(score)
+
+// ───────────── The four voices ─────────────
+bool frWin = not na(barOpen) and elapsed >= frStart and elapsed <= frEnd
+if frWin and not frCalled and absScore >= frMin
+    frCalled := true
+    frDir := score > 0 ? 1 : -1
+
+bool tlWin = not na(barOpen) and elapsed >= tlStart and elapsed <= tlEnd
+if tlWin and not tlCalled and absScore >= tlMin
+    tlCalled := true
+    tlDir := score > 0 ? 1 : -1
+    tlBucket := curBucket
+
+bool trWin = not na(barOpen) and elapsed >= trStart and elapsed <= trEnd
+if trWin and not trCalled and absScore >= trMin
+    trCalled := true
+    trDir := score > 0 ? 1 : -1
+    trBucket := curBucket
+
+bool lrWin = not na(barOpen) and elapsed >= lrStart and elapsed <= lrEnd
+if lrWin and not lrCalled and absScore >= lrMin
+    lrCalled := true
+    lrDir := score > 0 ? 1 : -1
+
+// Bitcoin read (15M Combo)
+float btcPx   = request.security(btcSym, "1", close, lookahead=barmerge.lookahead_off)
+float btcOpen = request.security(btcSym, "15", open, lookahead=barmerge.lookahead_on)
+float btcSig  = request.security(btcSym, "1", ta.stdev(math.log(close / close[1]), 30), lookahead=barmerge.lookahead_off)
+[btcFast, btcSlow] = request.security(btcSym, "1", [ta.ema(close, 5), ta.ema(close, 13)], lookahead=barmerge.lookahead_off)
+int btcSide = (na(btcPx) or na(btcOpen)) ? 0 : btcPx >= btcOpen ? 1 : -1
+int btcMom  = (na(btcFast) or na(btcSlow)) ? 0 : btcFast > btcSlow ? 1 : btcFast < btcSlow ? -1 : 0
+int btcDir  = btcSide != 0 and btcSide == btcMom ? btcSide : 0
+float minsLeft  = math.max(15 - elapsed, 0.5)
+float btcSigRem = nz(btcSig) * math.sqrt(minsLeft)
+float btcAbove  = (na(btcPx) or na(btcOpen)) ? na : btcSigRem > 0 ? math.max(1.0, math.min(99.0, normCdf(math.log(btcPx / btcOpen) / btcSigRem) * 100.0)) : (btcPx >= btcOpen ? 99.0 : 1.0)
+string btcTxt = btcDir == 1 ? "▲ Above & rising" : btcDir == -1 ? "▼ Below & falling" : btcSide == 1 ? "Above, but about to dip" : btcSide == -1 ? "Below, but about to rise" : "—"
+
+// Time of day check for the current block
+int lN = array.get(blkNL, curBucket)
+int lW = array.get(blkWL, curBucket)
+int rN = array.get(blkNR, curBucket)
+int rW = array.get(blkWR, curBucket)
+bool lPass = lN >= todMinN and lW * 100.0 / lN >= todMinPct
+bool rPass = rN >= todMinN and rW * 100.0 / rN >= todMinPct
+bool todPass = todMode == "Both panels" ? (lPass and rPass) : todMode == "Left only" ? lPass : todMode == "Right only" ? rPass : (lPass or rPass)
+
+// ───────────── Sensei decides (once Last Responder speaks) ─────────────
+bool justEntered = false
+if lrCalled and lrWin and (sState == 0 or sState == 1)
+    int d = lrDir
+    int newState = 2
+    string why = ""
+    if not todPass
+        newState := 3
+        why := "this hour is under " + str.tostring(todMinPct, "0") + "%"
+    else if needFR and not frCalled
+        newState := 3
+        why := "First Responder never spoke"
+    else if needFR and frDir != d
+        newState := 3
+        why := "First Responder disagrees"
+    else if needBtc and btcDir == -d
+        newState := 3
+        why := "Bitcoin is going the other way"
+    else if tooChoppy
+        newState := 1
+        why := "too choppy (" + str.tostring(flips) + " flips)"
+    else if needBtc and btcDir == 0
+        newState := 1
+        why := "Bitcoin is about to turn"
+    if newState != sState
+        string base = newState == 2 ? (d == 1 ? pick(upQ) : pick(dnQ)) : newState == 1 ? pick(waitQ) : (not todPass ? pick(dojoQ) : pick(dontQ))
+        string pre  = newState == 2 and sStreak >= 3 ? pick(winQ) + "\n" : newState == 2 and sStreak <= -3 ? pick(lossQ) + "\n" : ""
+        sQuote := pre + base
+    sState  := newState
+    sReason := why
+    if newState == 2
+        senseiDir := d
+        sBarIdx := bar_index
+        justEntered := true
+
+// ENTER label (redrawn every tick of the call candle so it can't be rolled back)
+if sState == 2 and bar_index == sBarIdx
+    label.new(bar_index, senseiDir == 1 ? low - atr * 2.4 : high + atr * 2.4, "SENSEI SAM\n" + sQuote, yloc=yloc.price, style=senseiDir == 1 ? label.style_label_up : label.style_label_down, color=color.new(cGold, 5), textcolor=color.black, size=size.normal)
+
+bgcolor(sState == 2 ? color.new(cGold, 90) : na)
+
+alertcondition(justEntered and senseiDir == 1,  "Sensei Sam: ENTER UP",   "Sensei Sam says ENTER UP. The sun has risen.")
+alertcondition(justEntered and senseiDir == -1, "Sensei Sam: ENTER DOWN", "Sensei Sam says ENTER DOWN. The river flows downhill.")
+
+// ───────────── Sensei's table ─────────────
+var table t = table.new(tblPos, 2, 13, bgcolor=color.new(cBg, 10), border_width=1, border_color=color.new(cCream, 60))
+if barstate.islast and showTbl
+    int total = sWins + sLosses
+    int dayStart = timestamp("America/New_York", year(timenow, "America/New_York"), month(timenow, "America/New_York"), dayofmonth(timenow, "America/New_York"), 0, 0)
+    int wD = 0
+    int nD = 0
+    if array.size(setTimes) > 0
+        for i = 0 to array.size(setTimes) - 1
+            if array.get(setTimes, i) >= dayStart
+                nD += 1
+                wD += array.get(setWon, i)
+    int dodD = 0
+    int misD = 0
+    if array.size(dTimes) > 0
+        for i = 0 to array.size(dTimes) - 1
+            if array.get(dTimes, i) >= dayStart
+                if array.get(dKind, i) == 1
+                    dodD += 1
+                else
+                    misD += 1
+
+    string belt = beltOf(sWins, total)
+    color beltCol = str.contains(belt, "BLACK") ? cGold : total > 0 and sWins * 100.0 / total >= 70 ? cSage : cCream
+
+    int vetoes = dodged + missed
+    string dodgeLine = "🛡 " + str.tostring(dodged) + " dodged · " + str.tostring(missed) + " missed" + (vetoes > 0 ? "  (" + str.tostring(dodged * 100.0 / vetoes, "0") + "% right)" : "") + "   today " + str.tostring(dodD) + "·" + str.tostring(misD)
+    color dodgeCol = vetoes == 0 ? cCream : dodged >= missed ? cSage : cTerra
+
+    string frTxt = frCalled ? (frDir == 1 ? "▲ UP" : "▼ DOWN") : frWin ? "listening…" : elapsed < frStart ? "not yet" : "no call"
+    string lrTxt = lrCalled ? (lrDir == 1 ? "▲ UP" : "▼ DOWN") : lrWin ? "listening…" : elapsed < lrStart ? "not yet" : "no call"
+    string todTxt = "L " + (lN > 0 ? str.tostring(lW * 100.0 / lN, "0") + "%" : "—") + " (" + str.tostring(lN) + ")   R " + (rN > 0 ? str.tostring(rW * 100.0 / rN, "0") + "%" : "—") + " (" + str.tostring(rN) + ")   " + (todPass ? "✓ PASS" : "✗ FAIL")
+    string chopTxt = str.tostring(flips) + " flips  (avg " + (na(avgFlips) ? "—" : str.tostring(avgFlips, "0.0")) + ")" + (tooChoppy ? "  ⚠ choppy" : "")
+    string btcLine = btcTxt + (na(btcAbove) ? "" : "   ~" + str.tostring(btcAbove, "0") + "¢ above")
+
+    string verdict = sState == 2 ? (senseiDir == 1 ? "ENTER ▲ UP" : "ENTER ▼ DOWN") : sState == 3 ? "DON'T ENTER" : sState == 1 ? (lrWin ? "WAIT" : "Waited it out. No entry.") : (elapsed > lrEnd ? "No call this window" : "Watching…")
+    color verdictCol = sState == 2 ? (senseiDir == 1 ? cSage : cTerra) : sState == 3 ? cTerra : sState == 1 ? cGold : cCream
+    string quoteTxt = sQuote != "" ? sQuote : "Sensei is meditating on this window…"
+
+    table.cell(t, 0, 0, "SENSEI SAM", text_color=color.black, bgcolor=cGold, text_size=tblSize)
+    table.merge_cells(t, 0, 0, 1, 0)
+    table.cell(t, 0, 1, "Belt", text_color=cLabel, text_size=tblSize, text_halign=text.align_left)
+    table.cell(t, 1, 1, belt, text_color=beltCol, text_size=tblSize)
+    table.cell(t, 0, 2, "Record (all-time)", text_color=cLabel, text_size=tblSize, text_halign=text.align_left)
+    table.cell(t, 1, 2, str.tostring(sWins) + "W - " + str.tostring(sLosses) + "L   " + pctText(sWins, total), text_color=color.white, text_size=tblSize)
+    table.cell(t, 0, 3, "Record (today)", text_color=cLabel, text_size=tblSize, text_halign=text.align_left)
+    table.cell(t, 1, 3, pctText(wD, nD), text_color=color.white, text_size=tblSize)
+    table.cell(t, 0, 4, "Streak / Last 5", text_color=cLabel, text_size=tblSize, text_halign=text.align_left)
+    table.cell(t, 1, 4, (sStreak > 0 ? "W" : sStreak < 0 ? "L" : "") + str.tostring(math.abs(sStreak)) + "    " + (array.size(recent) > 0 ? array.join(recent, " ") : "—"), text_color=sStreak >= 0 ? cSage : cTerra, text_size=tblSize)
+    table.cell(t, 0, 5, "Bullets dodged", text_color=cLabel, text_size=tblSize, text_halign=text.align_left)
+    table.cell(t, 1, 5, dodgeLine, text_color=dodgeCol, text_size=tblSize)
+    table.cell(t, 0, 6, "1) First Responder", text_color=cLabel, text_size=tblSize, text_halign=text.align_left)
+    table.cell(t, 1, 6, frTxt, text_color=frCalled ? (frDir == 1 ? cSage : cTerra) : color.white, text_size=tblSize)
+    table.cell(t, 0, 7, "2) Time of day " + blockName(curBucket, blockHrs), text_color=cLabel, text_size=tblSize, text_halign=text.align_left)
+    table.cell(t, 1, 7, todTxt, text_color=todPass ? cSage : cTerra, text_size=tblSize)
+    table.cell(t, 0, 8, "3) Bitcoin", text_color=cLabel, text_size=tblSize, text_halign=text.align_left)
+    table.cell(t, 1, 8, btcLine, text_color=btcDir == 1 ? cSage : btcDir == -1 ? cTerra : cGold, text_size=tblSize)
+    table.cell(t, 0, 9, "    Choppiness", text_color=cLabel, text_size=tblSize, text_halign=text.align_left)
+    table.cell(t, 1, 9, chopTxt, text_color=tooChoppy ? cGold : color.white, text_size=tblSize)
+    table.cell(t, 0, 10, "4) Last Responder", text_color=cLabel, text_size=tblSize, text_halign=text.align_left)
+    table.cell(t, 1, 10, lrTxt, text_color=lrCalled ? (lrDir == 1 ? cSage : cTerra) : color.white, text_size=tblSize)
+    table.cell(t, 0, 11, "Verdict", text_color=cLabel, text_size=tblSize, text_halign=text.align_left)
+    table.cell(t, 1, 11, verdict + (sReason != "" ? "   · " + sReason : ""), text_color=verdictCol, text_size=tblSize)
+    table.cell(t, 0, 12, quoteTxt, text_color=cGold, bgcolor=color.new(cGold, 85), text_size=tblSize)
+    table.merge_cells(t, 0, 12, 1, 12)

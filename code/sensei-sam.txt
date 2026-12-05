@@ -1,7 +1,7 @@
 //@version=6
 indicator("Sensei Sam", shorttitle="Sensei Sam", overlay=true, max_labels_count=500)
 
-string VERSION = "v1.1"
+string VERSION = "v1.2"
 
 // ───────────── Theme: cream / sage / terracotta + sensei gold ─────────────
 color cCream = color.rgb(230, 218, 196)
@@ -21,7 +21,7 @@ if wrongTf and barstate.islast
 frStart = input.int(5,  "Window start (minutes elapsed)", minval=1, maxval=14, group="1) First Responder", tooltip="First minute of the 15-minute window when the First Responder is allowed to make its call.")
 frEnd   = input.int(12, "Window end (minutes elapsed)",   minval=1, maxval=14, group="1) First Responder", tooltip="Last minute the First Responder can call. Must be at or after the start minute.")
 frMin   = input.int(4,  "Min score (3-7)", minval=3, maxval=7, group="1) First Responder", tooltip="How strong the signal must be before the First Responder speaks. Higher = fewer, stronger calls.")
-needFR  = input.bool(true, "First Responder must agree", group="1) First Responder", tooltip="If on, Sensei Sam only enters when the First Responder called the same direction as the Last Responder.")
+needFR  = input.bool(false, "First Responder must agree", group="1) First Responder", tooltip="If on, Sensei Sam only enters when the First Responder called the same direction as the Last Responder.")
 
 blockHrs  = input.int(4, "Hours per time block", options=[1, 2, 3, 4, 6, 8, 12], group="2) Time of Day", tooltip="The day is split into blocks of this size. Sensei Sam tracks how well calls do in each block.")
 tzStr     = input.string("America/New_York", "Timezone", group="2) Time of Day", tooltip="Used for time blocks, the daily record and the end-of-day sermon. Example: America/Chicago, Europe/London.")
@@ -36,14 +36,14 @@ trEnd     = input.int(14, "RIGHT panel end (min)",   minval=1, maxval=14, group=
 trMin     = input.int(6,  "RIGHT panel min score",   minval=3, maxval=7,  group="2) Time of Day")
 
 btcSym    = input.symbol("COINBASE:BTCUSD", "BTC symbol", group="3) 15M Combo (Bitcoin)", tooltip="Bitcoin feed used to confirm direction.")
-needBtc   = input.bool(true, "Bitcoin must agree", group="3) 15M Combo (Bitcoin)", tooltip="If on, Sensei Sam won't enter against Bitcoin's direction, and waits if Bitcoin looks about to turn.")
+needBtc   = input.bool(false, "Bitcoin must agree", group="3) 15M Combo (Bitcoin)", tooltip="If on, Sensei Sam won't enter against Bitcoin's direction, and waits if Bitcoin looks about to turn.")
 flipLook  = input.int(7, "Flip average lookback (days)", minval=1, maxval=30, group="3) 15M Combo (Bitcoin)", tooltip="How many days of history to use for the average number of flips per hour.")
 flipMult  = input.float(1.5, "Too choppy if flips > hourly avg x", minval=1.0, step=0.1, group="3) 15M Combo (Bitcoin)", tooltip="A flip = price crossing back over the window's open. If this window has this many times more flips than usual for this hour, Sensei Sam waits.")
 flipFloor = input.int(3, "...and at least this many flips", minval=1, group="3) 15M Combo (Bitcoin)")
 
-lrStart = input.int(10, "Window start (minutes elapsed)", minval=1, maxval=14, group="4) Last Responder (final judge)", tooltip="First minute the Last Responder can make the final call.")
+lrStart = input.int(12, "Window start (minutes elapsed)", minval=1, maxval=14, group="4) Last Responder (final judge)", tooltip="First minute the Last Responder can make the final call.")
 lrEnd   = input.int(14, "Window end (minutes elapsed)",   minval=1, maxval=14, group="4) Last Responder (final judge)", tooltip="Last minute the Last Responder can call.")
-lrMin   = input.int(4,  "Min score (3-7)", minval=3, maxval=7, group="4) Last Responder (final judge)", tooltip="How strong the signal must be before the Last Responder speaks.")
+lrMin   = input.int(6,  "Min score (3-7)", minval=3, maxval=7, group="4) Last Responder (final judge)", tooltip="How strong the signal must be before the Last Responder speaks.")
 
 sigLen = input.int(30, "Volatility lookback (1m bars)", minval=10, group="Model")
 rsiLen = input.int(14, "RSI length", group="Model")

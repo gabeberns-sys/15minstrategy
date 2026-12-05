@@ -7,14 +7,14 @@
 <meta name="description" content="A free 15-minute above/below strategy with TradingView indicators. Copy, paste, and trade smarter.">
 <style>
   :root {
-    --bg: #0b0f17;
-    --panel: #121826;
-    --line: #232c3d;
-    --text: #e6eaf2;
-    --muted: #8b95a8;
-    --green: #22c55e;
-    --red: #ef4444;
-    --gold: #f5b942;
+    --bg: #1e1a14;
+    --panel: #2a241c;
+    --line: #3d3528;
+    --text: #e6dac4;
+    --muted: #a89d88;
+    --sage: #8fae6b;
+    --terra: #c4573a;
+    --gold: #d6af54;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html { scroll-behavior: smooth; }
@@ -22,7 +22,7 @@
   a { color: var(--gold); }
   .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
 
-  nav { position: sticky; top: 0; background: rgba(11,15,23,0.95); border-bottom: 1px solid var(--line); z-index: 10; }
+  nav { position: sticky; top: 0; background: rgba(30,26,20,0.95); border-bottom: 1px solid var(--line); z-index: 10; }
   nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 16px; }
   .logo { font-weight: 800; font-size: 1.1rem; color: var(--text); text-decoration: none; white-space: nowrap; }
   .logo span { color: var(--gold); }
@@ -37,24 +37,28 @@
   p { color: var(--muted); margin-bottom: 14px; }
   .lead { font-size: 1.2rem; max-width: 640px; }
 
-  .btn { display: inline-block; background: var(--gold); color: #111; font-weight: 700; padding: 14px 26px; border-radius: 10px; text-decoration: none; border: none; cursor: pointer; font-size: 1rem; }
+  .btn { display: inline-block; background: var(--gold); color: #1e1a14; font-weight: 700; padding: 14px 26px; border-radius: 10px; text-decoration: none; border: none; cursor: pointer; font-size: 1rem; }
   .btn:hover { filter: brightness(1.1); }
   .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); margin-left: 10px; }
 
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-top: 28px; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
   .card p { margin-bottom: 0; }
-  .num { display: inline-block; width: 30px; height: 30px; border-radius: 50%; background: var(--gold); color: #111; font-weight: 800; text-align: center; line-height: 30px; margin-bottom: 10px; }
+  .num { display: inline-block; width: 30px; height: 30px; border-radius: 50%; background: var(--gold); color: #1e1a14; font-weight: 800; text-align: center; line-height: 30px; margin-bottom: 10px; }
 
   .ind { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px; margin-top: 22px; }
+  .ind.star { border-color: var(--gold); }
   .ind-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
-  textarea.code { width: 100%; height: 220px; background: #070a10; color: #cfe3ff; border: 1px solid var(--line); border-radius: 10px; padding: 14px; font-family: Menlo, Consolas, monospace; font-size: 0.85rem; resize: vertical; }
+  .tag { font-size: 0.8rem; color: var(--muted); }
+  textarea.code { width: 100%; height: 220px; background: #14110c; color: #e6dac4; border: 1px solid var(--line); border-radius: 10px; padding: 14px; font-family: Menlo, Consolas, monospace; font-size: 0.8rem; resize: vertical; white-space: pre; }
   .copy { background: var(--panel); color: var(--text); border: 1px solid var(--gold); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
-  .copy.done { background: var(--green); border-color: var(--green); color: #111; }
+  .copy.done { background: var(--sage); border-color: var(--sage); color: #1e1a14; }
 
   ol.steps { padding-left: 22px; color: var(--muted); }
   ol.steps li { margin-bottom: 10px; }
   ol.steps b { color: var(--text); }
+
+  .quote { font-style: italic; color: var(--gold); border-left: 3px solid var(--gold); padding-left: 14px; margin: 20px 0; }
 
   .claim { text-align: center; }
   .claim p { margin: 0 auto 22px; max-width: 560px; }
@@ -93,8 +97,8 @@
 
     <div class="grid">
       <div class="card"><h3>100% Free</h3><p>No sign-up and no paywall. Copy the code and use it.</p></div>
-      <div class="card"><h3>Built for 15m Windows</h3><p>Every indicator is made for the 1-minute chart and 15-minute windows.</p></div>
-      <div class="card"><h3>Tracks Its Own Record</h3><p>Win rates are tracked on the chart, so you can see what's working.</p></div>
+      <div class="card"><h3>Built for 15m Windows</h3><p>Every indicator runs on the 1-minute chart and tracks each 15-minute window.</p></div>
+      <div class="card"><h3>Tracks Its Own Record</h3><p>Win rates, streaks, and entry prices are tracked right on the chart.</p></div>
     </div>
   </div>
 </section>
@@ -103,17 +107,17 @@
 <section id="strategy">
   <div class="wrap">
     <h2>The Strategy</h2>
-    <p class="lead">Only enter when several signals agree. If they don't all line up, you don't trade.</p>
+    <p class="lead">Four signals have to agree before you enter. If any of them says no, you sit out.</p>
 
     <div class="grid">
-      <div class="card"><div class="num">1</div><h3>Early Call</h3><p>The First Responder makes an early call on which way the window is heading.</p></div>
-      <div class="card"><div class="num">2</div><h3>Right Time of Day</h3><p>The Time of Day tracker checks the hit rate for this hour. Below 85%, skip it.</p></div>
-      <div class="card"><div class="num">3</div><h3>Bitcoin Confirms</h3><p>The 15M Combo reads Bitcoin's direction to confirm the move.</p></div>
-      <div class="card"><div class="num">4</div><h3>Final Judge</h3><p>The Last Responder gives the final call late in the window.</p></div>
-      <div class="card"><div class="num">5</div><h3>Good Entry Price</h3><p>Only enter if the contract price is below 85¢. Overpaying kills your edge.</p></div>
+      <div class="card"><div class="num">1</div><h3>First Responder</h3><p>Makes an early call between minutes 5 and 12 of the window.</p></div>
+      <div class="card"><div class="num">2</div><h3>Time of Day</h3><p>Checks how well calls have done at this time of day. Under 85%, you don't enter.</p></div>
+      <div class="card"><div class="num">3</div><h3>Bitcoin Confirms</h3><p>Bitcoin has to be on the same side of its target and moving the same way. If it's too choppy, you wait.</p></div>
+      <div class="card"><div class="num">4</div><h3>Last Responder</h3><p>Gives the final call between minutes 10 and 14.</p></div>
     </div>
 
-    <p style="margin-top:28px">Sensei Sam combines all of these into one call: <b style="color:var(--green)">ENTER</b>, <b style="color:var(--red)">DON'T ENTER</b>, or <b style="color:var(--gold)">WAIT</b>.</p>
+    <p style="margin-top:28px">Sensei Sam runs all four checks for you and gives one answer: <b style="color:var(--sage)">ENTER</b>, <b style="color:var(--terra)">DON'T ENTER</b>, or <b style="color:var(--gold)">WAIT</b>.</p>
+    <p class="quote">"My son, the sun has risen. This window is most definitely UP." — Sensei Sam</p>
   </div>
 </section>
 
@@ -121,36 +125,36 @@
 <section id="indicators">
   <div class="wrap">
     <h2>The Indicators</h2>
-    <p class="lead">Click "Copy Code," then paste it into TradingView's Pine Editor. The Setup section below walks you through it.</p>
+    <p class="lead">Click "Copy Code," then paste it into TradingView's Pine Editor. All of them go on the <b>1-minute chart</b>.</p>
 
-    <div class="ind">
-      <div class="ind-head"><h3>🥋 Sensei Sam (All-in-One)</h3><button class="copy">Copy Code</button></div>
-      <p>The master indicator. It combines everything below into one call, with a black belt record tracker.</p>
-      <textarea class="code" readonly>// PASTE SENSEI SAM CODE HERE</textarea>
+    <div class="ind star">
+      <div class="ind-head"><h3>🥋 Sensei Sam <span class="tag">· start here</span></h3><button class="copy">Copy Code</button></div>
+      <p>The all-in-one indicator. It runs First Responder, Time of Day, Bitcoin and Last Responder together and says ENTER, DON'T ENTER, or WAIT. It also tracks its own black belt record, the bad trades it kept you out of, and gives an end-of-day sermon.</p>
+      <textarea class="code" readonly data-src="code/sensei-sam.txt">Loading code…</textarea>
     </div>
 
     <div class="ind">
       <div class="ind-head"><h3>First Responder</h3><button class="copy">Copy Code</button></div>
-      <p>Makes the early call for each 15-minute window.</p>
-      <textarea class="code" readonly>// PASTE FIRST RESPONDER CODE HERE</textarea>
+      <p>Early call in minutes 5-12, graded A-D, with win rates (all-time, 24h, 7d, today), streak odds, and a bankroll tracker.</p>
+      <textarea class="code" readonly data-src="code/first-responder.txt">Loading code…</textarea>
     </div>
 
     <div class="ind">
       <div class="ind-head"><h3>Last Responder</h3><button class="copy">Copy Code</button></div>
-      <p>The final judge. Graded calls late in the window, plus a bankroll tracker.</p>
-      <textarea class="code" readonly>// PASTE LAST RESPONDER CODE HERE</textarea>
+      <p>The final judge in minutes 10-14. Graded calls, average entry price, streak odds, and a bankroll tracker.</p>
+      <textarea class="code" readonly data-src="code/last-responder.txt">Loading code…</textarea>
     </div>
 
     <div class="ind">
       <div class="ind-head"><h3>15M Combo</h3><button class="copy">Copy Code</button></div>
-      <p>Reads Bitcoin's direction: up, down, or about to turn.</p>
-      <textarea class="code" readonly>// PASTE 15M COMBO CODE HERE</textarea>
+      <p>Window lines, BTC's target and distance, estimated above/below prices, entry prices, plus the flip count and the average number of flips for this hour.</p>
+      <textarea class="code" readonly data-src="code/15m-combo.txt">Loading code…</textarea>
     </div>
 
     <div class="ind">
       <div class="ind-head"><h3>Time of Day</h3><button class="copy">Copy Code</button></div>
-      <p>Tracks win/loss rates by hour so you know when the strategy works best.</p>
-      <textarea class="code" readonly>// PASTE TIME OF DAY CODE HERE</textarea>
+      <p>Win/loss rates by time of day for two entry windows side by side, so you know which hours to trade and which to skip.</p>
+      <textarea class="code" readonly data-src="code/time-of-day.txt">Loading code…</textarea>
     </div>
   </div>
 </section>
@@ -160,12 +164,13 @@
   <div class="wrap">
     <h2>Setup in 2 Minutes</h2>
     <ol class="steps">
-      <li><b>Open TradingView</b> (a free account works) and load a chart like BTCUSD.</li>
-      <li><b>Set the chart to 1 minute.</b> The indicators are built for the 1m chart.</li>
+      <li><b>Open TradingView</b> (a free account works) and load your chart, for example BTCUSD.</li>
+      <li><b>Set the chart to 1 minute.</b> The indicators won't run on other timeframes.</li>
       <li><b>Open the Pine Editor</b> at the bottom of the screen.</li>
       <li><b>Delete everything</b> in the editor, then paste the code you copied.</li>
       <li><b>Click "Add to chart."</b> Repeat for each indicator you want.</li>
-      <li><b>Follow the call.</b> Only enter when the signals line up and the entry price is below 85¢.</li>
+      <li><b>If tables overlap,</b> open the indicator's settings and change "Table position."</li>
+      <li><b>Let it build a record.</b> Win rates and time-of-day stats fill in as more chart history loads.</li>
     </ol>
   </div>
 </section>
@@ -195,6 +200,16 @@
 
 <script>
   document.getElementById('yr').textContent = new Date().getFullYear();
+
+  // Load each indicator's code from its file in the /code folder
+  document.querySelectorAll('textarea[data-src]').forEach(function (ta) {
+    fetch(ta.getAttribute('data-src'), { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw new Error(); return r.text(); })
+      .then(function (txt) { ta.value = txt; })
+      .catch(function () { ta.value = '// Could not load this code. Refresh the page and try again.'; });
+  });
+
+  // Copy buttons
   document.querySelectorAll('.copy').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var code = btn.closest('.ind').querySelector('textarea').value;

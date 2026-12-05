@@ -1,7 +1,7 @@
 //@version=6
 indicator("Sensei Sam", shorttitle="Sensei Sam", overlay=true, max_labels_count=500)
 
-string VERSION = "v1.0"
+string VERSION = "v1.1"
 
 // ───────────── Theme: cream / sage / terracotta + sensei gold ─────────────
 color cCream = color.rgb(230, 218, 196)
@@ -247,7 +247,7 @@ if newBar
                     sLosses += 1
                     dayL += 1
                     sStreak := sStreak < 0 ? sStreak - 1 : -1
-                array.push(setTimes, time)
+                array.push(setTimes, time[1])
                 array.push(setWon, won ? 1 : 0)
                 while array.size(setTimes) > 0 and array.get(setTimes, 0) < time - 2 * 86400000
                     array.shift(setTimes)
@@ -270,7 +270,7 @@ if newBar
                     dayDodge += 1
                     dodgeTxt := "Sensei 🛡 bullet dodged\n" + pick(dodgeQ)
                     dodgeGood := true
-                array.push(dTimes, time)
+                array.push(dTimes, time[1])
                 array.push(dKind, lrWon ? 0 : 1)
                 while array.size(dTimes) > 0 and array.get(dTimes, 0) < time - 2 * 86400000
                     array.shift(dTimes)
@@ -282,7 +282,7 @@ if newBar
             float dPct = dN > 0 ? dayW * 100.0 / dN : 0.0
             string ser = dN == 0 ? pick(serQuiet) : dPct >= 80.0 and dN >= 3 ? pick(serGreat) : dPct >= 60.0 ? pick(serGood) : pick(serBad)
             string recTxt = dN > 0 ? str.tostring(dayW) + "-" + str.tostring(dayL) + "  (" + str.tostring(dPct, "0") + "%)" : "no entries"
-            sermonTxt := "SENSEI'S SERMON\nToday: " + recTxt + "\nBelt: " + beltOf(sWins, sWins + sLosses) + "\nDodged " + str.tostring(dayDodge) + "  ·  Missed " + str.tostring(dayMiss) + "\n\n" + ser
+            sermonTxt := "SENSEI'S SERMON  ·  " + str.format_time(time[1], "EEE MMM d", tzStr) + "\nRecord: " + recTxt + "\nBelt: " + beltOf(sWins, sWins + sLosses) + "\nDodged " + str.tostring(dayDodge) + "  ·  Missed " + str.tostring(dayMiss) + "\n\n" + ser
             dayW := 0
             dayL := 0
             dayDodge := 0
@@ -431,6 +431,10 @@ if barDone and not wrongTf and lrCalled and lrWin and (sState == 0 or sState == 
     if not todPass
         newState := 3
         why := todLearning ? "still learning this hour (needs " + str.tostring(todMinN) + " calls)" : "this hour is under " + str.tostring(todMinPct, "0") + "%"
+    else if needFR and not frCalled and elapsed < frEnd
+        // FR's window is still open: it may still speak on a later candle
+        newState := 1
+        why := "waiting for First Responder"
     else if needFR and not frCalled
         newState := 3
         why := "First Responder never spoke"

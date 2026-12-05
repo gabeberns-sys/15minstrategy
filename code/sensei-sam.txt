@@ -1,13 +1,13 @@
 //@version=6
 indicator("Sensei Sam", shorttitle="Sensei Sam", overlay=true, max_labels_count=500)
 
-// Sensei Sam v2.1 — rebuilt from scratch.
+// Sensei Sam v2.0 — rebuilt from scratch.
 // Four voices (First Responder, Time of Day, Bitcoin/15M Combo, Last Responder) -> one verdict:
 // ENTER, WAIT, or DON'T ENTER, spoken in character. Plus: black belt record, bullets dodged,
 // end-of-day sermon, estimated entry price + edge, and a Tuning Lab that backtests 21
 // Last-Responder settings at once so you can find the cheapest entry that still wins.
 
-string VERSION = "v2.1"
+string VERSION = "v2.0"
 
 // ───────────── Theme: cream / sage / terracotta + sensei gold ─────────────
 color cCream = color.rgb(230, 218, 196)
@@ -606,7 +606,7 @@ if barstate.islast and showTbl and not wrongTf
     color verdictCol = sState == 2 ? (senseiDir == 1 ? cSage : cTerra) : sState == 3 ? cTerra : sState == 1 ? cGold : cCream
     string quoteTxt = sQuote != "" ? sQuote : "Sensei is meditating on this window…"
 
-    table.cell(t, 0, 0, "TRIAL SENSEI SAM  " + VERSION, text_color=color.black, bgcolor=cGold, text_size=tblSize)
+    table.cell(t, 0, 0, "SENSEI SAM  " + VERSION, text_color=color.black, bgcolor=cGold, text_size=tblSize)
     table.merge_cells(t, 0, 0, 1, 0)
     table.cell(t, 0, 1, "Belt", text_color=cLabel, text_size=tblSize, text_halign=text.align_left)
     table.cell(t, 1, 1, belt, text_color=beltCol, text_size=tblSize)

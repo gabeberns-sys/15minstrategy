@@ -1,845 +1,195 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sensei Sam | Free 15-Minute Trading Indicator</title>
-<link rel="icon" type="image/svg+xml" href="logo.svg">
-<meta name="description" content="Meet Sensei Sam: a free TradingView indicator that tells you when to enter, wait, or sit out every 15-minute above/below window.">
-<meta property="og:title" content="Sensei Sam | Free 15-Minute Trading Indicator">
-<meta property="og:description" content="He knows when to strike. A free TradingView indicator for 15-minute above/below windows.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://15minstrategy.com/">
-<meta property="og:image" content="https://15minstrategy.com/chart.png">
-<meta property="og:image:alt" content="Sensei Sam running on a live TradingView chart">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://15minstrategy.com/">
-<meta name="theme-color" content="#17130e">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --ink: #17130e;
-    --ink-2: #211b14;
-    --ink-3: #2a231a;
-    --rule: #3a3126;
-    --paper: #ecdfc5;
-    --paper-dim: #ab9e87;
-    --gold: #d6af54;
-    --matcha: #8fae6b;
-    --vermilion: #cf5b3d;
-    --serif: "Shippori Mincho B1", "Hiragino Mincho ProN", Georgia, "Times New Roman", serif;
-    --sans: "Zen Kaku Gothic New", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
-  body { background: var(--ink); color: var(--paper); font-family: var(--sans); font-size: 17px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
-  /* paper grain over everything, very faint */
-  body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 100; opacity: 0.07;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .85  0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-  a { color: var(--gold); text-underline-offset: 3px; }
-  :focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; border-radius: 2px; }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
-  .narrow { max-width: 720px; }
-
-  h1, h2, h3 { font-family: var(--serif); font-weight: 800; color: var(--paper); letter-spacing: -0.01em; }
-  h1 { font-size: clamp(2.6rem, 6vw, 4.4rem); line-height: 1.04; margin-bottom: 22px; }
-  h2 { font-size: clamp(2rem, 4.2vw, 3rem); line-height: 1.1; margin-bottom: 16px; }
-  h3 { font-size: 1.3rem; line-height: 1.25; margin-bottom: 6px; }
-  p { color: var(--paper-dim); margin-bottom: 14px; }
-  .lead { font-size: 1.15rem; max-width: 60ch; }
-  b, strong { color: var(--paper); font-weight: 700; }
-  .t-enter { color: var(--matcha) !important; }
-  .t-wait { color: var(--gold) !important; }
-  .t-dont { color: var(--vermilion) !important; }
-
-  /* ---------- nav ---------- */
-  nav { position: sticky; top: 0; z-index: 50; background: rgba(23,19,14,0.92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule); }
-  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 18px; }
-  .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; white-space: nowrap; }
-  .logo img { width: 38px; height: 38px; }
-  .logo-text { font-family: var(--serif); font-weight: 800; font-size: 1.2rem; color: var(--paper); line-height: 1; }
-  .logo-text small { display: block; font-family: var(--sans); font-weight: 500; font-size: 0.72rem; color: var(--gold); margin-top: 4px; }
-  nav ul { display: flex; align-items: center; gap: 20px; list-style: none; overflow-x: auto; scrollbar-width: none; }
-  nav ul::-webkit-scrollbar { display: none; }
-  nav ul a { color: var(--paper-dim); text-decoration: none; font-size: 0.93rem; white-space: nowrap; }
-  nav ul a:hover { color: var(--paper); }
-  nav ul a.cta { color: var(--ink); background: var(--gold); padding: 7px 14px; border-radius: 4px; font-weight: 700; }
-  nav ul a.cta:hover { color: var(--ink); filter: brightness(1.08); }
-
-  /* ---------- buttons ---------- */
-  .btn { display: inline-block; background: var(--gold); color: var(--ink); font-family: var(--sans); font-weight: 700; padding: 14px 24px; border-radius: 4px; text-decoration: none; border: 1px solid var(--gold); cursor: pointer; font-size: 1rem; line-height: 1.2; }
-  .btn:hover { filter: brightness(1.08); }
-  .btn.ghost { background: transparent; color: var(--paper); border-color: var(--rule); }
-  .btn.ghost:hover { border-color: var(--paper-dim); filter: none; }
-  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
-
-  section { padding: 110px 0; border-bottom: 1px solid var(--rule); }
-  .sec-head { margin-bottom: 48px; }
-
-  /* ---------- hanko seal ---------- */
-  .seal { display: inline-flex; align-items: center; justify-content: center; text-align: center; font-family: var(--serif); font-weight: 800; letter-spacing: 0.04em; line-height: 1.05;
-    color: var(--c, var(--vermilion)); border: 3px solid currentColor; border-radius: 7px; padding: 10px 14px;
-    box-shadow: inset 0 0 0 3px var(--ink), inset 0 0 0 5px currentColor; transform: rotate(var(--r, -5deg)); filter: url(#ink); }
-  .seal.enter { --c: var(--matcha); }
-  .seal.wait { --c: var(--gold); }
-  .seal.dont { --c: var(--vermilion); }
-
-  /* ---------- hero ---------- */
-  .hero { padding: 72px 0 90px; }
-  .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: center; }
-  .hero .tag { color: var(--gold); font-weight: 500; margin-bottom: 14px; }
-  .hero .lead { margin-bottom: 30px; }
-
-  .dial-fig { margin: 0; }
-  .dial { position: relative; width: 100%; max-width: 440px; margin: 0 auto; aspect-ratio: 1; }
-  .dial svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .dial .tick { stroke: var(--rule); stroke-width: 2; }
-  .dial .tick.major { stroke: var(--paper-dim); stroke-width: 3; }
-  .dial .mnum { fill: var(--paper-dim); font: 500 13px var(--sans); text-anchor: middle; dominant-baseline: middle; }
-  .dial .track { fill: none; stroke: var(--ink-3); stroke-width: 6; }
-  .dial .elapsed { fill: none; stroke: var(--paper); stroke-width: 6; stroke-linecap: round; opacity: 0.85; }
-  .dial .band { fill: none; stroke-linecap: butt; stroke-width: 12; opacity: 0.28; transition: opacity 0.3s; }
-  .dial .band.scout { stroke: var(--paper); }
-  .dial .band.judge { stroke: var(--gold); }
-  .dial .band.on { opacity: 0.95; }
-  .dial .blabel { font: 700 12px var(--sans); fill: var(--paper-dim); transition: fill 0.3s; }
-  .dial .blabel.on { fill: var(--paper); }
-  .dial .hand { stroke: var(--gold); stroke-width: 3; stroke-linecap: round; }
-  .dial .hub { fill: var(--gold); }
-  .dial .face { position: absolute; left: 50%; top: 50%; width: 46%; height: 46%; transform: translate(-50%, -50%); border-radius: 50%; background: var(--ink-2); border: 1px solid var(--rule); display: grid; place-items: center; overflow: hidden; }
-  .dial .face img { width: 84%; height: 84%; object-fit: contain; }
-  .dial .seal { position: absolute; right: 2%; bottom: 6%; font-size: clamp(1rem, 2.4vw, 1.35rem); background: rgba(23,19,14,0.88); opacity: 0; }
-  .dial .seal.show { opacity: 1; animation: stamp 0.28s cubic-bezier(.3,1.6,.6,1); }
-  @keyframes stamp { from { opacity: 0; transform: rotate(var(--r)) scale(1.6); } to { opacity: 1; transform: rotate(var(--r)) scale(1); } }
-
-  .says { margin: 18px auto 0; max-width: 440px; border-top: 1px solid var(--rule); padding-top: 16px; min-height: 108px; }
-  .says .who { font-size: 0.85rem; color: var(--gold); font-weight: 500; margin-bottom: 4px; }
-  .says q { display: block; font-family: var(--serif); font-weight: 600; font-size: 1.22rem; line-height: 1.4; color: var(--paper); quotes: "\201C" "\201D"; transition: opacity 0.3s; }
-  .says q.listening { color: var(--paper-dim); }
-  .says .status { font-size: 0.85rem; color: var(--paper-dim); margin: 8px 0 0; }
-  .demo-note { font-size: 0.8rem; color: var(--paper-dim); opacity: 0.75; margin: 4px 0 0; }
-
-  .chart-box { margin-top: 80px; border: 1px solid var(--rule); border-radius: 6px; background: var(--ink-2); padding: 12px; }
-  .chart-box img { width: 100%; border-radius: 3px; display: block; }
-  .chart-cap { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 6px 4px; }
-  .chart-cap p { margin: 0; }
-
-  /* ---------- verdicts ---------- */
-  .verdict-list { border-top: 1px solid var(--rule); }
-  .verdict { display: grid; grid-template-columns: 200px 1.2fr 1fr; gap: 36px; align-items: center; padding: 34px 0; border-bottom: 1px solid var(--rule); }
-  .verdict .seal { font-size: 1.35rem; justify-self: start; min-width: 150px; }
-  .verdict:nth-child(2) .seal { --r: 3deg; }
-  .verdict:nth-child(3) .seal { --r: -2deg; }
-  .verdict blockquote { font-family: var(--serif); font-weight: 600; font-size: 1.35rem; line-height: 1.4; color: var(--paper); }
-  .verdict p { margin: 0; }
-
-  /* ---------- council: the window as a ruler ---------- */
-  .ruler { margin-top: 10px; display: grid; grid-template-columns: 150px repeat(15, 1fr); row-gap: 10px; column-gap: 3px; align-items: center; }
-  .ruler .min { font-size: 0.78rem; color: var(--paper-dim); text-align: center; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
-  .ruler .min.key { color: var(--paper); font-weight: 700; }
-  .ruler .rl { font-family: var(--serif); font-weight: 600; color: var(--paper); font-size: 0.98rem; padding-right: 10px; }
-  .ruler .bar { height: 22px; border-radius: 3px; }
-  .ruler .bar.scout { background: var(--paper); opacity: 0.85; }
-  .ruler .bar.judge { background: var(--gold); }
-  .ruler .chk { height: 22px; display: flex; align-items: center; justify-content: center; }
-  .ruler .chk i { width: 12px; height: 12px; background: var(--matcha); transform: rotate(45deg); display: block; }
-  .ruler .lane { height: 22px; border-bottom: 1px dashed var(--rule); }
-  .ruler-key { font-size: 0.85rem; color: var(--paper-dim); margin-top: 16px; }
-  .ruler-key i { display: inline-block; width: 9px; height: 9px; background: var(--matcha); transform: rotate(45deg); margin: 0 6px 1px 0; }
-
-  .voices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 54px; border-top: 1px solid var(--rule); }
-  .voice { padding: 26px 22px 0 0; }
-  .voice + .voice { padding-left: 22px; border-left: 1px solid var(--rule); }
-  .voice .role { color: var(--gold); font-size: 0.88rem; font-weight: 500; margin-bottom: 2px; }
-  .voice p { font-size: 0.97rem; margin: 0; }
-  .rule-line { margin-top: 44px; font-family: var(--serif); font-size: 1.3rem; font-weight: 600; color: var(--paper); }
-
-  /* ---------- dojo ---------- */
-  .belt-strip { display: flex; margin: 8px 0 12px; border-radius: 4px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.35); }
-  .belt { flex: 1; min-width: 0; padding: 16px 6px 14px; text-align: center; font-weight: 700; font-size: 0.88rem; position: relative; line-height: 1.25; }
-  /* stitching along the belt */
-  .belt::before, .belt::after { content: ""; position: absolute; left: 0; right: 0; height: 1px; background: repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 11px); opacity: 0.35; }
-  .belt::before { top: 5px; } .belt::after { bottom: 5px; }
-  .belt small { display: block; font-weight: 400; opacity: 0.85; font-size: 0.78rem; }
-  .belt.black { outline: 2px solid var(--gold); outline-offset: -2px; }
-  .belt-note { font-size: 0.9rem; }
-
-  .feats { display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; margin-top: 54px; }
-  .feat { padding: 24px 0; border-top: 1px solid var(--rule); }
-  .feat p { margin: 0; }
-
-  /* ---------- record ---------- */
-  .shots { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 20px; }
-  .shot { background: var(--ink-2); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; }
-  .shot.loss { border-top: 4px solid var(--vermilion); }
-  .shot.win { border-top: 4px solid var(--matcha); }
-  .shot .img { background: #120f0a; min-height: 190px; display: flex; align-items: center; justify-content: center; color: var(--paper-dim); font-size: 0.9rem; }
-  .shot img { width: 100%; display: block; }
-  .shot .cap { padding: 16px 18px 18px; }
-  .shot .cap b { display: block; margin-bottom: 4px; font-family: var(--serif); font-size: 1.05rem; }
-  .shot .cap span { font-size: 0.93rem; color: var(--paper-dim); }
-  .honest { margin-top: 28px; border-left: 3px solid var(--gold); padding: 6px 0 6px 20px; max-width: 76ch; }
-  .honest p { margin: 0; }
-
-  /* ---------- get sam ---------- */
-  .ind { border: 1px solid var(--rule); border-radius: 6px; background: var(--ink-2); padding: 22px; }
-  .ind.star { border: 2px solid var(--gold); padding: 28px; position: relative; }
-  .ind.star .seal { position: absolute; top: -22px; right: 26px; font-size: 0.95rem; padding: 6px 10px; background: var(--ink); --c: var(--gold); --r: 6deg; }
-  .ind-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
-  .ind-head h3 { margin: 0; }
-  .ind-head .sub { color: var(--paper-dim); font-family: var(--sans); font-weight: 400; font-size: 0.95rem; }
-  .ind p { font-size: 0.95rem; }
-  textarea.code { width: 100%; height: 240px; background: #100d09; color: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: 14px; font-family: Menlo, Consolas, monospace; font-size: 0.8rem; resize: vertical; white-space: pre; }
-  .ind.small textarea.code { height: 130px; }
-  .copy { background: transparent; color: var(--paper); border: 1px solid var(--gold); padding: 9px 16px; border-radius: 4px; cursor: pointer; font-weight: 700; font-family: var(--sans); font-size: 0.93rem; }
-  .ind.star .copy { background: var(--gold); color: var(--ink); padding: 12px 22px; font-size: 1rem; }
-  .copy:disabled { opacity: 0.5; cursor: wait; }
-  .copy.done { background: var(--matcha) !important; border-color: var(--matcha); color: var(--ink) !important; }
-  .students-head { margin: 70px 0 22px; }
-  .students { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-
-  /* ---------- setup ---------- */
-  ol.steps { list-style: none; counter-reset: s; display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; }
-  ol.steps li { counter-increment: s; display: grid; grid-template-columns: 48px 1fr; gap: 12px; padding: 18px 0; border-top: 1px solid var(--rule); color: var(--paper-dim); }
-  ol.steps li::before { content: counter(s); font-family: var(--serif); font-weight: 800; font-size: 2rem; line-height: 1; color: var(--gold); }
-  ol.steps b { display: block; }
-
-  /* ---------- settings ---------- */
-  .set-table { width: 100%; border-collapse: collapse; border-top: 1px solid var(--paper-dim); }
-  .set-table th, .set-table td { text-align: left; padding: 16px 16px 16px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
-  .set-table th { font-size: 0.85rem; font-weight: 500; color: var(--paper-dim); }
-  .set-table td:first-child { color: var(--paper); font-weight: 700; width: 24%; }
-  .set-table td.val { color: var(--gold); font-weight: 700; white-space: nowrap; width: 22%; font-family: var(--serif); }
-  .set-table td.why { color: var(--paper-dim); font-size: 0.95rem; }
-  .sermon { max-width: 640px; margin: 40px auto 0; }
-
-  /* ---------- faq ---------- */
-  .faq-grid { display: grid; grid-template-columns: 300px 1fr; gap: 56px; }
-  details { border-bottom: 1px solid var(--rule); }
-  details:first-of-type { border-top: 1px solid var(--rule); }
-  summary { cursor: pointer; padding: 20px 0; font-family: var(--serif); font-weight: 600; font-size: 1.12rem; color: var(--paper); list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-  summary::-webkit-details-marker { display: none; }
-  summary::after { content: "+"; flex: none; color: var(--gold); font-family: var(--sans); font-size: 1.5rem; line-height: 1; transition: transform 0.2s; }
-  details[open] summary::after { transform: rotate(45deg); }
-  details .ans { padding: 0 0 20px; max-width: 68ch; }
-  details .ans p:last-child { margin-bottom: 0; }
-
-  /* ---------- contact: the one paper-colored page ---------- */
-  #contact { background: var(--paper); color: var(--ink); border-bottom: none; }
-  #contact h2 { color: var(--ink); }
-  #contact p { color: #5b4e3b; }
-  #contact b { color: var(--ink); }
-  .letter { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 64px; align-items: start; }
-  .letter .sig { font-family: var(--serif); font-weight: 800; font-size: 1.6rem; color: var(--ink); margin-top: 8px; }
-  .reach { border: 2px solid var(--ink); border-radius: 6px; padding: 28px; background: #f3e9d4; }
-  .reach .email { display: block; font-family: var(--serif); font-size: 1.35rem; font-weight: 800; color: var(--ink); margin: 4px 0 20px; word-break: break-all; }
-  #contact .btn { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-  #contact .btn.ghost { background: transparent; color: var(--ink); border-color: var(--ink); font-family: var(--sans); }
-  #contact .btn.ghost.done { border-color: #4f6b33; color: #4f6b33; }
-  #contact :focus-visible { outline-color: var(--ink); }
-  .topics { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
-  .topics span { font-size: 0.85rem; color: #5b4e3b; border: 1px solid #c9b998; border-radius: 999px; padding: 3px 12px; }
-
-  footer { padding: 46px 0 56px; text-align: center; }
-  footer img { width: 40px; height: 40px; margin-bottom: 12px; }
-  .disclaimer { font-size: 0.85rem; color: var(--paper-dim); max-width: 72ch; margin: 0 auto 10px; }
-
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    .dial .seal.show { animation: none; }
-    .says q, .dial .band, .dial .blabel { transition: none; }
-  }
-
-  @media (max-width: 900px) {
-    .hero-grid { grid-template-columns: 1fr; gap: 44px; }
-    .verdict { grid-template-columns: 1fr; gap: 14px; }
-    .voices { grid-template-columns: 1fr 1fr; }
-    .voice:nth-child(3) { border-left: none; padding-left: 0; }
-    .voice { padding-bottom: 24px; }
-    .shots { grid-template-columns: 1fr; }
-    .faq-grid, .letter { grid-template-columns: 1fr; gap: 28px; }
-  }
-
-  @media (max-width: 640px) {
-    body { font-size: 16px; }
-    section { padding: 76px 0; }
-    .hero { padding-top: 44px; }
-    nav ul { gap: 14px; }
-    /* keep "Get Sam Free" pinned on the right while the other links scroll under it */
-    nav ul li:last-child { position: sticky; right: 0; background: var(--ink); padding-left: 10px; box-shadow: -14px 0 12px -2px var(--ink); }
-    .logo-text { display: none; }
-    .ruler { grid-template-columns: 78px repeat(15, 1fr); column-gap: 1px; }
-    .ruler .rl { font-size: 0.78rem; padding-right: 4px; }
-    .ruler .min { font-size: 0.62rem; }
-    .voices, .feats, ol.steps, .students { grid-template-columns: 1fr; }
-    .voice, .voice + .voice { padding-left: 0; border-left: none; }
-    .belt-strip { flex-wrap: wrap; }
-    .belt { flex: 1 0 30%; }
-    .set-table th:nth-child(3), .set-table td.why { display: none; }
-    .set-table td.val { white-space: normal; }
-    .reach { padding: 22px; }
-  }
-</style>
-</head>
-<body>
-
-<!-- ink-edge filter for the hanko seals -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4"/></filter>
-</svg>
-
-<nav>
-  <div class="wrap">
-    <a href="#home" class="logo"><img src="logo.svg" alt="Sensei Sam logo"><span class="logo-text">Sensei Sam<small>15-min dojo</small></span></a>
-    <ul>
-      <li><a href="#verdicts">Meet Sam</a></li>
-      <li><a href="#council">How He Decides</a></li>
-      <li><a href="#record">Record</a></li>
-      <li><a href="#settings">Settings</a></li>
-      <li><a href="#faq">FAQ</a></li>
-      <li><a href="#contact">Contact Gabe</a></li>
-      <li><a href="#get-sam" class="cta">Get Sam Free</a></li>
-    </ul>
-  </div>
-</nav>
-
-<!-- HERO -->
-<section id="home" class="hero">
-  <div class="wrap">
-    <div class="hero-grid">
-      <div>
-        <p class="tag">A free TradingView indicator</p>
-        <h1>Meet Sensei Sam. He knows when to strike.</h1>
-        <p class="lead">Every 15-minute above/below window, Sam listens to four signals and gives you one answer: <b class="t-enter">ENTER</b>, <b class="t-wait">WAIT</b>, or <b class="t-dont">DON'T ENTER</b>.</p>
-        <div class="actions">
-          <a href="#get-sam" class="btn">Train With Sensei Sam (Free)</a>
-          <a href="#council" class="btn ghost">How He Decides</a>
-        </div>
-      </div>
-
-      <figure class="dial-fig" aria-label="Illustration of one 15-minute window, sped up">
-        <div class="dial" id="dial">
-          <svg viewBox="0 0 400 400" aria-hidden="true">
-            <g id="dialTicks"></g>
-            <circle class="track" cx="200" cy="200" r="172"/>
-            <circle class="elapsed" id="dialElapsed" cx="200" cy="200" r="172" transform="rotate(-90 200 200)"/>
-            <path class="band scout" id="bandScout"/>
-            <path class="band judge" id="bandJudge"/>
-            <text class="blabel" id="lblScout"><textPath href="#bandScoutTxt" startOffset="62%" text-anchor="middle">First Responder</textPath></text>
-            <text class="blabel" id="lblJudge"><textPath href="#bandJudgeTxt" startOffset="50%" text-anchor="middle">Last Responder</textPath></text>
-            <path id="bandScoutTxt" fill="none"/>
-            <path id="bandJudgeTxt" fill="none"/>
-            <g id="dialHand"><line class="hand" x1="200" y1="200" x2="200" y2="34"/></g>
-            <circle class="hub" cx="200" cy="200" r="6"/>
-          </svg>
-          <div class="face"><img src="sam.svg" alt=""></div>
-          <div class="seal enter" id="dialSeal" style="--r:-7deg">ENTER UP</div>
-        </div>
-        <figcaption class="says" aria-live="polite">
-          <div class="who">Sensei Sam says</div>
-          <q id="wisdom">My son, the sun has risen. This window is most definitely UP.</q>
-          <p class="status" id="dialStatus">Minute 14: the judge has spoken.</p>
-          <p class="demo-note">A sped-up example window. Not a live call.</p>
-        </figcaption>
-      </figure>
-    </div>
-
-    <div class="chart-box">
-      <a href="https://www.tradingview.com/chart/vCvmshKj/" target="_blank" rel="noopener">
-        <img src="chart.png" alt="Sensei Sam running on a live TradingView chart">
-      </a>
-      <div class="chart-cap">
-        <p>Sensei Sam and his students on a live 1-minute chart.</p>
-        <a href="https://www.tradingview.com/chart/vCvmshKj/" target="_blank" rel="noopener" class="btn ghost">Open Live Chart ↗</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- VERDICTS -->
-<section id="verdicts">
+<!-- STUDENTS GUIDE -->
+<section id="students-guide">
   <div class="wrap">
     <div class="sec-head narrow">
-      <h2>Sam only speaks three ways</h2>
-      <p class="lead">No guessing and no gut feeling. Sam waits for the Last Responder to speak, checks everything else, then makes his call. Once he makes it, it's locked.</p>
-    </div>
-    <div class="verdict-list">
-      <div class="verdict">
-        <span class="seal enter">ENTER</span>
-        <blockquote>"As the dragon ascends, so does this candle. UP, my son."</blockquote>
-        <p>All four signals agree, the time of day is strong, and Bitcoin confirms. Sam tells you the direction.</p>
-      </div>
-      <div class="verdict">
-        <span class="seal wait">WAIT</span>
-        <blockquote>"The water is muddy, my son. Let it settle before you drink."</blockquote>
-        <p>The window is too choppy, or Bitcoin is about to turn. Sam holds until things are clear.</p>
-      </div>
-      <div class="verdict">
-        <span class="seal dont">DON'T ENTER</span>
-        <blockquote>"He who chases every window catches only regret."</blockquote>
-        <p>The signals disagree or this hour has a bad track record. Your coins stay in your gi.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- COUNCIL -->
-<section id="council">
-  <div class="wrap">
-    <div class="sec-head narrow">
-      <h2>How Sam decides</h2>
-      <p class="lead">Sam listens to four voices across the window. If any one of them says no, he doesn't enter.</p>
+      <h2>Meet the students, one by one</h2>
+      <p class="lead">Sam is built from four indicators. Each one works on its own, too. Here's what each student does, when it speaks, and how to read its table.</p>
     </div>
 
-    <div class="ruler" role="img" aria-label="Timeline of a 15-minute window: First Responder calls in minutes 5 to 12, Last Responder in minutes 10 to 14, and Time of Day and Bitcoin are checked when the Last Responder speaks.">
-      <span></span>
-      <span class="min key">0</span><span class="min">1</span><span class="min">2</span><span class="min">3</span><span class="min">4</span><span class="min key">5</span><span class="min">6</span><span class="min">7</span><span class="min">8</span><span class="min">9</span><span class="min key">10</span><span class="min">11</span><span class="min">12</span><span class="min">13</span><span class="min key">14</span>
+    <div class="guide">
 
-      <span class="rl">First Responder</span>
-      <span class="lane" style="grid-column:span 5"></span><span class="bar scout" style="grid-column:span 8"></span><span class="lane" style="grid-column:span 2"></span>
-
-      <span class="rl">Last Responder</span>
-      <span class="lane" style="grid-column:span 10"></span><span class="bar judge" style="grid-column:span 5"></span>
-
-      <span class="rl">Time of Day</span>
-      <span class="lane" style="grid-column:span 10"></span><span class="chk" style="grid-column:span 5"><i></i></span>
-
-      <span class="rl">Bitcoin</span>
-      <span class="lane" style="grid-column:span 10"></span><span class="chk" style="grid-column:span 5"><i></i></span>
-    </div>
-    <p class="ruler-key"><i></i>Checked when the Last Responder speaks.</p>
-
-    <div class="voices">
-      <div class="voice"><div class="role">The scout</div><h3>First Responder</h3><p>Makes an early call in minutes 5-12. Sam needs the scout to agree with the final call.</p></div>
-      <div class="voice"><div class="role">The scrolls</div><h3>Time of Day</h3><p>Checks how this time of day has gone. Under an 85% hit rate, the dojo is closed.</p></div>
-      <div class="voice"><div class="role">The wind</div><h3>Bitcoin</h3><p>Bitcoin has to be on the same side of its target and moving the same way. If it's too choppy, Sam waits.</p></div>
-      <div class="voice"><div class="role">The final judge</div><h3>Last Responder</h3><p>Gives the final call in minutes 10-14. Once the judge speaks, Sam gives his verdict.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- DOJO -->
-<section id="dojo">
-  <div class="wrap">
-    <div class="sec-head narrow">
-      <h2>Sam keeps score on himself</h2>
-      <p class="lead">Sam doesn't just make calls. He tracks every one of them, right on your chart, and earns his belt from his own win rate.</p>
-    </div>
-
-    <div class="belt-strip" aria-label="Belt ranks">
-      <div class="belt" style="background:#e6dac4;color:#1e1a14">White<small>under 60%</small></div>
-      <div class="belt" style="background:#e8c547;color:#1e1a14">Yellow<small>60%+</small></div>
-      <div class="belt" style="background:#e08a3c;color:#1e1a14">Orange<small>65%+</small></div>
-      <div class="belt" style="background:#8fae6b;color:#1e1a14">Green<small>70%+</small></div>
-      <div class="belt" style="background:#4f7bb5;color:#fff">Blue<small>75%+</small></div>
-      <div class="belt" style="background:#7a5233;color:#fff">Brown<small>80%+</small></div>
-      <div class="belt black" style="background:#0d0b08;color:#d6af54">Black<small>85%+, 20 calls</small></div>
-    </div>
-    <p class="belt-note">To reach black belt, Sam needs 85% or better over at least 20 calls.</p>
-
-    <div class="feats">
-      <div class="feat"><h3>Black Belt Rank</h3><p>Sam's own win rate earns him a belt, shown in his table and updated after every call.</p></div>
-      <div class="feat"><h3>Bullets Dodged</h3><p>When Sam says no, he checks whether that trade would have lost. You see how many losers he kept you out of, and how many winners he missed.</p></div>
-      <div class="feat"><h3>End-of-Day Sermon</h3><p>At midnight, Sam sums up the day: record, belt, bullets dodged, and a parting word of wisdom.</p></div>
-      <div class="feat"><h3>Streak Wisdom</h3><p>On a win streak Sam gets confident. After losses he stays humble. Either way, he says so.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- RECORD -->
-<section id="record">
-  <div class="wrap">
-    <div class="sec-head narrow">
-      <h2>The good days and the bad days</h2>
-      <p class="lead">Real screenshots straight from Sam's table. We show the losses too. A sensei who hides his defeats is no sensei.</p>
-    </div>
-
-    <div class="shots">
-      <div class="shot">
-        <div class="img"><img src="record-1.png" loading="lazy" decoding="async" alt="Sensei Sam's table showing his belt, record and bullets dodged" onerror="this.parentNode.textContent='Screenshot coming soon'"></div>
-        <div class="cap"><b>Sam's table</b><span>Belt, all-time record, today's record, and bullets dodged.</span></div>
-      </div>
-      <div class="shot loss">
-        <div class="img"><img src="record-2.png" loading="lazy" decoding="async" alt="A losing day for Sensei Sam" onerror="this.parentNode.textContent='Screenshot coming soon'"></div>
-        <div class="cap"><b>A bad day</b><span>"Today the market was the teacher. We bow and return tomorrow."</span></div>
-      </div>
-      <div class="shot win">
-        <div class="img"><img src="record-3.png" loading="lazy" decoding="async" alt="A winning day for Sensei Sam" onerror="this.parentNode.textContent='Screenshot coming soon'"></div>
-        <div class="cap"><b>A good day</b><span>"A good day in the dojo. Tomorrow, we sharpen the blade."</span></div>
-      </div>
-    </div>
-
-    <div class="honest">
-      <p><b>Keeping it honest:</b> these numbers are the indicator's own tracked calls on chart history, not real-money trading results. Win rates change over time, a small number of calls can be misleading, and past results don't guarantee anything. Sam will lose sometimes. Test him yourself before you trust him.</p>
-    </div>
-  </div>
-</section>
-
-<!-- GET SAM -->
-<section id="get-sam">
-  <div class="wrap">
-    <div class="sec-head narrow">
-      <h2>Train with Sensei Sam, free</h2>
-      <p class="lead">Copy the code, paste it into TradingView, and Sam goes to work. He works on his own: you don't need the other indicators to use him.</p>
-    </div>
-
-    <div class="ind star">
-      <span class="seal">FREE</span>
-      <div class="ind-head"><h3>Sensei Sam</h3><button class="copy">Copy Sensei Sam</button></div>
-      <textarea class="code" readonly data-src="code/sensei-sam.txt" aria-label="Sensei Sam Pine Script code">Loading code…</textarea>
-    </div>
-
-    <div class="students-head narrow">
-      <h3>Sam's students</h3>
-      <p>Want to see each voice on its own chart? Here are the four indicators Sam is built from.</p>
-    </div>
-
-    <div class="students">
-      <div class="ind small">
-        <div class="ind-head"><h3>First Responder <span class="sub">the scout</span></h3><button class="copy">Copy Code</button></div>
-        <p>Early call in minutes 5-12, graded A-D, with win rates, streak odds, and a bankroll tracker.</p>
-        <textarea class="code" readonly data-src="code/first-responder.txt" aria-label="First Responder code">Loading code…</textarea>
-      </div>
-
-      <div class="ind small">
-        <div class="ind-head"><h3>Time of Day <span class="sub">the scrolls</span></h3><button class="copy">Copy Code</button></div>
-        <p>Win/loss rates by time of day for two entry windows side by side.</p>
-        <textarea class="code" readonly data-src="code/time-of-day.txt" aria-label="Time of Day code">Loading code…</textarea>
-      </div>
-
-      <div class="ind small">
-        <div class="ind-head"><h3>15M Combo <span class="sub">the wind</span></h3><button class="copy">Copy Code</button></div>
-        <p>Window lines, BTC's target and distance, estimated above/below prices, entry prices, and flip counts.</p>
-        <textarea class="code" readonly data-src="code/15m-combo.txt" aria-label="15M Combo code">Loading code…</textarea>
-      </div>
-
-      <div class="ind small">
-        <div class="ind-head"><h3>Last Responder <span class="sub">the final judge</span></h3><button class="copy">Copy Code</button></div>
-        <p>The final call in minutes 10-14, with grades, average entry price, streak odds, and a bankroll tracker.</p>
-        <textarea class="code" readonly data-src="code/last-responder.txt" aria-label="Last Responder code">Loading code…</textarea>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- SETUP -->
-<section id="setup">
-  <div class="wrap">
-    <div class="sec-head narrow">
-      <h2>Bring Sam into your dojo</h2>
-      <p class="lead">Seven steps, about two minutes.</p>
-    </div>
-    <ol class="steps">
-      <li><span><b>Open TradingView</b> A free account works. Load your chart, for example BTCUSD.</span></li>
-      <li><span><b>Set the chart to 1 minute</b> Sam only trains on the 1-minute chart.</span></li>
-      <li><span><b>Open the Pine Editor</b> It's at the bottom of the screen.</span></li>
-      <li><span><b>Delete everything in the editor</b> Then paste Sensei Sam's code.</span></li>
-      <li><span><b>Click "Add to chart"</b> Sam's table shows up in the bottom right.</span></li>
-      <li><span><b>Turn on alerts</b> Add "Sensei Sam: ENTER UP" and "ENTER DOWN" so you never miss a call.</span></li>
-      <li><span><b>Be patient, grasshopper</b> His time-of-day scrolls and belt rank fill in as more chart history loads.</span></li>
-    </ol>
-  </div>
-</section>
-
-<!-- SETTINGS -->
-<section id="settings">
-  <div class="wrap">
-    <div class="sec-head narrow">
-      <h2>How Sam likes his dojo set up</h2>
-      <p class="lead">"Before the student can strike, he must first adjust his inputs." These are the settings Sam trains with. Start here, then adjust once you know him.</p>
-    </div>
-
-    <table class="set-table">
-      <tr><th>Setting</th><th>Suggested</th><th>Why</th></tr>
-      <tr><td>Chart timeframe</td><td class="val">1 minute</td><td class="why">Sam needs to see every minute inside the 15-minute window. On anything bigger, he won't run.</td></tr>
-      <tr><td>Symbol</td><td class="val">BTCUSD</td><td class="why">Sam's home dojo. ETH and other coins work too, but each chart builds its own record from scratch.</td></tr>
-      <tr><td>Bitcoin feed</td><td class="val">Leave default</td><td class="why">Sam checks Bitcoin's direction even on other coins. Only change this if your exchange's BTC feed is missing.</td></tr>
-      <tr><td>Time of Day minimum</td><td class="val">85%</td><td class="why">If this time of day hits under 85%, Sam won't say ENTER. Lowering it gets you more calls, but weaker ones.</td></tr>
-      <tr><td>Sensei quotes</td><td class="val">On</td><td class="why">Sam speaks every call in character, plus streak wisdom. Turn it off if you just want the verdict.</td></tr>
-      <tr><td>Bullets Dodged</td><td class="val">On</td><td class="why">Shows whether the trades Sam skipped would have lost. This is how you learn to trust a DON'T ENTER.</td></tr>
-      <tr><td>Black Belt tracker</td><td class="val">On</td><td class="why">Sam's own record and belt rank. Black belt takes 85%+ over at least 20 calls.</td></tr>
-      <tr><td>End-of-Day Sermon</td><td class="val">On</td><td class="why">A recap of the day's record, belt, and bullets dodged at midnight.</td></tr>
-      <tr><td>Alerts</td><td class="val">ENTER UP + ENTER DOWN</td><td class="why">So you never miss a call. Free TradingView plans limit how many alerts you can have, so set these two first.</td></tr>
-    </table>
-
-    <div class="shot win sermon">
-      <div class="img"><img src="sermon.png" loading="lazy" decoding="async" alt="Example of Sensei Sam's end-of-day sermon on a TradingView chart" onerror="this.parentNode.textContent='Sermon screenshot coming soon'"></div>
-      <div class="cap"><b>Example: the End-of-Day Sermon</b><span>At midnight, Sam sums up the day: his record, his belt, bullets dodged, and a parting word of wisdom.</span></div>
-    </div>
-
-    <div class="honest">
-      <p><b>Grasshopper's warning:</b> loosening Sam's settings gets you more calls, not better ones. If you change something, watch his Black Belt record for a while before you trust the new setup.</p>
-    </div>
-  </div>
-</section>
-
-<!-- FAQ -->
-<section id="faq">
-  <div class="wrap faq-grid">
-    <div>
-      <h2>Questions for the sensei</h2>
-      <p>Something not covered here? <a href="#contact">Ask Gabe.</a></p>
-    </div>
-    <div>
       <details>
-        <summary>What's a 15-minute above/below market?</summary>
+        <summary>First, the scoring system three of them share</summary>
         <div class="ans">
-          <p>It's a short-term yes/no contract on whether a price (like Bitcoin or Ethereum) will finish a 15-minute window above or below where it started. You buy a side, usually priced in cents, and it pays out if you're right when the window closes.</p>
-          <p>Sam's job is to tell you which side looks stronger, and whether that window is worth entering at all.</p>
+          <p>First Responder, Last Responder and Time of Day all score the window the same way. On every tick they add up six votes into a score from <b>-7 to +7</b>. Plus means up, minus means down.</p>
+          <table class="set-table">
+            <tr><th>Vote</th><th>Points</th><th>What it asks</th></tr>
+            <tr><td>Distance</td><td class="val">up to ±2</td><td class="why">How far is price from the window's open, compared to how much it usually moves in the minutes that are left? Far ahead counts 2, a little ahead counts 1.</td></tr>
+            <tr><td>VWAP</td><td class="val">±1</td><td class="why">Is price above or below the average price traded since the window opened?</td></tr>
+            <tr><td>Momentum</td><td class="val">±1</td><td class="why">Is the fast moving average (5 bars) above or below the slower one (13 bars)?</td></tr>
+            <tr><td>Trend</td><td class="val">±1</td><td class="why">Is price above or below its 60-minute moving average?</td></tr>
+            <tr><td>RSI</td><td class="val">±1</td><td class="why">Is RSI above 55 (up) or below 45 (down)? In between counts 0.</td></tr>
+            <tr><td>Candles</td><td class="val">±1</td><td class="why">Have more 1-minute candles closed green or red in this window?</td></tr>
+          </table>
+          <p>The score becomes a grade: <b>A</b> for 6-7, <b>B</b> for 5, <b>C</b> for 4, <b>D</b> for 3. Anything below 3 is never a call.</p>
+          <h4>How the minutes are counted</h4>
+          <p>The indicators number the window's minutes from 1 to 15. "Minute 5" is the candle that starts at 4:00 on the stopwatch, and "minute 14" is the one that starts at 13:00. The last minute (14:00 to 14:59) is never a call minute.</p>
+          <h4>One call per window, locked</h4>
+          <p>When the score reaches the minimum inside the call window, the indicator calls UP or DOWN and locks it. It makes only one call per window, and the call doesn't change even if price turns around.</p>
+          <h4>How a call is graded</h4>
+          <p>At the close, an UP call wins if the window finished <b>at or above</b> its open, and a DOWN call wins if it finished <b>below</b>. That's the rule the indicators score themselves by. Check your exchange's rule for exact ties.</p>
+          <h4>The estimated entry price</h4>
+          <p>Each call shows a guess at what that side costs, in cents. It comes from a simple model: how far price is from the open, divided by how much it normally moves in the time that's left. It's a fair-value guess with no spread added, so you'll usually pay a little more.</p>
+          <div class="honest"><p><b>Live vs history:</b> live calls can fire on any tick in the middle of a candle. When you first load the chart, older windows are scored only on finished 1-minute candles. Historical stats are a close estimate, not an exact replay.</p></div>
         </div>
       </details>
+
       <details>
-        <summary>Does Sam work on ETH, SOL, or other coins?</summary>
+        <summary>First Responder: the scout</summary>
         <div class="ans">
-          <p>Yes. Sam reads whatever symbol is on your chart, so put him on ETHUSD and he makes calls on Ethereum. His Bitcoin check always looks at Bitcoin, because Bitcoin usually leads the rest of crypto. You can change which Bitcoin feed he uses in his settings.</p>
-          <p>His time-of-day stats are tracked separately on each chart, so give him time to build a record on each new coin.</p>
+          <p>First Responder makes the <b>early call</b>. It watches minutes <b>5 through 12</b> of each window, which is 4:00 to 11:59 on the stopwatch. The first time the score reaches the minimum, it calls the direction and locks it.</p>
+          <p>Early calls are usually cheaper, because the market hasn't decided yet. They're also less certain, which is why Sam treats the scout as a vote, not the final word.</p>
+          <h4>What you see on the chart</h4>
+          <ul>
+            <li>A thin line at the window's open price, which is the target the window is graded against.</li>
+            <li>A light background during the call window, which gets a little stronger once a call is made.</li>
+            <li>A cream call label on the candle where it fired, for example <code>First Responder  A  ▲ UP  (~62¢)</code>, with the grade, the direction and the estimated entry.</li>
+            <li>A result label under the window's last candle: <code>First Responder ✓</code> for a win or <code>✗</code> for a loss.</li>
+          </ul>
+          <h4>Reading the table (top left by default)</h4>
+          <table class="set-table">
+            <tr><th>Row</th><th>What it tells you</th></tr>
+            <tr><td>Win rate (all-time / 24h / 7d / today)</td><td>Wins out of settled calls. "Today" starts at midnight New York time. Green means 50% or better.</td></tr>
+            <tr><td>W - L</td><td>Total wins and losses.</td></tr>
+            <tr><td>No-call bars</td><td>Windows where the score never reached the minimum, so it stayed quiet.</td></tr>
+            <tr><td>Grade A / Grade B</td><td>Win rate for A and B calls on their own.</td></tr>
+            <tr><td>Streak / Last 5</td><td>The current run of wins (W) or losses (L), and the last five results.</td></tr>
+            <tr><td>Live / Call</td><td>The minute, the live score and grade, then the call, "waiting…" if it's inside the call window, or "—" if it's outside. Example: <code>min 7 | +5 | B → …</code></td></tr>
+            <tr><td>Next call wrong (after W3)</td><td>In its history, how often the call right after a streak like the current one lost. "Low sample" means fewer than 5 examples, so don't lean on it.</td></tr>
+            <tr><td>Baseline wrong (all calls)</td><td>The overall loss rate. Compare it to the row above to see if streaks really matter.</td></tr>
+            <tr><td>Wrong % after W / L streak</td><td>That same streak check for streaks of 1, 2, 3, 4 and 5 or more.</td></tr>
+            <tr><td>Avg est. entry (all calls)</td><td>The average estimated price of every call it has made.</td></tr>
+          </table>
+          <h4>Settings</h4>
+          <table class="set-table">
+            <tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
+            <tr><td>Call window starts / ends</td><td class="val">5 / 12</td><td class="why">The minutes it's allowed to call in.</td></tr>
+            <tr><td>Min score to make a call</td><td class="val">4</td><td class="why">4 allows A, B and C calls. Raise it to 5 or 6 for fewer but stronger calls.</td></tr>
+            <tr><td>Volatility lookback</td><td class="val">30 bars</td><td class="why">How many 1-minute bars it uses to judge normal movement.</td></tr>
+            <tr><td>RSI length</td><td class="val">14</td><td class="why">The RSI used for the RSI vote.</td></tr>
+          </table>
+          <p><b>Alerts:</b> "First Responder UP call" and "First Responder DOWN call".</p>
         </div>
       </details>
+
       <details>
-        <summary>Why only the 1-minute chart?</summary>
+        <summary>Last Responder: the final judge</summary>
         <div class="ans">
-          <p>Sam tracks exactly which minute of the 15-minute window you're in. The First Responder speaks in minutes 5-12 and the Last Responder in minutes 10-14. On a bigger timeframe he can't see inside the window, so he refuses to run and tells you to switch to 1 minute.</p>
+          <p>Last Responder makes the <b>late call</b>. It uses the same scoring as First Responder but watches minutes <b>10 through 14</b>, which is 9:00 to 13:59 on the stopwatch. By then less time is left for price to turn around, so the Distance vote gets stronger and calls come with more conviction. The trade-off is price: late calls usually cost more.</p>
+          <p>Inside Sensei Sam, the judge is the trigger. Sam gives no verdict until the Last Responder has spoken.</p>
+          <h4>What you see on the chart</h4>
+          <ul>
+            <li>The window's open price as a line.</li>
+            <li>A cream background during minutes 10-14, which turns green or red once a call is made.</li>
+            <li>A green or red call label, for example <code>Last Responder  B  ▼ DOWN  (~78¢)</code>.</li>
+            <li>A result label above the window's last candle: <code>✓ WIN</code> or <code>✗ LOSS</code>.</li>
+          </ul>
+          <h4>Reading the table (top right by default)</h4>
+          <table class="set-table">
+            <tr><th>Row</th><th>What it tells you</th></tr>
+            <tr><td>Win rate (all-time / 24h / 7d / today)</td><td>Same as First Responder. "Today" starts at midnight New York time.</td></tr>
+            <tr><td>W - L / No-call bars</td><td>Total record, and how many windows it stayed quiet.</td></tr>
+            <tr><td>By grade</td><td>Win rate and number of calls for A, B, C and D on one line, for example <code>A: 81% (42)</code>.</td></tr>
+            <tr><td>Streak / Last 5</td><td>The current run, and the last five results.</td></tr>
+            <tr><td>Live / Call</td><td>The minute, live score and grade, then the locked call or "waiting…".</td></tr>
+            <tr><td>Avg entry price</td><td>The average estimated cost of its calls, and how many calls that covers.</td></tr>
+            <tr><td>Next call wrong (after …)</td><td>How often the call after a streak like the current one lost, with a low-sample warning.</td></tr>
+            <tr><td>Baseline wrong (all calls)</td><td>The overall loss rate, for comparison.</td></tr>
+          </table>
+          <h4>Settings</h4>
+          <table class="set-table">
+            <tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
+            <tr><td>Call window starts / ends</td><td class="val">10 / 14</td><td class="why">The minutes it's allowed to call in.</td></tr>
+            <tr><td>Min score to make a call</td><td class="val">4</td><td class="why">4 allows A, B and C calls.</td></tr>
+            <tr><td>Volatility lookback / RSI length</td><td class="val">30 / 14</td><td class="why">Same as First Responder.</td></tr>
+          </table>
+          <p><b>Alerts:</b> "15m UP call" and "15m DOWN call". The messages read "Last Responder: UP call" and "Last Responder: DOWN call".</p>
         </div>
       </details>
+
       <details>
-        <summary>Does Sam repaint?</summary>
+        <summary>Time of Day: the scrolls</summary>
         <div class="ans">
-          <p>Live calls don't change. Once Sam says ENTER, that call is locked for the rest of the window, even if price moves against him.</p>
-          <p>One honest caveat: on <b>past</b> bars, TradingView only has the close of each 1-minute bar, not every tick. So the history Sam builds when you first load the chart is calculated slightly differently than live calls are. Treat his historical record as a good estimate, and judge him mainly on how he does live.</p>
+          <p>Time of Day doesn't give you a call to trade. It's a <b>scoreboard by hour</b>. It runs the same scoring in the background and records how its calls did in each part of the day, so you can see when the system has been sharp and when it hasn't.</p>
+          <p>It keeps two scoreboards side by side, so you can compare two entry styles:</p>
+          <ul>
+            <li><b>LEFT:</b> calls from minute 10 through 14 with a score of 6 or more (A grade only).</li>
+            <li><b>RIGHT:</b> calls in minute 14 only (13:00 to 13:59 on the stopwatch), also score 6 or more.</li>
+          </ul>
+          <p>Each call is filed under the time block it was made in. By default the day is split into six 4-hour blocks in New York time: 12a-4a, 4a-8a, 8a-12p, 12p-4p, 4p-8p and 8p-12a.</p>
+          <h4>Reading the tables</h4>
+          <table class="set-table">
+            <tr><th>Part</th><th>What it tells you</th></tr>
+            <tr><td>Title row</td><td>That side's settings, for example <code>LEFT min 10-14 score 6+</code>.</td></tr>
+            <tr><td>NOW row</td><td>The block you're in right now, with its record, win rate, average entry price and up/down split.</td></tr>
+            <tr><td>One row per block</td><td>The same numbers for every block. The current block is lightly highlighted.</td></tr>
+            <tr><td>Up/down split</td><td><code>▲ 9-1  ▼ 6-3</code> means UP calls went 9 wins and 1 loss, and DOWN calls went 6 and 3. This shows if one direction is carrying the record.</td></tr>
+            <tr><td>All day</td><td>That side's totals across every block.</td></tr>
+          </table>
+          <h4>The colors</h4>
+          <ul>
+            <li><b class="t-enter">Green</b>: 85% or better.</li>
+            <li><b class="t-dont">Red</b>: below 70%.</li>
+            <li>White: in between.</li>
+            <li>Gray: fewer than 10 calls in that block. Too few to judge yet.</li>
+          </ul>
+          <p>Sensei Sam uses the same idea. If this time of day hits under 85%, he won't say ENTER.</p>
+          <h4>On the chart</h4>
+          <p>Call labels read <code>L A ▲ UP</code> or <code>R A ▼ DOWN</code>. The RIGHT labels sit a bit farther from the candle so the two don't overlap. Results show above the window's last candle as <code>L ✓</code>, <code>R ✗</code>, and so on.</p>
+          <h4>Settings</h4>
+          <table class="set-table">
+            <tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
+            <tr><td>LEFT start / end / min score</td><td class="val">10 / 14 / 6</td><td class="why">The first entry style to track.</td></tr>
+            <tr><td>RIGHT start / end / min score</td><td class="val">14 / 14 / 6</td><td class="why">The second entry style to track.</td></tr>
+            <tr><td>Hours per time block</td><td class="val">4</td><td class="why">1, 2, 3, 4, 6, 8 or 12. Smaller blocks show more detail but fill up more slowly.</td></tr>
+            <tr><td>Timezone for time blocks</td><td class="val">New York</td><td class="why">The clock used to split the day.</td></tr>
+            <tr><td>Green at or above / Red below</td><td class="val">85% / 70%</td><td class="why">The color cutoffs.</td></tr>
+            <tr><td>Min calls before color shows</td><td class="val">10</td><td class="why">Blocks stay gray until they have this many calls.</td></tr>
+          </table>
+          <p><b>Alerts:</b> LEFT UP, LEFT DOWN, RIGHT UP and RIGHT DOWN calls.</p>
+          <div class="honest"><p><b>Patience:</b> the scoreboard is rebuilt from whatever chart history TradingView loads. More history means more calls in each block, and fairer numbers.</p></div>
         </div>
       </details>
+
       <details>
-        <summary>Does Sam place trades for me?</summary>
+        <summary>15M Combo: the wind</summary>
         <div class="ans">
-          <p>No. Sam only shows signals on your chart and can send TradingView alerts. You decide whether to trade and you place every trade yourself.</p>
+          <p>15M Combo makes no calls. It's the <b>dashboard</b> you watch during a window: where the window starts and ends, where Bitcoin is against its target, what each side should cost, and how choppy this hour usually is.</p>
+          <h4>What you see on the chart</h4>
+          <ul>
+            <li><b>Window lines:</b> a cream vertical line where the current 15-minute window starts and a green one where it ends. Turn on "Keep previous windows" to leave old ones on the chart.</li>
+            <li><b>BTC target:</b> Bitcoin's opening price for the window, drawn as a step line and a dashed line across the current window. It always reads Bitcoin, even if your chart shows another coin.</li>
+            <li><b>Stopwatch:</b> a big clock above the table that counts from 0:00 to 14:59, so you always know which minute you're in.</li>
+          </ul>
+          <h4>Reading the table</h4>
+          <table class="set-table">
+            <tr><th>Row</th><th>What it tells you</th></tr>
+            <tr><td>Coin</td><td>A BTC column, plus a second coin (SOL by default) you can change or hide.</td></tr>
+            <tr><td>Target</td><td>The coin's price at the start of the window.</td></tr>
+            <tr><td>Status</td><td><b class="t-enter">ABOVE ▲</b> or <b class="t-dont">BELOW ▼</b> the target right now. Exactly on the target counts as ABOVE.</td></tr>
+            <tr><td>Distance</td><td>How far from the target, in dollars and percent.</td></tr>
+            <tr><td>Time left</td><td>A countdown to the window's close.</td></tr>
+            <tr><td>Est ABOVE / Est BELOW</td><td>What each side is roughly worth in cents, based on distance, normal movement and the seconds left. The two always add up to 100¢.</td></tr>
+            <tr><td>Same side as ETH</td><td>Out of the last 100 finished windows, how often this coin finished in the same direction as Ethereum. A high number means they move together, so one can confirm the other.</td></tr>
+            <tr><td>Entry UP / Entry DOWN</td><td>What you can expect to pay for each side of <b>your chart's coin</b>: fair value plus a 2¢ cushion, rounded. The side that's ahead is highlighted.</td></tr>
+            <tr><td>Flips</td><td>How many times your chart's price has crossed the window's open so far. Lots of flips means a choppy window.</td></tr>
+            <tr><td>Avg flips / window</td><td>The average number of flips for windows that started in this same hour of the day over the last 7 days, and how many windows that covers. Example: <code>2.43 (28 windows)</code>.</td></tr>
+          </table>
+          <h4>Settings</h4>
+          <table class="set-table">
+            <tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
+            <tr><td>BTC symbol / ETH symbol</td><td class="val">Coinbase BTC / ETH</td><td class="why">The feeds used for the target and the same-side check.</td></tr>
+            <tr><td>Extra coin</td><td class="val">Coinbase SOL</td><td class="why">The second column. Change the symbol and label, or hide it.</td></tr>
+            <tr><td>Spread cushion</td><td class="val">2¢</td><td class="why">Added to fair value in the Entry rows. Set it to match what you actually end up paying.</td></tr>
+            <tr><td>Volatility multiplier</td><td class="val">1.0</td><td class="why">Raise it to make Est ABOVE/BELOW less extreme, lower it to make them more extreme.</td></tr>
+            <tr><td>Same-side lookback</td><td class="val">100 windows</td><td class="why">How many past windows the ETH comparison uses.</td></tr>
+            <tr><td>Flip average lookback</td><td class="val">7 days</td><td class="why">How far back the flip average looks.</td></tr>
+            <tr><td>Table text / stopwatch size</td><td class="val">Tiny / Huge</td><td class="why">Make it readable on your screen.</td></tr>
+          </table>
+          <div class="honest"><p><b>Good to know:</b> the stopwatch and countdown run on the real clock, so they only mean something on a live chart. Est ABOVE (for BTC) and Entry UP (for your chart's coin) use slightly different math, so on a BTC chart they can be a few cents apart even before the cushion. This indicator has no alerts.</p></div>
         </div>
       </details>
-      <details>
-        <summary>Do I need a paid TradingView plan?</summary>
-        <div class="ans">
-          <p>No, Sam works on a free account. Paid plans load more chart history, which gives Sam more past windows to learn from, so his stats fill in faster. Free plans also limit how many alerts you can set at once.</p>
-        </div>
-      </details>
-      <details>
-        <summary>Why does Sam say DON'T ENTER so often?</summary>
-        <div class="ans">
-          <p>That's the point. Most windows aren't worth trading. Sam only says ENTER when all four signals line up, and his "bullets dodged" counter shows how many of those skipped trades would have lost.</p>
-        </div>
-      </details>
-      <details>
-        <summary>Is this really free?</summary>
-        <div class="ans">
-          <p>Yes. No sign-up, no paywall, no catch. Copy the code and use it.</p>
-        </div>
-      </details>
+
     </div>
   </div>
 </section>
-
-<!-- CONTACT GABE -->
-<section id="contact">
-  <div class="wrap letter">
-    <div>
-      <h2>Talk to the human behind Sam</h2>
-      <p class="lead">I built Sensei Sam because I had too many indicators and not enough discipline. Sam combines them into one call, holds me back when the signals don't line up, and keeps score on himself. Now I'm giving him away for free.</p>
-      <p class="sig">— Gabe</p>
-    </div>
-    <div class="reach">
-      <p style="margin-bottom:4px">Questions, bugs, ideas, or just want to share Sam's latest sermon? Email me:</p>
-      <span class="email" id="emailText">gabe.berns [at] gmail.com</span>
-      <div class="actions">
-        <a class="btn" id="emailBtn" href="#contact">Email Gabe</a>
-        <button class="btn ghost" id="copyEmail" type="button">Copy Email</button>
-      </div>
-      <div class="topics">
-        <span>Bug reports</span>
-        <span>Feature ideas</span>
-        <span>Setup help</span>
-        <span>Sam's best calls</span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<footer>
-  <div class="wrap">
-    <img src="logo.svg" alt="">
-    <p class="disclaimer">For educational purposes only. This is not financial advice. Sensei Sam is a character, not a financial advisor. Trading and event contracts involve risk, and you can lose money. Past win rates don't guarantee future results. Sensei Sam is not affiliated with or endorsed by TradingView, Kalshi, or any exchange.</p>
-    <p class="disclaimer">© <span id="yr"></span> Sensei Sam. <a href="#contact">Contact Gabe</a></p>
-  </div>
-</footer>
-
-<script>
-  document.getElementById('yr').textContent = new Date().getFullYear();
-
-  // Copies text. Uses the modern clipboard API when it's there, and falls back to
-  // the older "select and copy" method (needed on plain http or older browsers).
-  // If both fail, the text is left selected so the visitor can press Ctrl/Cmd+C.
-  function copyText(text, field) {
-    function legacy() {
-      var el = field;
-      if (!el) {
-        el = document.createElement('textarea');
-        el.value = text;
-        el.setAttribute('readonly', '');
-        el.style.position = 'fixed';
-        el.style.opacity = '0';
-        document.body.appendChild(el);
-      }
-      el.focus();
-      el.select();
-      el.setSelectionRange(0, text.length);
-      var ok = false;
-      try { ok = document.execCommand('copy'); } catch (e) {}
-      if (!field) document.body.removeChild(el);
-      return ok ? Promise.resolve() : Promise.reject();
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      return navigator.clipboard.writeText(text).catch(legacy);
-    }
-    return legacy();
-  }
-
-  function flash(btn, msg, original, cls) {
-    btn.textContent = msg;
-    if (cls) btn.classList.add(cls);
-    setTimeout(function () { btn.textContent = original; if (cls) btn.classList.remove(cls); }, cls ? 2000 : 4000);
-  }
-
-  // Email is assembled here so spam bots scanning the page can't read it easily
-  var em = ['gabe.berns', 'gmail.com'].join('@');
-  document.getElementById('emailText').textContent = em;
-  document.getElementById('emailBtn').href = 'mailto:' + em + '?subject=' + encodeURIComponent('Sensei Sam');
-  var ce = document.getElementById('copyEmail');
-  ce.addEventListener('click', function () {
-    copyText(em).then(
-      function () { flash(ce, 'Copied!', 'Copy Email', 'done'); },
-      function () { flash(ce, 'Select the email above', 'Copy Email'); }
-    );
-  });
-
-  // ---------- The hero dial: one 15-minute window, sped up ----------
-  // Each loop the hand sweeps minutes 0-15. The scout's band lights up in
-  // minutes 5-12, the judge's in 10-14, and at minute 14 Sam stamps a verdict.
-  (function () {
-    var demo = [
-      { v: 'enter', seal: 'ENTER UP',    q: "My son, the sun has risen. This window is most definitely UP." },
-      { v: 'wait',  seal: 'WAIT',        q: "The tiger waits in the tall grass. So shall you. WAIT." },
-      { v: 'enter', seal: 'ENTER DOWN',  q: "The river flows downhill, young one, and so shall this window. DOWN." },
-      { v: 'dont',  seal: "DON'T ENTER", q: "He who chases every window catches only regret. DO NOT ENTER." },
-      { v: 'enter', seal: 'ENTER UP',    q: "I saw the arrow before it was fired, grasshopper." },
-      { v: 'dont',  seal: "DON'T ENTER", q: "Your coins remain in your gi. You are welcome." },
-      { v: 'wait',  seal: 'WAIT',        q: "Haste is the enemy of the samurai." },
-      { v: 'dont',  seal: "DON'T ENTER", q: "Not every battle must be fought, grasshopper." }
-    ];
-    var NS = 'http://www.w3.org/2000/svg', C = 200;
-    function pt(r, m) { var a = (m * 24 - 90) * Math.PI / 180; return [C + r * Math.cos(a), C + r * Math.sin(a)]; }
-    function arc(r, m0, m1) {
-      var a = pt(r, m0), b = pt(r, m1), large = (m1 - m0) * 24 > 180 ? 1 : 0;
-      return 'M' + a[0].toFixed(2) + ' ' + a[1].toFixed(2) + ' A' + r + ' ' + r + ' 0 ' + large + ' 1 ' + b[0].toFixed(2) + ' ' + b[1].toFixed(2);
-    }
-    var ticks = document.getElementById('dialTicks');
-    for (var m = 0; m < 15; m++) {
-      var major = m % 5 === 0, p0 = pt(major ? 178 : 181, m), p1 = pt(192, m);
-      var ln = document.createElementNS(NS, 'line');
-      ln.setAttribute('x1', p0[0]); ln.setAttribute('y1', p0[1]); ln.setAttribute('x2', p1[0]); ln.setAttribute('y2', p1[1]);
-      ln.setAttribute('class', major ? 'tick major' : 'tick');
-      ticks.appendChild(ln);
-      if (major) {
-        var tp = pt(210, m), tx = document.createElementNS(NS, 'text');
-        tx.setAttribute('x', tp[0]); tx.setAttribute('y', tp[1]); tx.setAttribute('class', 'mnum'); tx.textContent = m;
-        ticks.appendChild(tx);
-      }
-    }
-    // Scout: minutes 5 through 12 (ends at 13). Judge: minutes 10 through 14 (ends at 15).
-    document.getElementById('bandScout').setAttribute('d', arc(152, 5, 13));
-    document.getElementById('bandJudge').setAttribute('d', arc(134, 10, 15));
-    // The scout's label runs along the bottom of the ring, so its path goes
-    // counter-clockwise to keep the words upright.
-    var a = pt(133, 13), b = pt(133, 5);
-    document.getElementById('bandScoutTxt').setAttribute('d', 'M' + a[0] + ' ' + a[1] + ' A133 133 0 1 0 ' + b[0] + ' ' + b[1]);
-    document.getElementById('bandJudgeTxt').setAttribute('d', arc(116, 10, 15));
-
-    var circ = 2 * Math.PI * 172;
-    var elapsed = document.getElementById('dialElapsed');
-    elapsed.style.strokeDasharray = circ;
-    var hand = document.getElementById('dialHand');
-    var seal = document.getElementById('dialSeal');
-    var q = document.getElementById('wisdom');
-    var status = document.getElementById('dialStatus');
-    var bs = document.getElementById('bandScout'), bj = document.getElementById('bandJudge');
-    var ls = document.getElementById('lblScout'), lj = document.getElementById('lblJudge');
-
-    function setMinute(min) {
-      hand.setAttribute('transform', 'rotate(' + (min * 24) + ' 200 200)');
-      elapsed.style.strokeDashoffset = circ * (1 - min / 15);
-      var scoutOn = min >= 5 && min < 13, judgeOn = min >= 10 && min < 15;
-      bs.classList.toggle('on', scoutOn); ls.classList.toggle('on', scoutOn);
-      bj.classList.toggle('on', judgeOn); lj.classList.toggle('on', judgeOn);
-    }
-    function showVerdict(d) {
-      seal.className = 'seal ' + d.v;
-      seal.textContent = d.seal;
-      void seal.offsetWidth; // restart the stamp animation
-      seal.classList.add('show');
-      q.classList.remove('listening');
-      q.textContent = d.q;
-      status.textContent = 'Minute 14: the judge has spoken.';
-    }
-    function statusFor(min) {
-      var w = Math.floor(min);
-      if (w < 5) return 'Minute ' + w + ': Sam is watching. No one has spoken yet.';
-      if (w < 10) return 'Minute ' + w + ': the scout is making an early call.';
-      return 'Minute ' + w + ': the scout and the judge are both speaking.';
-    }
-
-    // Visitors who turned on "reduce motion" see one finished window, standing still.
-    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (calm) { setMinute(14.5); showVerdict(demo[0]); return; }
-
-    var SWEEP = 10500, HOLD = 3200, i = 0, start = null, stamped = false, lastW = -1;
-    function frame(ts) {
-      if (start === null) start = ts;
-      var t = ts - start;
-      if (t > SWEEP + HOLD) { start = ts; t = 0; stamped = false; i = (i + 1) % demo.length; }
-      var min = Math.min(15, (t / SWEEP) * 15);
-      setMinute(min);
-      if (min < 14) {
-        if (seal.classList.contains('show')) { seal.classList.remove('show'); q.classList.add('listening'); q.textContent = 'Sam is listening.'; }
-        var w = Math.floor(min);
-        if (w !== lastW) { status.textContent = statusFor(min); lastW = w; }
-      } else if (!stamped) { stamped = true; lastW = -1; showVerdict(demo[i]); }
-      requestAnimationFrame(frame);
-    }
-    // Open on a finished window so the first thing visitors see is a verdict.
-    setMinute(14.5); showVerdict(demo[0]);
-    setTimeout(function () { i = 1; stamped = false; start = null; requestAnimationFrame(frame); }, 3500);
-  })();
-
-  // Each copy button stays off until its code has actually loaded,
-  // so nobody copies "Loading code…" into TradingView by accident.
-  document.querySelectorAll('.ind').forEach(function (box) {
-    var ta = box.querySelector('textarea[data-src]');
-    var btn = box.querySelector('.copy');
-    if (!ta || !btn) return;
-    var original = btn.textContent;
-    btn.disabled = true;
-
-    fetch(ta.getAttribute('data-src'), { cache: 'no-cache' })
-      .then(function (r) { if (!r.ok) throw new Error(); return r.text(); })
-      .then(function (txt) { ta.value = txt; btn.disabled = false; })
-      .catch(function () { ta.value = '// Could not load this code. Refresh the page and try again.'; });
-
-    btn.addEventListener('click', function () {
-      copyText(ta.value, ta).then(
-        function () { flash(btn, 'Copied! Hai!', original, 'done'); },
-        function () { ta.focus(); ta.select(); flash(btn, 'Press Ctrl+C (Cmd+C on Mac)', original); }
-      );
-    });
-  });
-</script>
-
-</body>
-</html>

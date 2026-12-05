@@ -57,6 +57,7 @@ setMode = input.string("Kalshi (1-min averages)", "Settlement model", options=["
 sigLen  = input.int(30, "Volatility lookback (1m bars)", minval=10, group="Model")
 rsiLen  = input.int(14, "RSI length", group="Model")
 
+tunedOk    = input.bool(false, "I've tuned Sam (setup step 6)", group="Display", tooltip="Tick this after you set the Last Responder start/score from the Tuning Lab and set your max entry price. Until then, Sam's table warns that he is untuned.")
 showTbl    = input.bool(true, "Show Sensei's table", group="Display")
 showDodge  = input.bool(true, "Show bullets dodged / missed labels", group="Display")
 showSermon = input.bool(true, "Show end-of-day sermon", group="Display")
@@ -606,7 +607,7 @@ if barstate.islast and showTbl and not wrongTf
     color verdictCol = sState == 2 ? (senseiDir == 1 ? cSage : cTerra) : sState == 3 ? cTerra : sState == 1 ? cGold : cCream
     string quoteTxt = sQuote != "" ? sQuote : "Sensei is meditating on this window…"
 
-    table.cell(t, 0, 0, "SENSEI SAM  " + VERSION, text_color=color.black, bgcolor=cGold, text_size=tblSize)
+    table.cell(t, 0, 0, "SENSEI SAM  " + VERSION + (tunedOk ? "" : "  ·  NOT TUNED YET (step 6)"), text_color=tunedOk ? color.black : color.white, bgcolor=tunedOk ? cGold : cTerra, text_size=tblSize)
     table.merge_cells(t, 0, 0, 1, 0)
     table.cell(t, 0, 1, "Belt", text_color=cLabel, text_size=tblSize, text_halign=text.align_left)
     table.cell(t, 1, 1, belt, text_color=beltCol, text_size=tblSize)

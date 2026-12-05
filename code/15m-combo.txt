@@ -45,11 +45,17 @@ volMult   = input.float(1.0, "Volatility multiplier", minval = 0.1, step = 0.1, 
 // Table
 tblPosStr = input.string("Top right", "Table position", options = ["Top left", "Top right", "Bottom left", "Bottom right"], group = "Table")
 tblSizeIn = input.string("Tiny", "Table text size", options = ["Tiny", "Small", "Normal"], group = "Table")
+swSizeIn  = input.string("Huge", "Stopwatch size", options = ["Normal", "Large", "Huge"], group = "Table")
 
 tblSize = switch tblSizeIn
     "Tiny"  => size.tiny
     "Small" => size.small
     => size.normal
+
+swSize = switch swSizeIn
+    "Normal" => size.normal
+    "Large"  => size.large
+    => size.huge
 
 tblPos = switch tblPosStr
     "Top left"     => position.top_left
@@ -176,6 +182,12 @@ sLeft     = math.floor((msLeft % 60000) / 1000)
 timeStr   = str.format("{0,number,00}:{1,number,00}", mLeft, sLeft)
 minLeftF  = msLeft / 60000.0
 
+// ═════════ Stopwatch (counts up 0:00 -> 14:59) ═════════
+int msIn   = na(winStart) ? 0 : math.max(0, math.min(winMs - 1000, timenow - winStart))
+int swMin  = int(msIn / 60000)
+int swSec  = int((msIn % 60000) / 1000)
+string swStr = str.tostring(swMin) + ":" + (swSec < 10 ? "0" : "") + str.tostring(swSec)
+
 // BTC vs target
 diff     = spotPrice - winOpen
 diffPct  = diff / winOpen * 100
@@ -229,8 +241,8 @@ if showLine
 
 plot(winOpen, "Target", color = color.new(cCream, 0), style = plot.style_stepline, linewidth = 1)
 
-// ═════════ One combined table ═════════
-var table tbl = table.new(tblPos, 3, 13, border_width = 1, frame_color = color.new(cCream, 40), frame_width = 1)
+// ═════════ One combined table (row 0 = big stopwatch) ═════════
+var table tbl = table.new(tblPos, 3, 14, border_width = 1, frame_width = 0)
 
 if barstate.islast
     bool upLeads = pUp >= 0.5
@@ -246,61 +258,65 @@ if barstate.islast
                 cntF += 1
     string avgStr = cntF > 0 ? str.tostring(sumF / cntF, "0.00") + "  (" + str.tostring(cntF) + " windows)" : "-"
 
+    // Row 0: big stopwatch, floating above the table
+    table.cell(tbl, 0, 0, swStr, text_color = cCream, bgcolor = clear, text_size = swSize)
+    table.merge_cells(tbl, 0, 0, 2, 0)
+
     // Column 0: labels
-    table.cell(tbl, 0, 0, "Coin",             text_color = color.white, bgcolor = cHead, text_halign = text.align_left, text_size = tblSize)
-    table.cell(tbl, 0, 1, "Target",           text_color = color.white, bgcolor = cCell, text_halign = text.align_left, text_size = tblSize)
-    table.cell(tbl, 0, 2, "Status",           text_color = color.white, bgcolor = cCell, text_halign = text.align_left, text_size = tblSize)
-    table.cell(tbl, 0, 3, "Distance",         text_color = color.white, bgcolor = cCell, text_halign = text.align_left, text_size = tblSize)
-    table.cell(tbl, 0, 4, "Time left",        text_color = color.white, bgcolor = cCell, text_halign = text.align_left, text_size = tblSize)
-    table.cell(tbl, 0, 5, "Est ABOVE",        text_color = color.white, bgcolor = color.new(aboveCol, 40), text_halign = text.align_left, text_size = tblSize)
-    table.cell(tbl, 0, 6, "Est BELOW",        text_color = color.white, bgcolor = color.new(belowCol, 40), text_halign = text.align_left, text_size = tblSize)
-    table.cell(tbl, 0, 7, "Same side as ETH", text_color = color.white, bgcolor = cCell, text_halign = text.align_left, text_size = tblSize)
+    table.cell(tbl, 0, 1, "Coin",             text_color = color.white, bgcolor = cHead, text_halign = text.align_left, text_size = tblSize)
+    table.cell(tbl, 0, 2, "Target",           text_color = color.white, bgcolor = cCell, text_halign = text.align_left, text_size = tblSize)
+    table.cell(tbl, 0, 3, "Status",           text_color = color.white, bgcolor = cCell, text_halign = text.align_left, text_size = tblSize)
+    table.cell(tbl, 0, 4, "Distance",         text_color = color.white, bgcolor = cCell, text_halign = text.align_left, text_size = tblSize)
+    table.cell(tbl, 0, 5, "Time left",        text_color = color.white, bgcolor = cCell, text_halign = text.align_left, text_size = tblSize)
+    table.cell(tbl, 0, 6, "Est ABOVE",        text_color = color.white, bgcolor = color.new(aboveCol, 40), text_halign = text.align_left, text_size = tblSize)
+    table.cell(tbl, 0, 7, "Est BELOW",        text_color = color.white, bgcolor = color.new(belowCol, 40), text_halign = text.align_left, text_size = tblSize)
+    table.cell(tbl, 0, 8, "Same side as ETH", text_color = color.white, bgcolor = cCell, text_halign = text.align_left, text_size = tblSize)
 
     // Column 1: BTC
-    table.cell(tbl, 1, 0, "BTC",                                 text_color = color.white, bgcolor = cHead, text_size = tblSize)
-    table.cell(tbl, 1, 1, str.tostring(winOpen, "#,###.00"),     text_color = cCream,      bgcolor = cCell, text_size = tblSize)
-    table.cell(tbl, 1, 2, stateTxt,                              text_color = color.white, bgcolor = stateCol, text_size = tblSize)
-    table.cell(tbl, 1, 3, str.tostring(diff, "+#,###.00;-#,###.00") + " (" + str.tostring(diffPct, "+0.000;-0.000") + "%)", text_color = color.white, bgcolor = stateCol, text_size = tblSize)
-    table.cell(tbl, 1, 4, timeStr,                               text_color = color.white, bgcolor = cCell, text_size = tblSize)
-    table.cell(tbl, 1, 5, str.tostring(estAbove, "0") + "¢",     text_color = color.white, bgcolor = color.new(aboveCol, 40), text_size = tblSize)
-    table.cell(tbl, 1, 6, str.tostring(estBelow, "0") + "¢",     text_color = color.white, bgcolor = color.new(belowCol, 40), text_size = tblSize)
-    table.cell(tbl, 1, 7, sameTxt,                               text_color = cCream,      bgcolor = cCell, text_size = tblSize)
+    table.cell(tbl, 1, 1, "BTC",                                 text_color = color.white, bgcolor = cHead, text_size = tblSize)
+    table.cell(tbl, 1, 2, str.tostring(winOpen, "#,###.00"),     text_color = cCream,      bgcolor = cCell, text_size = tblSize)
+    table.cell(tbl, 1, 3, stateTxt,                              text_color = color.white, bgcolor = stateCol, text_size = tblSize)
+    table.cell(tbl, 1, 4, str.tostring(diff, "+#,###.00;-#,###.00") + " (" + str.tostring(diffPct, "+0.000;-0.000") + "%)", text_color = color.white, bgcolor = stateCol, text_size = tblSize)
+    table.cell(tbl, 1, 5, timeStr,                               text_color = color.white, bgcolor = cCell, text_size = tblSize)
+    table.cell(tbl, 1, 6, str.tostring(estAbove, "0") + "¢",     text_color = color.white, bgcolor = color.new(aboveCol, 40), text_size = tblSize)
+    table.cell(tbl, 1, 7, str.tostring(estBelow, "0") + "¢",     text_color = color.white, bgcolor = color.new(belowCol, 40), text_size = tblSize)
+    table.cell(tbl, 1, 8, sameTxt,                               text_color = cCream,      bgcolor = cCell, text_size = tblSize)
 
     // Column 2: extra coin
     if showExtra
-        table.cell(tbl, 2, 0, extraName,                               text_color = color.white, bgcolor = cHead, text_size = tblSize)
-        table.cell(tbl, 2, 1, str.tostring(extraOpen, "#,###.00"),     text_color = cCream,      bgcolor = cCell, text_size = tblSize)
-        table.cell(tbl, 2, 2, xStateTxt,                               text_color = color.white, bgcolor = xStateCol, text_size = tblSize)
-        table.cell(tbl, 2, 3, str.tostring(xDiff, "+#,###.00;-#,###.00") + " (" + str.tostring(xDiffPct, "+0.000;-0.000") + "%)", text_color = color.white, bgcolor = xStateCol, text_size = tblSize)
-        table.cell(tbl, 2, 4, timeStr,                                 text_color = color.white, bgcolor = cCell, text_size = tblSize)
-        table.cell(tbl, 2, 5, str.tostring(xEstAbove, "0") + "¢",      text_color = color.white, bgcolor = color.new(aboveCol, 40), text_size = tblSize)
-        table.cell(tbl, 2, 6, str.tostring(xEstBelow, "0") + "¢",      text_color = color.white, bgcolor = color.new(belowCol, 40), text_size = tblSize)
-        table.cell(tbl, 2, 7, sameTxtX,                                text_color = cCream,      bgcolor = cCell, text_size = tblSize)
+        table.cell(tbl, 2, 1, extraName,                               text_color = color.white, bgcolor = cHead, text_size = tblSize)
+        table.cell(tbl, 2, 2, str.tostring(extraOpen, "#,###.00"),     text_color = cCream,      bgcolor = cCell, text_size = tblSize)
+        table.cell(tbl, 2, 3, xStateTxt,                               text_color = color.white, bgcolor = xStateCol, text_size = tblSize)
+        table.cell(tbl, 2, 4, str.tostring(xDiff, "+#,###.00;-#,###.00") + " (" + str.tostring(xDiffPct, "+0.000;-0.000") + "%)", text_color = color.white, bgcolor = xStateCol, text_size = tblSize)
+        table.cell(tbl, 2, 5, timeStr,                                 text_color = color.white, bgcolor = cCell, text_size = tblSize)
+        table.cell(tbl, 2, 6, str.tostring(xEstAbove, "0") + "¢",      text_color = color.white, bgcolor = color.new(aboveCol, 40), text_size = tblSize)
+        table.cell(tbl, 2, 7, str.tostring(xEstBelow, "0") + "¢",      text_color = color.white, bgcolor = color.new(belowCol, 40), text_size = tblSize)
+        table.cell(tbl, 2, 8, sameTxtX,                                text_color = cCream,      bgcolor = cCell, text_size = tblSize)
     else
-        for r = 0 to 7
+        for r = 1 to 8
             table.cell(tbl, 2, r, "", bgcolor = clear)
 
     // Entry price rows (chart symbol), values span both coin columns
-    table.cell(tbl, 0, 8, "Entry UP", text_color = cSage, text_halign = text.align_left, text_size = tblSize,
+    table.cell(tbl, 0, 9, "Entry UP", text_color = cSage, text_halign = text.align_left, text_size = tblSize,
          bgcolor = upLeads ? color.new(cSage, 70) : color.new(color.black, 20))
-    table.cell(tbl, 1, 8, str.tostring(upEntry, "0") + "¢", text_color = color.white, text_size = tblSize,
+    table.cell(tbl, 1, 9, str.tostring(upEntry, "0") + "¢", text_color = color.white, text_size = tblSize,
          bgcolor = upLeads ? color.new(cSage, 70) : color.new(color.black, 20))
-    table.merge_cells(tbl, 1, 8, 2, 8)
-
-    table.cell(tbl, 0, 9, "Entry DOWN", text_color = cTerra, text_halign = text.align_left, text_size = tblSize,
-         bgcolor = upLeads ? color.new(color.black, 20) : color.new(cTerra, 70))
-    table.cell(tbl, 1, 9, str.tostring(dnEntry, "0") + "¢", text_color = color.white, text_size = tblSize,
-         bgcolor = upLeads ? color.new(color.black, 20) : color.new(cTerra, 70))
     table.merge_cells(tbl, 1, 9, 2, 9)
 
-    // Flips (crossings of the 15m open)
-    table.cell(tbl, 0, 10, "Flips", text_color = cCream, bgcolor = cCell, text_halign = text.align_left, text_size = tblSize)
-    table.cell(tbl, 1, 10, str.tostring(flips), text_color = color.white, bgcolor = cCell, text_size = tblSize)
+    table.cell(tbl, 0, 10, "Entry DOWN", text_color = cTerra, text_halign = text.align_left, text_size = tblSize,
+         bgcolor = upLeads ? color.new(color.black, 20) : color.new(cTerra, 70))
+    table.cell(tbl, 1, 10, str.tostring(dnEntry, "0") + "¢", text_color = color.white, text_size = tblSize,
+         bgcolor = upLeads ? color.new(color.black, 20) : color.new(cTerra, 70))
     table.merge_cells(tbl, 1, 10, 2, 10)
 
+    // Flips (crossings of the 15m open)
+    table.cell(tbl, 0, 11, "Flips", text_color = cCream, bgcolor = cCell, text_halign = text.align_left, text_size = tblSize)
+    table.cell(tbl, 1, 11, str.tostring(flips), text_color = color.white, bgcolor = cCell, text_size = tblSize)
+    table.merge_cells(tbl, 1, 11, 2, 11)
+
     // Avg flips per window at this hour over the lookback
-    table.cell(tbl, 0, 11, "Avg flips / window, " + hourTxt(nowHour) + " (last " + str.tostring(lookDays) + "d)", text_color = cCream, bgcolor = cHead, text_size = tblSize)
-    table.merge_cells(tbl, 0, 11, 2, 11)
-    table.cell(tbl, 0, 12, hourTxt(nowHour), text_color = cCream, bgcolor = color.new(cCream, 75), text_halign = text.align_left, text_size = tblSize)
-    table.cell(tbl, 1, 12, avgStr, text_color = color.white, bgcolor = color.new(cCream, 75), text_size = tblSize)
-    table.merge_cells(tbl, 1, 12, 2, 12)
+    table.cell(tbl, 0, 12, "Avg flips / window, " + hourTxt(nowHour) + " (last " + str.tostring(lookDays) + "d)", text_color = cCream, bgcolor = cHead, text_size = tblSize)
+    table.merge_cells(tbl, 0, 12, 2, 12)
+    table.cell(tbl, 0, 13, hourTxt(nowHour), text_color = cCream, bgcolor = color.new(cCream, 75), text_halign = text.align_left, text_size = tblSize)
+    table.cell(tbl, 1, 13, avgStr, text_color = color.white, bgcolor = color.new(cCream, 75), text_size = tblSize)
+    table.merge_cells(tbl, 1, 13, 2, 13)

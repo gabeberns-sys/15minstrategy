@@ -1,1 +1,303 @@
-First Responder script
+//@version=6
+indicator("First Responder", shorttitle="First Responder", overlay=true, max_labels_count=500)
+
+if timeframe.period != "1"
+    runtime.error("Put this on the 1-minute chart.")
+
+// ───────────── Inputs ─────────────
+winStart  = input.int(5,  "Call window starts (minutes elapsed)", minval=1, maxval=14, group="Call window")
+winEnd    = input.int(12, "Call window ends (minutes elapsed)",   minval=1, maxval=14, group="Call window")
+minScore  = input.int(4,  "Min score to make a call (3-7)", minval=3, maxval=7, group="Call window",
+     tooltip="Score runs -7 to +7. Grades: A = 6-7, B = 5, C = 4, D = 3. Below 3 is never a call.")
+sigLen    = input.int(30, "Volatility lookback (1m bars)", minval=10, group="Model")
+rsiLen    = input.int(14, "RSI length", group="Model")
+showTbl   = input.bool(true, "Show stats table", group="Display")
+tblPosStr = input.string("Top Left", "Table position", options=["Top Right", "Top Left", "Bottom Right", "Bottom Left"], group="Display",
+     tooltip="Defaults to Top Left so it doesn't sit on top of the 12-14 grader's table.")
+
+startBank = input.float(200.0, "Starting bankroll ($)", minval=1, group="Profit tracker")
+goalBank  = input.float(2000.0, "Goal bankroll ($)", minval=1, group="Profit tracker")
+betA      = input.float(100.0, "Bet size - Grade A ($)", minval=20, maxval=100, group="Profit tracker")
+betB      = input.float(70.0,  "Bet size - Grade B ($)", minval=20, maxval=100, group="Profit tracker")
+betC      = input.float(40.0,  "Bet size - Grade C ($)", minval=20, maxval=100, group="Profit tracker")
+betD      = input.float(20.0,  "Bet size - Grade D ($)", minval=20, maxval=100, group="Profit tracker")
+entryPx   = input.float(70.0, "Assumed entry price (cents)", minval=5, maxval=95, group="Profit tracker",
+     tooltip="Calls in minutes 5-12 usually cost less than late-window calls. Set this to what you typically pay. Contracts bought = bet / price.")
+exitPx    = input.float(95.0, "Assumed cash-out price on wins (cents)", minval=6, maxval=100, group="Profit tracker",
+     tooltip="You cash out before the window ends, so wins are modeled as selling at this price. Losses are modeled as losing the full bet.")
+
+tblPos = switch tblPosStr
+    "Top Left"     => position.top_left
+    "Bottom Right" => position.bottom_right
+    "Bottom Left"  => position.bottom_left
+    => position.top_right
+
+// theme: cream / sage / terracotta
+color accent      = color.rgb(230, 218, 196)   // E6DAC4
+color cUp         = color.rgb(143, 174, 107)   // 8fae6b
+color cDn         = color.rgb(196, 87, 58)     // c4573a
+color accentLabel = color.new(accent, 40)
+
+// normal CDF (used to estimate the contract price from z)
+ncdf(x) =>
+    float k = 1.0 / (1.0 + 0.2316419 * math.abs(x))
+    float poly = k * (0.319381530 + k * (-0.356563782 + k * (1.781477937 + k * (-1.821255978 + k * 1.330274429))))
+    float p = 1.0 - 0.3989422804 * math.exp(-x * x / 2.0) * poly
+    x >= 0 ? p : 1.0 - p
+
+// ───────────── State (varip = survives live ticks, so a call can't be rolled back) ─────────────
+var float barOpen   = na
+var int   ups       = 0
+var int   downs     = 0
+
+varip bool   called      = false
+varip int    callDir     = 0
+varip int    callGrade   = -1
+varip float  betSize     = 0.0
+varip int    callBarIdx  = -1
+varip string callTxt     = ""
+varip int    lastSettled = -1
+varip string resTxt      = ""
+varip bool   resWon      = false
+
+varip int  wins   = 0
+varip int  losses = 0
+varip int  skips  = 0
+varip int  streak = 0
+varip array<int>    gradeW = array.new_int(4, 0)
+varip array<int>    gradeN = array.new_int(4, 0)
+varip array<string> recent = array.new_string()
+var   array<string> gradeNames = array.from("A", "B", "C", "D")
+
+varip float bankroll = startBank
+varip float peakBank = startBank
+varip float maxDD    = 0.0
+varip int   unfunded = 0
+
+// estimated entry price tracking
+varip float entrySum  = 0.0
+varip int   entryN    = 0
+varip float lastEntry = na
+
+// streak history: for each streak length (1-5, where 5 = 5+), how many next calls happened and how many lost
+varip array<int> afterWinN     = array.new_int(6, 0)
+varip array<int> afterWinLoss  = array.new_int(6, 0)
+varip array<int> afterLossN    = array.new_int(6, 0)
+varip array<int> afterLossLoss = array.new_int(6, 0)
+
+// log of every settled call: when it settled and whether it won (for the 24h / 7d / today rates)
+varip array<int> setTimes = array.new_int()
+varip array<int> setWon   = array.new_int()
+
+// ───────────── 15m bar clock ─────────────
+int t15     = time("15")
+bool newBar = ta.change(t15) != 0
+int elapsed = na(t15) ? 0 : int((time - t15) / 60000) + 1
+int remain  = math.max(15 - elapsed, 1)
+
+// ───────────── New 15m bar: settle the last call once, reset ─────────────
+if newBar
+    bool firstPass = bar_index != lastSettled
+    if firstPass
+        resTxt := ""
+        if not na(barOpen)
+            if called
+                bool won = callDir == 1 ? close[1] >= barOpen : close[1] < barOpen
+                float pnl = 0.0
+                if betSize > 0
+                    pnl := won ? (betSize / entryPx) * (exitPx - entryPx) : -betSize
+                    bankroll += pnl
+                    peakBank := math.max(peakBank, bankroll)
+                    maxDD := math.max(maxDD, peakBank - bankroll)
+                array.set(gradeN, callGrade, array.get(gradeN, callGrade) + 1)
+                // record this call against the streak that came BEFORE it
+                if streak != 0
+                    int bk = math.min(math.abs(streak), 5)
+                    if streak > 0
+                        array.set(afterWinN, bk, array.get(afterWinN, bk) + 1)
+                        if not won
+                            array.set(afterWinLoss, bk, array.get(afterWinLoss, bk) + 1)
+                    else
+                        array.set(afterLossN, bk, array.get(afterLossN, bk) + 1)
+                        if not won
+                            array.set(afterLossLoss, bk, array.get(afterLossLoss, bk) + 1)
+                if won
+                    wins += 1
+                    array.set(gradeW, callGrade, array.get(gradeW, callGrade) + 1)
+                    streak := streak > 0 ? streak + 1 : 1
+                else
+                    losses += 1
+                    streak := streak < 0 ? streak - 1 : -1
+                array.push(setTimes, time)
+                array.push(setWon, won ? 1 : 0)
+                array.push(recent, won ? "✓" : "✗")
+                if array.size(recent) > 5
+                    array.shift(recent)
+                string pnlTxt = betSize > 0 ? " " + (pnl >= 0 ? "+$" : "-$") + str.tostring(math.abs(pnl), "0.00") : ""
+                resTxt := "First Responder " + (won ? "✓" : "✗") + pnlTxt
+                resWon := won
+            else
+                skips += 1
+        called := false
+        callDir := 0
+        callGrade := -1
+        betSize := 0.0
+        callBarIdx := -1
+        callTxt := ""
+        lastSettled := bar_index
+    barOpen := open
+    ups := 0
+    downs := 0
+    // redrawn on every tick of this candle so it can't be rolled back
+    // (placed at the low of the finished bar so it doesn't collide with the 12-14 grader's result label)
+    if resTxt != ""
+        label.new(bar_index - 1, low[1], resTxt, yloc=yloc.price, style=label.style_label_up,
+             color=resWon ? color.new(cUp, 20) : color.new(cDn, 20), textcolor=color.white, size=size.tiny)
+
+if close > open
+    ups += 1
+else if close < open
+    downs += 1
+
+// ───────────── Score (-7 to +7) ─────────────
+float sigma = ta.stdev(math.log(close / close[1]), sigLen) * close
+float z = (not na(barOpen) and sigma > 0) ? (close - barOpen) / (sigma * math.sqrt(remain)) : 0.0
+
+int vZ = z >= 1.0 ? 2 : z >= 0.4 ? 1 : z <= -1.0 ? -2 : z <= -0.4 ? -1 : 0
+
+float vw = ta.vwap(hlc3, newBar)
+int vVwap   = na(vw) ? 0 : close > vw ? 1 : close < vw ? -1 : 0
+int vMom    = ta.ema(close, 5) > ta.ema(close, 13) ? 1 : ta.ema(close, 5) < ta.ema(close, 13) ? -1 : 0
+int vTrend  = close > ta.ema(close, 60) ? 1 : close < ta.ema(close, 60) ? -1 : 0
+float rsi   = ta.rsi(close, rsiLen)
+int vRsi    = rsi > 55 ? 1 : rsi < 45 ? -1 : 0
+int vCandle = ups > downs ? 1 : downs > ups ? -1 : 0
+
+int score    = vZ + vVwap + vMom + vTrend + vRsi + vCandle
+int absScore = math.abs(score)
+int gIdx     = absScore >= 6 ? 0 : absScore == 5 ? 1 : absScore == 4 ? 2 : absScore == 3 ? 3 : -1
+
+// ───────────── The call (fires on any tick, then holds) ─────────────
+bool inWindow = not na(barOpen) and elapsed >= winStart and elapsed <= winEnd
+bool newCall  = inWindow and not called and gIdx >= 0 and absScore >= minScore
+if newCall
+    called := true
+    callDir := score > 0 ? 1 : -1
+    callGrade := gIdx
+    float want = gIdx == 0 ? betA : gIdx == 1 ? betB : gIdx == 2 ? betC : betD
+    float stake = math.min(want, bankroll)
+    betSize := stake >= 20 ? stake : 0.0
+    if betSize == 0
+        unfunded += 1
+    float pUp = ncdf(z)
+    float estEntry = math.max(5.0, math.min(95.0, (callDir == 1 ? pUp : 1.0 - pUp) * 100.0))
+    lastEntry := estEntry
+    entrySum += estEntry
+    entryN += 1
+    string betTxt = betSize > 0 ? "  $" + str.tostring(betSize, "0") : "  (no funds)"
+    callTxt := "First Responder  " + array.get(gradeNames, gIdx) + (callDir == 1 ? "  ▲ UP" : "  ▼ DOWN") + betTxt + "  (~" + str.tostring(estEntry, "0") + "¢)"
+    callBarIdx := bar_index
+
+// redraw the call label on every tick of the call candle (rolled-back labels get recreated)
+if called and bar_index == callBarIdx
+    label.new(bar_index, callDir == 1 ? low : high, callTxt,
+         yloc=callDir == 1 ? yloc.belowbar : yloc.abovebar,
+         style=callDir == 1 ? label.style_label_up : label.style_label_down,
+         color=color.new(accent, 5), textcolor=color.black, size=size.small)
+
+bool callUp = newCall and callDir == 1
+bool callDn = newCall and callDir == -1
+alertcondition(callUp, "First Responder UP call", "First Responder: UP call")
+alertcondition(callDn, "First Responder DOWN call", "First Responder: DOWN call")
+
+plot(barOpen, "15m open", color=color.new(accent, 30), style=plot.style_linebr, linewidth=1)
+bgcolor(inWindow ? color.new(accent, called ? 90 : 94) : na)
+
+// ───────────── Stats table ─────────────
+pctText(w, n) => n > 0 ? str.tostring(w * 100.0 / n, "0.0") + "%  (" + str.tostring(w) + "/" + str.tostring(n) + ")" : "—"
+oddsText(l, n) => n > 0 ? str.tostring(l * 100.0 / n, "0") + "%  (" + str.tostring(l) + "/" + str.tostring(n) + ")" : "—"
+shortOdds(l, n) => n > 0 ? str.tostring(l * 100.0 / n, "0") + "%" : "—"
+
+// wins and total calls that settled within the last `ms` milliseconds
+rollWins(times, wonArr, ms) =>
+    int cutoff = timenow - ms
+    int w = 0
+    int n = 0
+    if array.size(times) > 0
+        for i = 0 to array.size(times) - 1
+            if array.get(times, i) >= cutoff
+                n += 1
+                w += array.get(wonArr, i)
+    [w, n]
+
+// wins and total calls that settled since a fixed time (used for "today")
+sinceWins(times, wonArr, cutoff) =>
+    int w = 0
+    int n = 0
+    if array.size(times) > 0
+        for i = 0 to array.size(times) - 1
+            if array.get(times, i) >= cutoff
+                n += 1
+                w += array.get(wonArr, i)
+    [w, n]
+
+var table t = table.new(tblPos, 2, 17, bgcolor=color.new(color.black, 20), border_width=2, border_color=accent)
+if barstate.islast and showTbl
+    int total = wins + losses
+    [w24, n24] = rollWins(setTimes, setWon, 24 * 60 * 60 * 1000)
+    [w7,  n7]  = rollWins(setTimes, setWon, 7 * 24 * 60 * 60 * 1000)
+    // today = since midnight New York time
+    int dayStart = timestamp("America/New_York", year(timenow, "America/New_York"), month(timenow, "America/New_York"), dayofmonth(timenow, "America/New_York"), 0, 0)
+    [wD, nD] = sinceWins(setTimes, setWon, dayStart)
+
+    table.cell(t, 0, 0, "First Responder", text_color=color.black, text_size=size.small, bgcolor=accent)
+    table.merge_cells(t, 0, 0, 1, 0)
+
+    // all-time + rolling win rates
+    table.cell(t, 0, 1, "Win rate (all-time)", text_color=accentLabel, text_size=size.small)
+    table.cell(t, 1, 1, pctText(wins, total), text_color=total > 0 and wins * 2 >= total ? cUp : cDn, text_size=size.small)
+    table.cell(t, 0, 2, "Win rate (24h)", text_color=accentLabel, text_size=size.small)
+    table.cell(t, 1, 2, pctText(w24, n24), text_color=n24 > 0 and w24 * 2 >= n24 ? cUp : n24 > 0 ? cDn : accent, text_size=size.small)
+    table.cell(t, 0, 3, "Win rate (7d)", text_color=accentLabel, text_size=size.small)
+    table.cell(t, 1, 3, pctText(w7, n7), text_color=n7 > 0 and w7 * 2 >= n7 ? cUp : n7 > 0 ? cDn : accent, text_size=size.small)
+    table.cell(t, 0, 4, "Win rate (today)", text_color=accentLabel, text_size=size.small)
+    table.cell(t, 1, 4, pctText(wD, nD), text_color=nD > 0 and wD * 2 >= nD ? cUp : nD > 0 ? cDn : accent, text_size=size.small)
+
+    table.cell(t, 0, 5, "W - L", text_color=accentLabel, text_size=size.small)
+    table.cell(t, 1, 5, str.tostring(wins) + " - " + str.tostring(losses), text_color=accent, text_size=size.small)
+    table.cell(t, 0, 6, "No-call bars", text_color=accentLabel, text_size=size.small)
+    table.cell(t, 1, 6, str.tostring(skips), text_color=accent, text_size=size.small)
+    for i = 0 to 1
+        table.cell(t, 0, 7 + i, "Grade " + array.get(gradeNames, i), text_color=accentLabel, text_size=size.small)
+        table.cell(t, 1, 7 + i, pctText(array.get(gradeW, i), array.get(gradeN, i)), text_color=accent, text_size=size.small)
+    table.cell(t, 0, 9, "Streak", text_color=accentLabel, text_size=size.small)
+    table.cell(t, 1, 9, (streak > 0 ? "W" : streak < 0 ? "L" : "") + str.tostring(math.abs(streak)), text_color=streak >= 0 ? cUp : cDn, text_size=size.small)
+    table.cell(t, 0, 10, "Last 5", text_color=accentLabel, text_size=size.small)
+    table.cell(t, 1, 10, array.size(recent) > 0 ? array.join(recent, " ") : "—", text_color=accent, text_size=size.small)
+    string live = "min " + str.tostring(elapsed) + " | " + (score > 0 ? "+" : "") + str.tostring(score) + " | " + (gIdx >= 0 ? array.get(gradeNames, gIdx) : "-")
+    string callStatus = called ? callTxt : inWindow ? "waiting…" : "—"
+    table.cell(t, 0, 11, "Live / Call", text_color=accentLabel, text_size=size.small)
+    table.cell(t, 1, 11, live + "  →  " + callStatus, text_color=called ? (callDir == 1 ? cUp : cDn) : accent, text_size=size.small)
+
+    // ── Streak odds: chance the NEXT call is wrong, based on history ──
+    int bkNow = math.min(math.abs(streak), 5)
+    int nNow = streak > 0 ? array.get(afterWinN, bkNow) : streak < 0 ? array.get(afterLossN, bkNow) : 0
+    int lNow = streak > 0 ? array.get(afterWinLoss, bkNow) : streak < 0 ? array.get(afterLossLoss, bkNow) : 0
+    float wrongPct = nNow > 0 ? lNow * 100.0 / nNow : na
+    string streakName = streak > 0 ? "W" + str.tostring(streak) : streak < 0 ? "L" + str.tostring(math.abs(streak)) : "none"
+    string sample = nNow > 0 and nNow < 5 ? "  low sample" : ""
+    table.cell(t, 0, 12, "Next call wrong (after " + streakName + ")", text_color=accentLabel, text_size=size.small)
+    table.cell(t, 1, 12, oddsText(lNow, nNow) + sample, text_color=na(wrongPct) ? accent : wrongPct > 50 ? cDn : cUp, text_size=size.small)
+    table.cell(t, 0, 13, "Baseline wrong (all calls)", text_color=accentLabel, text_size=size.small)
+    table.cell(t, 1, 13, total > 0 ? oddsText(losses, total) : "—", text_color=accent, text_size=size.small)
+    string wTxt = ""
+    string lTxt = ""
+    for i = 1 to 5
+        wTxt += str.tostring(i) + (i == 5 ? "+" : "") + ": " + shortOdds(array.get(afterWinLoss, i), array.get(afterWinN, i)) + "   "
+        lTxt += str.tostring(i) + (i == 5 ? "+" : "") + ": " + shortOdds(array.get(afterLossLoss, i), array.get(afterLossN, i)) + "   "
+    table.cell(t, 0, 14, "Wrong % after W streak", text_color=accentLabel, text_size=size.small)
+    table.cell(t, 1, 14, wTxt, text_color=accent, text_size=size.small)
+    table.cell(t, 0, 15, "Wrong % after L streak", text_color=accentLabel, text_size=size.small)
+    table.cell(t, 1, 15, lTxt, text_color=accent, text_size=size.small)
+    table.cell(t, 0, 16, "Avg est. entry (all calls)", text_color=accentLabel, text_size=size.small)
+    table.cell(t, 1, 16, entryN > 0 ? str.tostring(entrySum / entryN, "0.0") + "¢  (" + str.tostring(entryN) + " calls)" : "—", text_color=accent, text_size=size.small)

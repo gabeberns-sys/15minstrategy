@@ -85,7 +85,6 @@
   .belt { flex: 1; min-width: 90px; border-radius: 8px; padding: 10px 8px; text-align: center; font-size: 0.8rem; font-weight: 700; }
   .belt small { display: block; font-weight: 400; opacity: 0.85; }
 
-  /* record */
   .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-top: 28px; }
   .shot { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
   .shot.loss { border-color: var(--terra); }
@@ -98,7 +97,6 @@
   .honest { margin-top: 24px; background: var(--panel); border-left: 3px solid var(--gold); border-radius: 0; padding: 16px 20px; }
   .honest p { margin: 0; }
 
-  /* faq */
   details { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; margin-top: 12px; }
   summary { cursor: pointer; padding: 18px 22px; font-weight: 700; color: var(--text); list-style: none; display: flex; justify-content: space-between; gap: 12px; }
   summary::-webkit-details-marker { display: none; }
@@ -121,6 +119,14 @@
   ol.steps li { margin-bottom: 10px; }
   ol.steps b { color: var(--text); }
 
+  /* contact */
+  .contact-box { max-width: 680px; margin: 30px auto 0; background: var(--panel); border: 1px solid var(--gold); border-radius: 16px; padding: 30px; text-align: center; }
+  .contact-box .email { display: block; font-size: 1.3rem; font-weight: 700; color: var(--text); margin: 6px 0 20px; word-break: break-all; }
+  .contact-box .btn.ghost { margin-left: 10px; cursor: pointer; font-family: inherit; }
+  .contact-box .btn.ghost.done { border-color: var(--sage); color: var(--sage); }
+  .topics { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 22px; }
+  .topics span { font-size: 0.85rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
+
   footer { padding: 40px 0; text-align: center; }
   footer img { width: 44px; height: 44px; margin-bottom: 10px; }
   .disclaimer { font-size: 0.85rem; color: var(--muted); }
@@ -130,6 +136,7 @@
     nav ul { gap: 12px; }
     .logo-text { display: none; }
     .btn.ghost { margin-left: 0; margin-top: 10px; }
+    .contact-box .btn.ghost { margin-left: 0; }
     .avatar { width: 150px; height: 150px; }
     .scroll img { width: 48px; height: 48px; }
   }
@@ -145,6 +152,7 @@
       <li><a href="#council">How He Decides</a></li>
       <li><a href="#record">Record</a></li>
       <li><a href="#faq">FAQ</a></li>
+      <li><a href="#contact">Contact Gabe</a></li>
       <li><a href="#get-sam" class="cta">Get Sam Free</a></li>
     </ul>
   </div>
@@ -414,12 +422,27 @@
   </div>
 </section>
 
-<!-- ABOUT -->
-<section id="about">
-  <div class="wrap">
-    <h2>About</h2>
+<!-- CONTACT GABE -->
+<section id="contact">
+  <div class="wrap center">
+    <span class="kicker">Contact Gabe</span>
+    <h2>Talk to the human behind Sam</h2>
     <p class="lead">I built Sensei Sam because I had too many indicators and not enough discipline. Sam combines them into one call, holds me back when the signals don't line up, and keeps score on himself. Now I'm giving him away for free.</p>
-    <p>— Gabe</p>
+
+    <div class="contact-box">
+      <p style="margin-bottom:4px">Questions, bugs, ideas, or just want to share Sam's latest sermon? Email me:</p>
+      <span class="email" id="emailText">gabe.berns [at] gmail.com</span>
+      <a class="btn" id="emailBtn" href="#contact">Email Gabe</a>
+      <button class="btn ghost" id="copyEmail" type="button">Copy Email</button>
+
+      <div class="topics">
+        <span>Bug reports</span>
+        <span>Feature ideas</span>
+        <span>Setup help</span>
+        <span>Sam's best calls</span>
+      </div>
+    </div>
+    <p style="margin-top:18px">— Gabe</p>
   </div>
 </section>
 
@@ -427,12 +450,25 @@
   <div class="wrap">
     <img src="logo.svg" alt="">
     <p class="disclaimer">For educational purposes only. This is not financial advice. Sensei Sam is a character, not a financial advisor. Trading and event contracts involve risk, and you can lose money. Past win rates don't guarantee future results. Sensei Sam is not affiliated with or endorsed by TradingView, Kalshi, or any exchange.</p>
-    <p class="disclaimer">© <span id="yr"></span> Sensei Sam</p>
+    <p class="disclaimer">© <span id="yr"></span> Sensei Sam · <a href="#contact">Contact Gabe</a></p>
   </div>
 </footer>
 
 <script>
   document.getElementById('yr').textContent = new Date().getFullYear();
+
+  // Email is assembled here so spam bots scanning the page can't read it easily
+  var em = ['gabe.berns', 'gmail.com'].join('@');
+  document.getElementById('emailText').textContent = em;
+  document.getElementById('emailBtn').href = 'mailto:' + em + '?subject=' + encodeURIComponent('Sensei Sam');
+  var ce = document.getElementById('copyEmail');
+  ce.addEventListener('click', function () {
+    navigator.clipboard.writeText(em).then(function () {
+      ce.textContent = 'Copied!';
+      ce.classList.add('done');
+      setTimeout(function () { ce.textContent = 'Copy Email'; ce.classList.remove('done'); }, 2000);
+    });
+  });
 
   var wisdom = [
     "My son, the sun has risen. This window is most definitely UP.",

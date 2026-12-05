@@ -52,11 +52,12 @@
   .btn:hover { filter: brightness(1.1); }
   .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); margin-left: 10px; }
 
-  .hero { text-align: center; padding-top: 70px; }
-  .hero-logo { width: 140px; height: 140px; display: block; margin: 0 auto 22px; }
-  .scroll { max-width: 620px; margin: 26px auto 30px; background: var(--panel); border: 1px solid var(--gold); border-radius: 14px; padding: 22px 26px; min-height: 110px; display: flex; flex-direction: column; justify-content: center; }
-  .scroll .says { font-size: 0.75rem; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
-  .scroll q { font-size: 1.2rem; font-style: italic; color: var(--text); transition: opacity 0.4s; }
+  .hero { text-align: center; padding-top: 60px; }
+  .avatar { width: 190px; height: 190px; display: block; margin: 0 auto 20px; }
+  .scroll { max-width: 640px; margin: 26px auto 30px; background: var(--panel); border: 1px solid var(--gold); border-radius: 14px; padding: 18px 22px; display: flex; gap: 16px; align-items: center; text-align: left; min-height: 110px; }
+  .scroll img { width: 64px; height: 64px; flex: none; }
+  .scroll .says { font-size: 0.75rem; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
+  .scroll q { font-size: 1.15rem; font-style: italic; color: var(--text); transition: opacity 0.4s; }
 
   .chart-box { margin-top: 44px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; text-align: left; }
   .chart-box img { width: 100%; border-radius: 10px; display: block; }
@@ -84,6 +85,28 @@
   .belt { flex: 1; min-width: 90px; border-radius: 8px; padding: 10px 8px; text-align: center; font-size: 0.8rem; font-weight: 700; }
   .belt small { display: block; font-weight: 400; opacity: 0.85; }
 
+  /* record */
+  .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-top: 28px; }
+  .shot { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .shot.loss { border-color: var(--terra); }
+  .shot.win { border-color: var(--sage); }
+  .shot .img { background: #14110c; min-height: 180px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 0.9rem; }
+  .shot img { width: 100%; display: block; }
+  .shot .cap { padding: 14px 16px; }
+  .shot .cap b { display: block; color: var(--text); margin-bottom: 4px; }
+  .shot .cap span { font-size: 0.9rem; color: var(--muted); }
+  .honest { margin-top: 24px; background: var(--panel); border-left: 3px solid var(--gold); border-radius: 0; padding: 16px 20px; }
+  .honest p { margin: 0; }
+
+  /* faq */
+  details { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; margin-top: 12px; }
+  summary { cursor: pointer; padding: 18px 22px; font-weight: 700; color: var(--text); list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; color: var(--gold); font-size: 1.3rem; line-height: 1; }
+  details[open] summary::after { content: "–"; }
+  details .ans { padding: 0 22px 18px; }
+  details .ans p:last-child { margin-bottom: 0; }
+
   .ind { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px; margin-top: 22px; }
   .ind.star { border: 2px solid var(--gold); }
   .ind-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
@@ -107,6 +130,8 @@
     nav ul { gap: 12px; }
     .logo-text { display: none; }
     .btn.ghost { margin-left: 0; margin-top: 10px; }
+    .avatar { width: 150px; height: 150px; }
+    .scroll img { width: 48px; height: 48px; }
   }
 </style>
 </head>
@@ -118,8 +143,8 @@
     <ul>
       <li><a href="#verdicts">Meet Sam</a></li>
       <li><a href="#council">How He Decides</a></li>
-      <li><a href="#dojo">The Dojo</a></li>
-      <li><a href="#setup">Setup</a></li>
+      <li><a href="#record">Record</a></li>
+      <li><a href="#faq">FAQ</a></li>
       <li><a href="#get-sam" class="cta">Get Sam Free</a></li>
     </ul>
   </div>
@@ -128,14 +153,17 @@
 <!-- HERO -->
 <section id="home" class="hero">
   <div class="wrap">
-    <img src="logo.svg" alt="" class="hero-logo">
+    <img src="sam.svg" alt="Sensei Sam" class="avatar">
     <span class="kicker">Free TradingView indicator</span>
     <h1>Meet <em>Sensei Sam</em>.<br>He knows when to strike.</h1>
     <p class="lead" style="margin:0 auto 6px">Every 15-minute above/below window, Sensei Sam listens to four signals and gives you one answer: <b style="color:var(--sage)">ENTER</b>, <b style="color:var(--gold)">WAIT</b>, or <b style="color:var(--terra)">DON'T ENTER</b>.</p>
 
     <div class="scroll">
-      <div class="says">Sensei Sam says</div>
-      <q id="wisdom">My son, the sun has risen. This window is most definitely UP.</q>
+      <img src="sam.svg" alt="">
+      <div>
+        <div class="says">Sensei Sam says</div>
+        <q id="wisdom">My son, the sun has risen. This window is most definitely UP.</q>
+      </div>
     </div>
 
     <a href="#get-sam" class="btn">Train With Sensei Sam (Free)</a>
@@ -226,6 +254,36 @@
   </div>
 </section>
 
+<!-- RECORD -->
+<section id="record">
+  <div class="wrap">
+    <div class="center">
+      <span class="kicker">Sam's record</span>
+      <h2>The good days and the bad days</h2>
+      <p class="lead">Real screenshots straight from Sam's table. We show the losses too. A sensei who hides his defeats is no sensei.</p>
+    </div>
+
+    <div class="shots">
+      <div class="shot">
+        <div class="img"><img src="record-1.png" alt="Sensei Sam's table showing his belt, record and bullets dodged" onerror="this.parentNode.textContent='Screenshot coming soon'"></div>
+        <div class="cap"><b>Sam's table</b><span>Belt, all-time record, today's record, and bullets dodged.</span></div>
+      </div>
+      <div class="shot loss">
+        <div class="img"><img src="record-2.png" alt="A losing day for Sensei Sam" onerror="this.parentNode.textContent='Screenshot coming soon'"></div>
+        <div class="cap"><b>A bad day</b><span>"Today the market was the teacher. We bow and return tomorrow."</span></div>
+      </div>
+      <div class="shot win">
+        <div class="img"><img src="record-3.png" alt="A winning day for Sensei Sam" onerror="this.parentNode.textContent='Screenshot coming soon'"></div>
+        <div class="cap"><b>A good day</b><span>"A good day in the dojo. Tomorrow, we sharpen the blade."</span></div>
+      </div>
+    </div>
+
+    <div class="honest">
+      <p><b style="color:var(--text)">Keeping it honest:</b> these numbers are the indicator's own tracked calls on chart history, not real-money trading results. Win rates change over time, a small number of calls can be misleading, and past results don't guarantee anything. Sam will lose sometimes. Test him yourself before you trust him.</p>
+    </div>
+  </div>
+</section>
+
 <!-- GET SAM -->
 <section id="get-sam">
   <div class="wrap">
@@ -287,6 +345,75 @@
   </div>
 </section>
 
+<!-- FAQ -->
+<section id="faq">
+  <div class="wrap">
+    <div class="center">
+      <span class="kicker">Questions for the sensei</span>
+      <h2>FAQ</h2>
+    </div>
+
+    <details>
+      <summary>What's a 15-minute above/below market?</summary>
+      <div class="ans">
+        <p>It's a short-term yes/no contract on whether a price (like Bitcoin or Ethereum) will finish a 15-minute window above or below where it started. You buy a side, usually priced in cents, and it pays out if you're right when the window closes.</p>
+        <p>Sam's job is to tell you which side looks stronger, and whether that window is worth entering at all.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Does Sam work on ETH, SOL, or other coins?</summary>
+      <div class="ans">
+        <p>Yes. Sam reads whatever symbol is on your chart, so put him on ETHUSD and he makes calls on Ethereum. His Bitcoin check always looks at Bitcoin, because Bitcoin usually leads the rest of crypto. You can change which Bitcoin feed he uses in his settings.</p>
+        <p>His time-of-day stats are tracked separately on each chart, so give him time to build a record on each new coin.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Why only the 1-minute chart?</summary>
+      <div class="ans">
+        <p>Sam tracks exactly which minute of the 15-minute window you're in. The First Responder speaks in minutes 5-12 and the Last Responder in minutes 10-14. On a bigger timeframe he can't see inside the window, so he refuses to run and tells you to switch to 1 minute.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Does Sam repaint?</summary>
+      <div class="ans">
+        <p>Live calls don't change. Once Sam says ENTER, that call is locked for the rest of the window, even if price moves against him.</p>
+        <p>One honest caveat: on <b>past</b> bars, TradingView only has the close of each 1-minute bar, not every tick. So the history Sam builds when you first load the chart is calculated slightly differently than live calls are. Treat his historical record as a good estimate, and judge him mainly on how he does live.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Does Sam place trades for me?</summary>
+      <div class="ans">
+        <p>No. Sam only shows signals on your chart and can send TradingView alerts. You decide whether to trade and you place every trade yourself.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Do I need a paid TradingView plan?</summary>
+      <div class="ans">
+        <p>No, Sam works on a free account. Paid plans load more chart history, which gives Sam more past windows to learn from, so his stats fill in faster. Free plans also limit how many alerts you can set at once.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Why does Sam say DON'T ENTER so often?</summary>
+      <div class="ans">
+        <p>That's the point. Most windows aren't worth trading. Sam only says ENTER when all four signals line up, and his "bullets dodged" counter shows how many of those skipped trades would have lost.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Is this really free?</summary>
+      <div class="ans">
+        <p>Yes. No sign-up, no paywall, no catch. Copy the code and use it.</p>
+      </div>
+    </details>
+  </div>
+</section>
+
 <!-- ABOUT -->
 <section id="about">
   <div class="wrap">
@@ -299,7 +426,7 @@
 <footer>
   <div class="wrap">
     <img src="logo.svg" alt="">
-    <p class="disclaimer">For educational purposes only. This is not financial advice. Sensei Sam is a character, not a financial advisor. Trading and event contracts involve risk, and you can lose money. Past win rates don't guarantee future results.</p>
+    <p class="disclaimer">For educational purposes only. This is not financial advice. Sensei Sam is a character, not a financial advisor. Trading and event contracts involve risk, and you can lose money. Past win rates don't guarantee future results. Sensei Sam is not affiliated with or endorsed by TradingView, Kalshi, or any exchange.</p>
     <p class="disclaimer">© <span id="yr"></span> Sensei Sam</p>
   </div>
 </footer>

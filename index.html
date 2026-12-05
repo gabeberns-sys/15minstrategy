@@ -3,9 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sensei Sam | Free 15-Minute Strategy Indicator</title>
+<title>Sensei Sam | Free 15-Minute Trading Indicator</title>
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <meta name="description" content="Meet Sensei Sam: a free TradingView indicator that tells you when to enter, wait, or sit out every 15-minute above/below window.">
+<meta property="og:title" content="Sensei Sam | Free 15-Minute Trading Indicator">
+<meta property="og:description" content="He knows when to strike. A free TradingView indicator for 15-minute above/below windows.">
 <style>
   :root {
     --bg: #1e1a14;
@@ -26,10 +28,10 @@
   nav { position: sticky; top: 0; background: rgba(30,26,20,0.95); border-bottom: 1px solid var(--line); z-index: 10; }
   nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
   .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; white-space: nowrap; }
-  .logo img { width: 38px; height: 38px; }
+  .logo img { width: 40px; height: 40px; }
   .logo-text { display: flex; flex-direction: column; line-height: 1; }
-  .logo-text b { font-size: 1.2rem; color: #e6edf3; font-weight: 800; }
-  .logo-text i { font-style: normal; font-size: 0.85rem; color: #2ea043; letter-spacing: 2px; font-weight: 600; }
+  .logo-text b { font-size: 1.25rem; color: var(--text); font-weight: 800; letter-spacing: 0.5px; }
+  .logo-text i { font-style: normal; font-size: 0.75rem; color: var(--gold); letter-spacing: 4px; font-weight: 700; text-transform: uppercase; margin-top: 3px; }
   nav ul { display: flex; gap: 18px; list-style: none; overflow-x: auto; }
   nav ul a { color: var(--muted); text-decoration: none; font-size: 0.95rem; white-space: nowrap; }
   nav ul a:hover { color: var(--text); }
@@ -50,19 +52,17 @@
   .btn:hover { filter: brightness(1.1); }
   .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); margin-left: 10px; }
 
-  /* hero */
   .hero { text-align: center; padding-top: 70px; }
-  .badge { width: 120px; height: 120px; border-radius: 50%; border: 3px solid var(--gold); display: flex; align-items: center; justify-content: center; margin: 0 auto 22px; font-size: 3.6rem; background: var(--panel); }
+  .hero-logo { width: 140px; height: 140px; display: block; margin: 0 auto 22px; }
   .scroll { max-width: 620px; margin: 26px auto 30px; background: var(--panel); border: 1px solid var(--gold); border-radius: 14px; padding: 22px 26px; min-height: 110px; display: flex; flex-direction: column; justify-content: center; }
   .scroll .says { font-size: 0.75rem; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
-  .scroll q { font-size: 1.2rem; font-style: italic; color: var(--text); quotes: "“" "”"; transition: opacity 0.4s; }
+  .scroll q { font-size: 1.2rem; font-style: italic; color: var(--text); transition: opacity 0.4s; }
 
   .chart-box { margin-top: 44px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; text-align: left; }
   .chart-box img { width: 100%; border-radius: 10px; display: block; }
   .chart-cap { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 6px 4px; }
   .chart-cap p { margin: 0; }
 
-  /* verdicts */
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-top: 28px; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
   .card p { margin-bottom: 0; }
@@ -76,20 +76,18 @@
   .verdict.dont h3 { color: var(--terra); }
   .verdict .line { font-style: italic; color: var(--text); margin: 10px 0 12px; }
 
-  /* council */
   .voice { display: flex; gap: 16px; align-items: flex-start; }
   .num { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--gold); color: #1e1a14; font-weight: 800; text-align: center; line-height: 34px; }
   .role { font-size: 0.8rem; color: var(--gold); letter-spacing: 1px; text-transform: uppercase; }
 
-  /* belts */
   .belts { display: flex; gap: 6px; margin: 26px 0 8px; flex-wrap: wrap; }
   .belt { flex: 1; min-width: 90px; border-radius: 8px; padding: 10px 8px; text-align: center; font-size: 0.8rem; font-weight: 700; }
   .belt small { display: block; font-weight: 400; opacity: 0.85; }
 
-  /* code */
   .ind { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px; margin-top: 22px; }
   .ind.star { border: 2px solid var(--gold); }
   .ind-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+  .ind-head .sub { color: var(--muted); font-weight: 400; }
   textarea.code { width: 100%; height: 220px; background: #14110c; color: #e6dac4; border: 1px solid var(--line); border-radius: 10px; padding: 14px; font-family: Menlo, Consolas, monospace; font-size: 0.8rem; resize: vertical; white-space: pre; }
   .ind.small textarea.code { height: 140px; }
   .copy { background: var(--panel); color: var(--text); border: 1px solid var(--gold); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
@@ -100,7 +98,9 @@
   ol.steps li { margin-bottom: 10px; }
   ol.steps b { color: var(--text); }
 
-  .disclaimer { font-size: 0.85rem; color: var(--muted); padding: 40px 0; text-align: center; }
+  footer { padding: 40px 0; text-align: center; }
+  footer img { width: 44px; height: 44px; margin-bottom: 10px; }
+  .disclaimer { font-size: 0.85rem; color: var(--muted); }
 
   @media (max-width: 640px) {
     h1 { font-size: 2.1rem; }
@@ -114,7 +114,7 @@
 
 <nav>
   <div class="wrap">
-    <a href="#home" class="logo"><img src="logo.svg" alt="15minstrategy logo"><span class="logo-text"><b>15min</b><i>strategy</i></span></a>
+    <a href="#home" class="logo"><img src="logo.svg" alt="Sensei Sam logo"><span class="logo-text"><b>Sensei Sam</b><i>15-min dojo</i></span></a>
     <ul>
       <li><a href="#verdicts">Meet Sam</a></li>
       <li><a href="#council">How He Decides</a></li>
@@ -128,7 +128,7 @@
 <!-- HERO -->
 <section id="home" class="hero">
   <div class="wrap">
-    <div class="badge" aria-hidden="true">🥋</div>
+    <img src="logo.svg" alt="" class="hero-logo">
     <span class="kicker">Free TradingView indicator</span>
     <h1>Meet <em>Sensei Sam</em>.<br>He knows when to strike.</h1>
     <p class="lead" style="margin:0 auto 6px">Every 15-minute above/below window, Sensei Sam listens to four signals and gives you one answer: <b style="color:var(--sage)">ENTER</b>, <b style="color:var(--gold)">WAIT</b>, or <b style="color:var(--terra)">DON'T ENTER</b>.</p>
@@ -246,25 +246,25 @@
     </div>
 
     <div class="ind small">
-      <div class="ind-head"><h3>First Responder <span style="color:var(--muted);font-weight:400">· the scout</span></h3><button class="copy">Copy Code</button></div>
+      <div class="ind-head"><h3>First Responder <span class="sub">· the scout</span></h3><button class="copy">Copy Code</button></div>
       <p>Early call in minutes 5-12, graded A-D, with win rates, streak odds, and a bankroll tracker.</p>
       <textarea class="code" readonly data-src="code/first-responder.txt">Loading code…</textarea>
     </div>
 
     <div class="ind small">
-      <div class="ind-head"><h3>Time of Day <span style="color:var(--muted);font-weight:400">· the scrolls</span></h3><button class="copy">Copy Code</button></div>
+      <div class="ind-head"><h3>Time of Day <span class="sub">· the scrolls</span></h3><button class="copy">Copy Code</button></div>
       <p>Win/loss rates by time of day for two entry windows side by side.</p>
       <textarea class="code" readonly data-src="code/time-of-day.txt">Loading code…</textarea>
     </div>
 
     <div class="ind small">
-      <div class="ind-head"><h3>15M Combo <span style="color:var(--muted);font-weight:400">· the wind</span></h3><button class="copy">Copy Code</button></div>
+      <div class="ind-head"><h3>15M Combo <span class="sub">· the wind</span></h3><button class="copy">Copy Code</button></div>
       <p>Window lines, BTC's target and distance, estimated above/below prices, entry prices, and flip counts.</p>
       <textarea class="code" readonly data-src="code/15m-combo.txt">Loading code…</textarea>
     </div>
 
     <div class="ind small">
-      <div class="ind-head"><h3>Last Responder <span style="color:var(--muted);font-weight:400">· the final judge</span></h3><button class="copy">Copy Code</button></div>
+      <div class="ind-head"><h3>Last Responder <span class="sub">· the final judge</span></h3><button class="copy">Copy Code</button></div>
       <p>The final call in minutes 10-14, with grades, average entry price, streak odds, and a bankroll tracker.</p>
       <textarea class="code" readonly data-src="code/last-responder.txt">Loading code…</textarea>
     </div>
@@ -296,15 +296,17 @@
   </div>
 </section>
 
-<div class="disclaimer wrap">
-  For educational purposes only. This is not financial advice. Sensei Sam is a character, not a financial advisor. Trading and event contracts involve risk, and you can lose money. Past win rates don't guarantee future results.<br>
-  © <span id="yr"></span> 15minstrategy.com
-</div>
+<footer>
+  <div class="wrap">
+    <img src="logo.svg" alt="">
+    <p class="disclaimer">For educational purposes only. This is not financial advice. Sensei Sam is a character, not a financial advisor. Trading and event contracts involve risk, and you can lose money. Past win rates don't guarantee future results.</p>
+    <p class="disclaimer">© <span id="yr"></span> Sensei Sam</p>
+  </div>
+</footer>
 
 <script>
   document.getElementById('yr').textContent = new Date().getFullYear();
 
-  // Rotating Sensei Sam wisdom
   var wisdom = [
     "My son, the sun has risen. This window is most definitely UP.",
     "The river flows downhill, young one, and so shall this window. DOWN.",
@@ -328,7 +330,6 @@
     }, 400);
   }, 4500);
 
-  // Load each indicator's code from its file in the /code folder
   document.querySelectorAll('textarea[data-src]').forEach(function (ta) {
     fetch(ta.getAttribute('data-src'), { cache: 'no-cache' })
       .then(function (r) { if (!r.ok) throw new Error(); return r.text(); })
@@ -336,7 +337,6 @@
       .catch(function () { ta.value = '// Could not load this code. Refresh the page and try again.'; });
   });
 
-  // Copy buttons
   document.querySelectorAll('.copy').forEach(function (btn) {
     var original = btn.textContent;
     btn.addEventListener('click', function () {

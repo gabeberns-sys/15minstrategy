@@ -42,6 +42,10 @@
   .lead { font-size: 1.2rem; max-width: 640px; }
 
   .hero-logo { width: 110px; height: 110px; margin-bottom: 24px; }
+  .chart-box { margin-top: 36px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  .chart-box img { width: 100%; border-radius: 10px; display: block; }
+  .chart-cap { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 6px 4px; }
+  .chart-cap p { margin: 0; }
 
   .btn { display: inline-block; background: var(--gold); color: #1e1a14; font-weight: 700; padding: 14px 26px; border-radius: 10px; text-decoration: none; border: none; cursor: pointer; font-size: 1rem; }
   .btn:hover { filter: brightness(1.1); }
@@ -102,6 +106,16 @@
     <p class="lead">A free, rules-based strategy for 15-minute above/below markets, built on TradingView indicators that tell you when to enter, when to wait, and when to sit out.</p>
     <a href="#get-strategy" class="btn">Claim Your Free Strategy</a>
     <a href="#strategy" class="btn ghost">How It Works</a>
+
+    <div class="chart-box">
+      <a href="https://www.tradingview.com/chart/vCvmshKj/" target="_blank" rel="noopener">
+        <img src="chart.png" alt="The 15min strategy indicators running on a live TradingView chart">
+      </a>
+      <div class="chart-cap">
+        <p>The indicators running on a live 1-minute chart.</p>
+        <a href="https://www.tradingview.com/chart/vCvmshKj/" target="_blank" rel="noopener" class="btn">Open Live Chart ↗</a>
+      </div>
+    </div>
 
     <div class="grid">
       <div class="card"><h3>100% Free</h3><p>No sign-up and no paywall. Copy the code and use it.</p></div>

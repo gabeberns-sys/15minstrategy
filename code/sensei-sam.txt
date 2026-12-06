@@ -1,22 +1,13 @@
 //@version=6
 indicator("Sensei Sam", shorttitle="Sensei Sam", overlay=true, max_labels_count=500)
 
-// Sensei Sam v2.2
+// Sensei Sam v2.0 — rebuilt from scratch.
 // Four voices (First Responder, Time of Day, Bitcoin/15M Combo, Last Responder) -> one verdict:
 // ENTER, WAIT, or DON'T ENTER, spoken in character. Plus: black belt record, bullets dodged,
-// end-of-day sermon, estimated entry price + edge, signal price labels with running average,
-// and a Tuning Lab.
-// New in v2.2 (tested first as the trial build):
-//   - Defaults follow Gabe's routine: 1-hour time blocks, LEFT 10-14 score 6, RIGHT 12-14 score 6,
-//     Last Responder 10-14 score 6, Bitcoin must agree at 80¢+.
-//   - Bitcoin check has a minimum price (¢) in your direction, not just up/down.
-//   - Kalshi taker fee (0.07 x P x (1-P)) is subtracted in every edge number.
-//   - Tuning Lab has two modes. "Price cap" backtests your Last Responder with different
-//     max entry prices (the lowest price question). "Start x Score" is the 21-cell grid.
-//   - The lab's ★ only goes to an edge that beats 2 x its luck range (no ★ = nothing proven).
-//     Each cell shows ± = how much of the edge could be luck.
+// end-of-day sermon, estimated entry price + edge, and a Tuning Lab that backtests 21
+// Last-Responder settings at once so you can find the cheapest entry that still wins.
 
-string VERSION = "v2.2"
+string VERSION = "v2.0"
 
 // ───────────── Theme: cream / sage / terracotta + sensei gold ─────────────
 color cCream = color.rgb(230, 218, 196)
@@ -39,7 +30,7 @@ frEnd   = input.int(12, "Window end (minutes elapsed)",   minval=1, maxval=15, g
 frMin   = input.int(4,  "Min score (3-7)", minval=3, maxval=7, group="1) First Responder", tooltip="How strong the signal must be before the First Responder speaks. Higher = fewer, stronger calls.")
 needFR  = input.bool(false, "First Responder must agree", group="1) First Responder", tooltip="If on, Sensei Sam only enters when the First Responder called the same direction as the Last Responder.")
 
-blockHrs  = input.int(1, "Hours per time block", options=[1, 2, 3, 4, 6, 8, 12], group="2) Time of Day", tooltip="The day is split into blocks of this size. Sensei Sam tracks how well calls do in each block.")
+blockHrs  = input.int(4, "Hours per time block", options=[1, 2, 3, 4, 6, 8, 12], group="2) Time of Day", tooltip="The day is split into blocks of this size. Sensei Sam tracks how well calls do in each block.")
 tzStr     = input.string("America/New_York", "Timezone", group="2) Time of Day", tooltip="Used for time blocks, the daily record and the end-of-day sermon. Example: America/Chicago, Europe/London.")
 todMinPct = input.float(85.0, "Minimum hit rate to enter (%)", minval=1, maxval=100, group="2) Time of Day", tooltip="Sensei Sam will not enter during a time block whose past calls won less than this often.")
 todMinN   = input.int(10, "Min calls in this block before it counts", minval=1, group="2) Time of Day", tooltip="A block needs at least this many past calls before its hit rate is trusted. Until then Sensei Sam is 'still learning' and won't enter. More chart history = learns faster.")
@@ -47,40 +38,35 @@ todMode   = input.string("Both panels", "Which panels must pass", options=["Both
 tlStart   = input.int(10, "LEFT panel start (min)",  minval=1, maxval=15, group="2) Time of Day")
 tlEnd     = input.int(14, "LEFT panel end (min)",    minval=1, maxval=15, group="2) Time of Day")
 tlMin     = input.int(6,  "LEFT panel min score",    minval=3, maxval=7,  group="2) Time of Day")
-trStart   = input.int(12, "RIGHT panel start (min)", minval=1, maxval=15, group="2) Time of Day")
+trStart   = input.int(14, "RIGHT panel start (min)", minval=1, maxval=15, group="2) Time of Day")
 trEnd     = input.int(14, "RIGHT panel end (min)",   minval=1, maxval=15, group="2) Time of Day")
 trMin     = input.int(6,  "RIGHT panel min score",   minval=3, maxval=7,  group="2) Time of Day")
 
 btcSym    = input.symbol("COINBASE:BTCUSD", "BTC symbol", group="3) 15M Combo (Bitcoin)", tooltip="Bitcoin feed used to confirm direction.")
-needBtc   = input.bool(true, "Bitcoin must agree", group="3) 15M Combo (Bitcoin)", tooltip="If on, Sensei Sam won't enter against Bitcoin's direction, and waits if Bitcoin looks about to turn or isn't strong enough yet.")
-btcMin    = input.int(80, "...and Bitcoin at least this many ¢ your way", minval=50, maxval=99, group="3) 15M Combo (Bitcoin)", tooltip="Estimated price of Bitcoin finishing on your side of its own 15-minute target. Your routine: 80-85. If Bitcoin agrees but is under this, Sensei Sam WAITS. 50 = direction only.")
+needBtc   = input.bool(false, "Bitcoin must agree", group="3) 15M Combo (Bitcoin)", tooltip="If on, Sensei Sam won't enter against Bitcoin's direction, and waits if Bitcoin looks about to turn.")
 flipLook  = input.int(7, "Flip average lookback (days)", minval=1, maxval=30, group="3) 15M Combo (Bitcoin)", tooltip="How many days of history to use for the average number of flips per hour.")
 flipMult  = input.float(1.5, "Too choppy if flips > hourly avg x", minval=1.0, step=0.1, group="3) 15M Combo (Bitcoin)", tooltip="A flip = price crossing back over the window's target. If this window has this many times more flips than usual for this hour, Sensei Sam waits.")
 flipFloor = input.int(3, "...and at least this many flips", minval=1, group="3) 15M Combo (Bitcoin)")
 
-lrStart = input.int(10, "Window start (minutes elapsed)", minval=1, maxval=15, group="4) Last Responder (final judge)", tooltip="First minute the Last Responder can make the final call. Earlier = cheaper entry, usually less accurate. Use the Tuning Lab to pick.")
+lrStart = input.int(12, "Window start (minutes elapsed)", minval=1, maxval=15, group="4) Last Responder (final judge)", tooltip="First minute the Last Responder can make the final call. Earlier = cheaper entry, usually less accurate. Use the Tuning Lab to pick.")
 lrEnd   = input.int(14, "Window end (minutes elapsed)",   minval=1, maxval=15, group="4) Last Responder (final judge)", tooltip="Last minute the Last Responder can call.")
 lrMin   = input.int(6,  "Min score (3-7)", minval=3, maxval=7, group="4) Last Responder (final judge)", tooltip="How strong the signal must be before the Last Responder speaks.")
-maxCost = input.int(99, "Max entry price (¢)", minval=1, maxval=99, group="4) Last Responder (final judge)", tooltip="Sensei Sam won't enter if the estimated fair price of the side he'd buy is above this. 99 = off. If the price is too high he WAITS in case it comes back down. Pick this from the Tuning Lab in Price cap mode.")
+maxCost = input.int(99, "Max entry price (¢)", minval=1, maxval=99, group="4) Last Responder (final judge)", tooltip="Sensei Sam won't enter if the estimated fair price of the side he'd buy is above this. 99 = off. If the price is too high he WAITS in case it comes back down.")
 
 setMode = input.string("Kalshi (1-min averages)", "Settlement model", options=["Kalshi (1-min averages)", "Candle open/close (classic)"], group="Model", tooltip="Kalshi 15-minute crypto markets compare the 60-second average before the window closes to the 60-second average before it opened. 'Kalshi' copies that using the average (OHLC4) of those 1-minute candles. 'Classic' uses the first candle's open and the last candle's close, like your older indicators.")
 sigLen  = input.int(30, "Volatility lookback (1m bars)", minval=10, group="Model")
-feeOn   = input.bool(true, "Subtract Kalshi taker fee from edge", group="Model", tooltip="Kalshi taker fee per contract = 0.07 x P x (1-P) (about 1.75¢ at 50¢, 0.6¢ at 90¢). Resting limit orders pay a quarter of that. Fees can change: check Kalshi's fee schedule.")
-feeRate = input.float(0.07, "Fee rate", minval=0.0, maxval=0.2, step=0.0025, group="Model", tooltip="0.07 = taker (market order). 0.0175 = maker (resting limit order).")
 rsiLen  = input.int(14, "RSI length", group="Model")
 
 showTbl    = input.bool(true, "Show Sensei's table", group="Display")
-showSigLbl = input.bool(true, "Show signal price labels", group="Display", tooltip="Small label each time the Last Responder fires, showing the estimated price at that moment and the running average signal price.")
 showDodge  = input.bool(true, "Show bullets dodged / missed labels", group="Display")
 showSermon = input.bool(true, "Show end-of-day sermon", group="Display")
 showTarget = input.bool(true, "Show the window's target line", group="Display")
 tblPosStr  = input.string("Bottom Right", "Table position", options=["Top Right", "Top Left", "Bottom Right", "Bottom Left"], group="Display")
 tblSizeIn  = input.string("Small", "Table text size", options=["Tiny", "Small", "Normal"], group="Display")
 
-showLab   = input.bool(true, "Show Tuning Lab", group="Tuning Lab", tooltip="Backtests on your chart history, no other filters. EDGE = win% minus avg price minus fee, in ¢ per contract. ± = luck range: an edge smaller than its ± could just be luck.")
-labMode   = input.string("Price cap", "Lab mode", options=["Price cap", "Start x Score"], group="Tuning Lab", tooltip="Price cap: your Last Responder settings, tested with max entry prices 55-99¢ (he locks the direction, then waits for the price to come under the cap). Start x Score: the 21-cell grid of start minute 8-14 x min score 5/6/7, no price cap.")
+showLab   = input.bool(true, "Show Tuning Lab", group="Tuning Lab", tooltip="Backtests 21 Last Responder settings at once on your chart history (start minute 8-14 x min score 5/6/7, no filters). Each cell: win rate, average estimated entry price, and EDGE = win% minus avg price. Positive edge = winning more often than you pay for.")
 labPosStr = input.string("Top Right", "Lab position", options=["Top Right", "Top Left", "Bottom Right", "Bottom Left"], group="Tuning Lab")
-labMinN   = input.int(50, "Calls needed before a cell is trusted", minval=5, group="Tuning Lab")
+labMinN   = input.int(30, "Calls needed before a cell is trusted", minval=5, group="Tuning Lab")
 
 if frStart > frEnd or lrStart > lrEnd or tlStart > tlEnd or trStart > trEnd
     runtime.error("Sensei Sam: each window's start minute must be at or before its end minute. Check your settings.")
@@ -200,23 +186,6 @@ didWin(int d, float settle, float tgt) =>
 signed(float x) =>
     (x >= 0 ? "+" : "") + str.tostring(x, "0")
 
-// Kalshi fee per contract in ¢ for a contract priced c ¢ (before rounding up)
-feeOf(float c) =>
-    feeOn ? feeRate * c * (100.0 - c) / 100.0 : 0.0
-
-// Luck range of a win rate: 1 standard error, in percentage points
-luckOf(int w, int n) =>
-    float p = n > 0 ? w * 1.0 / n : 0.0
-    n > 0 ? 100.0 * math.sqrt(p * (1.0 - p) / n) : na
-
-// Edge in ¢ per contract after fee: win% - avg price - avg fee
-edgeOf(int w, int n, float costSum, float feeSum) =>
-    n > 0 ? w * 100.0 / n - costSum / n - feeSum / n : na
-
-// Edge you can trust: edge minus 2 luck ranges (a cell needs real wins to look good)
-trustOf(int w, int n, float costSum, float feeSum) =>
-    n > 0 ? edgeOf(w, n, costSum, feeSum) - 2.0 * math.max(luckOf(w, n), 100.0 / n) : na
-
 // ───────────── A voice: one responder with its own window and score bar ─────────────
 type Voice
     int   startMin
@@ -237,12 +206,12 @@ method wipe(Voice v) =>
 method inWindow(Voice v, int el) =>
     el >= v.startMin and el <= v.endMin
 
-method listen(Voice v, int el, int sc, int bkt, float upPx) =>
+method listen(Voice v, int el, int sc, int bkt, float upCost) =>
     if v.inWindow(el) and not v.called and math.abs(sc) >= v.minScore
         v.called := true
         v.dir    := sc > 0 ? 1 : -1
         v.bucket := bkt
-        v.cost   := sc > 0 ? upPx : 100.0 - upPx
+        v.cost   := sc > 0 ? upCost : 100.0 - upCost
     v
 
 method callText(Voice v, int el) =>
@@ -291,17 +260,10 @@ var int   sWins    = 0
 var int   sLosses  = 0
 var int   sStreak  = 0
 var float sCostSum = 0.0
-var float sFeeSum  = 0.0
 var array<string> recent   = array.new_string()
 var array<int>    setTimes = array.new_int()
 var array<int>    setWon   = array.new_int()
 var int histStart = time
-
-// Signal price record (every Last Responder signal, entered or not)
-var int   sigN       = 0
-var int   sigW       = 0
-var float sigCostSum = 0.0
-var float sigFeeSum  = 0.0
 
 // Bullets dodged (vetoed Last Responder calls): 1 = dodged a loser, 0 = missed a winner
 var int dodged = 0
@@ -324,18 +286,6 @@ var array<float> labCost    = array.new_float(21, 0.0)
 var array<int>   labN       = array.new_int(21, 0)
 var array<int>   labW       = array.new_int(21, 0)
 var array<float> labCostSum = array.new_float(21, 0.0)
-var array<float> labFeeSum  = array.new_float(21, 0.0)
-
-// Price-cap lab: your Last Responder, locked direction, waits until price <= cap
-var array<int>   capList    = array.from(55, 60, 65, 70, 75, 80, 85, 90, 95, 99)
-var array<bool>  capCalled  = array.new_bool(10, false)
-var array<float> capCost    = array.new_float(10, 0.0)
-var array<int>   capN       = array.new_int(10, 0)
-var array<int>   capW       = array.new_int(10, 0)
-var array<float> capCostSum = array.new_float(10, 0.0)
-var array<float> capFeeSum  = array.new_float(10, 0.0)
-var int lrWindows = 0
-var int allWindows = 0
 
 // Per-window text for labels (recomputed each window)
 string resTxt   = ""
@@ -360,38 +310,16 @@ if newBar
             if didWin(tr.dir, settle, target)
                 array.set(blkWR, tr.bucket, array.get(blkWR, tr.bucket) + 1)
 
-        // Signal price record
-        if lr.called
-            sigN       += 1
-            sigCostSum += lr.cost
-            sigFeeSum  += feeOf(lr.cost)
-            if didWin(lr.dir, settle, target)
-                sigW += 1
-
         for i = 0 to 20
             if array.get(labCalled, i)
                 array.set(labN, i, array.get(labN, i) + 1)
                 array.set(labCostSum, i, array.get(labCostSum, i) + array.get(labCost, i))
-                array.set(labFeeSum, i, array.get(labFeeSum, i) + feeOf(array.get(labCost, i)))
                 if didWin(array.get(labDir, i), settle, target)
                     array.set(labW, i, array.get(labW, i) + 1)
-
-        allWindows += 1
-        if lr.called
-            lrWindows += 1
-        for i = 0 to 9
-            if array.get(capCalled, i)
-                float cc = array.get(capCost, i)
-                array.set(capN, i, array.get(capN, i) + 1)
-                array.set(capCostSum, i, array.get(capCostSum, i) + cc)
-                array.set(capFeeSum, i, array.get(capFeeSum, i) + feeOf(cc))
-                if didWin(lr.dir, settle, target)
-                    array.set(capW, i, array.get(capW, i) + 1)
 
         if sState == 2
             bool won = didWin(senseiDir, settle, target)
             sCostSum += sCost
-            sFeeSum  += feeOf(sCost)
             if won
                 sWins += 1
                 dayW  += 1
@@ -448,8 +376,6 @@ if newBar
     tr.wipe()
     for i = 0 to 20
         array.set(labCalled, i, false)
-    for i = 0 to 9
-        array.set(capCalled, i, false)
     sState    := 0
     senseiDir := 0
     sBarIdx   := -1
@@ -545,14 +471,11 @@ float upCost  = math.max(1.0, math.min(99.0, pUp * 100.0))
 float dnCost  = math.max(1.0, math.min(99.0, 100.0 - pUp * 100.0))
 
 // ───────────── The four voices + the lab (lock only at 1m candle close) ─────────────
-bool lrJustFired = false
 if barDone and haveTarget
-    bool lrBefore = lr.called
     fr.listen(elapsed, score, curBucket, upCost)
     lr.listen(elapsed, score, curBucket, upCost)
     tl.listen(elapsed, score, curBucket, upCost)
     tr.listen(elapsed, score, curBucket, upCost)
-    lrJustFired := lr.called and not lrBefore
     for r = 0 to 6
         if elapsed >= array.get(labStarts, r) and elapsed <= 14
             for c = 0 to 2
@@ -561,20 +484,6 @@ if barDone and haveTarget
                     array.set(labCalled, i, true)
                     array.set(labDir, i, score > 0 ? 1 : -1)
                     array.set(labCost, i, score > 0 ? upCost : 100.0 - upCost)
-    // Price-cap lab: same lock as the real Sensei (Last Responder's direction), then the
-    // first candle close in his window where that side costs <= the cap
-    if lr.called and lr.inWindow(elapsed)
-        float lockedCost = lr.dir == 1 ? upCost : 100.0 - upCost
-        for i = 0 to 9
-            if not array.get(capCalled, i) and lockedCost <= array.get(capList, i)
-                array.set(capCalled, i, true)
-                array.set(capCost, i, lockedCost)
-
-// Signal price label: every time the Last Responder fires
-if lrJustFired and showSigLbl and not wrongTf
-    float runAvg = (sigCostSum + lr.cost) / (sigN + 1)
-    string sigTxt = "LR " + (lr.dir == 1 ? "▲ UP" : "▼ DOWN") + " @" + str.tostring(lr.cost, "0") + "¢\navg ~" + str.tostring(runAvg, "0") + "¢ (" + str.tostring(sigN + 1) + ")"
-    label.new(bar_index, lr.dir == 1 ? low - atr * 0.8 : high + atr * 0.8, sigTxt, style=lr.dir == 1 ? label.style_label_up : label.style_label_down, color=color.new(lr.dir == 1 ? cSage : cTerra, 20), textcolor=color.white, size=size.tiny)
 
 // ───────────── Bitcoin read (15M Combo) — one request ─────────────
 [btcPx, btcRef, btcSig, btcFast, btcSlow] = request.security(btcSym, "1", [close, ta.valuewhen(ta.change(time("15")) != 0, kalshi ? ohlc4[1] : open, 0), ta.stdev(math.log(close / close[1]), 30), ta.ema(close, 5), ta.ema(close, 13)], lookahead=barmerge.lookahead_off)
@@ -626,9 +535,6 @@ if barDone and not wrongTf and lr.called and lr.inWindow(elapsed) and (sState ==
     else if needBtc and btcDir == 0
         newState := 1
         why := "Bitcoin is about to turn"
-    else if needBtc and not na(btcAbove) and (d == 1 ? btcAbove : 100.0 - btcAbove) < btcMin
-        newState := 1
-        why := "Bitcoin only ~" + str.tostring(d == 1 ? btcAbove : 100.0 - btcAbove, "0") + "¢ your way (needs " + str.tostring(btcMin) + ")"
     else if costNow > maxCost
         newState := 1
         pricey := true
@@ -645,10 +551,9 @@ if barDone and not wrongTf and lr.called and lr.inWindow(elapsed) and (sState ==
         sCost       := costNow
         justEntered := true
 
-// ENTER label (est. entry now + running average entry including this one)
+// ENTER label
 if sState == 2 and bar_index == sBarIdx
-    float avgEntry = (sCostSum + sCost) / (sWins + sLosses + 1)
-    label.new(bar_index, senseiDir == 1 ? low - atr * 2.4 : high + atr * 2.4, "SENSEI SAM\n" + sQuote + "\n(est. entry ~" + str.tostring(sCost, "0") + "¢  ·  avg entry ~" + str.tostring(avgEntry, "0") + "¢)", style=senseiDir == 1 ? label.style_label_up : label.style_label_down, color=color.new(cGold, 5), textcolor=color.black, size=size.normal)
+    label.new(bar_index, senseiDir == 1 ? low - atr * 2.4 : high + atr * 2.4, "SENSEI SAM\n" + sQuote + "\n(est. entry ~" + str.tostring(sCost, "0") + "¢)", style=senseiDir == 1 ? label.style_label_up : label.style_label_down, color=color.new(cGold, 5), textcolor=color.black, size=size.normal)
 
 bgcolor(sState == 2 ? color.new(cGold, 90) : na)
 plot(showTarget and haveTarget and not wrongTf and not newBar ? target : na, "Window target", color=color.new(cCream, 40), style=plot.style_linebr, linewidth=1)
@@ -657,7 +562,7 @@ alertcondition(justEntered and senseiDir == 1,  "Sensei Sam: ENTER UP",   "Sense
 alertcondition(justEntered and senseiDir == -1, "Sensei Sam: ENTER DOWN", "Sensei Sam says ENTER DOWN. The river flows downhill.")
 
 // ───────────── Sensei's table ─────────────
-var table t = table.new(posOf(tblPosStr), 2, 17, bgcolor=color.new(cBg, 10), border_width=1, border_color=color.new(cCream, 60))
+var table t = table.new(posOf(tblPosStr), 2, 16, bgcolor=color.new(cBg, 10), border_width=1, border_color=color.new(cCream, 60))
 if barstate.islast and showTbl and not wrongTf
     int total = sWins + sLosses
     int dayStart = timestamp(tzStr, year(timenow, tzStr), month(timenow, tzStr), dayofmonth(timenow, tzStr), 0, 0)
@@ -682,18 +587,10 @@ if barstate.islast and showTbl and not wrongTf
     color beltCol = str.contains(belt, "BLACK") ? cGold : total > 0 and sWins * 100.0 / total >= 70 ? cSage : cCream
 
     float avgCost = total > 0 ? sCostSum / total : na
-    float edge    = edgeOf(sWins, total, sCostSum, sFeeSum)
-    float luck    = luckOf(sWins, total)
-    string edgeLine = total > 0 ? "avg ~" + str.tostring(avgCost, "0") + "¢   edge " + signed(edge) + "¢ ±" + str.tostring(luck, "0") + " per contract" + (feeOn ? " (after fee)" : "") : "—"
+    float winPct  = total > 0 ? sWins * 100.0 / total : na
+    float edge    = total > 0 ? winPct - avgCost : na
+    string edgeLine = total > 0 ? "avg ~" + str.tostring(avgCost, "0") + "¢   edge " + signed(edge) + "¢ per contract" : "—"
     color edgeCol = total == 0 ? cCream : edge > 0 ? cSage : cTerra
-
-    // Signal price row: this window's signal + average over all past signals
-    float sigAvg  = sigN > 0 ? sigCostSum / sigN : na
-    float sigWin  = sigN > 0 ? sigW * 100.0 / sigN : na
-    float sigEdge = edgeOf(sigW, sigN, sigCostSum, sigFeeSum)
-    string sigNow  = lr.called ? "now @" + str.tostring(lr.cost, "0") + "¢" : "now —"
-    string sigLine = sigNow + "   avg ~" + (sigN > 0 ? str.tostring(sigAvg, "0") + "¢ · " + str.tostring(sigWin, "0") + "% won · edge " + signed(sigEdge) + "¢  (" + str.tostring(sigN) + ")" : "—")
-    color sigCol = sigN == 0 ? cCream : sigEdge > 0 ? cSage : cTerra
 
     int vetoes = dodged + missed
     string dodgeLine = "🛡 " + str.tostring(dodged) + " dodged · " + str.tostring(missed) + " missed" + (vetoes > 0 ? "  (" + str.tostring(dodged * 100.0 / vetoes, "0") + "% right)" : "") + "   today " + str.tostring(dodD) + "·" + str.tostring(misD)
@@ -733,93 +630,50 @@ if barstate.islast and showTbl and not wrongTf
     table.cell(t, 1, 10, chopTxt, text_color=tooChoppy ? cGold : color.white, text_size=tblSize)
     table.cell(t, 0, 11, "4) Last Responder", text_color=cLabel, text_size=tblSize, text_halign=text.align_left)
     table.cell(t, 1, 11, lr.callText(elapsed), text_color=lr.called ? (lr.dir == 1 ? cSage : cTerra) : color.white, text_size=tblSize)
-    table.cell(t, 0, 12, "4b) Signal price", text_color=cLabel, text_size=tblSize, text_halign=text.align_left)
-    table.cell(t, 1, 12, sigLine, text_color=sigCol, text_size=tblSize)
-    table.cell(t, 0, 13, "Price right now (est.)", text_color=cLabel, text_size=tblSize, text_halign=text.align_left)
-    table.cell(t, 1, 13, priceLine, text_color=color.white, text_size=tblSize)
-    table.cell(t, 0, 14, "Verdict", text_color=cLabel, text_size=tblSize, text_halign=text.align_left)
-    table.cell(t, 1, 14, verdict + (sReason != "" ? "   · " + sReason : ""), text_color=verdictCol, text_size=tblSize)
-    table.cell(t, 0, 15, quoteTxt, text_color=cGold, bgcolor=color.new(cGold, 85), text_size=tblSize)
+    table.cell(t, 0, 12, "Price right now (est.)", text_color=cLabel, text_size=tblSize, text_halign=text.align_left)
+    table.cell(t, 1, 12, priceLine, text_color=color.white, text_size=tblSize)
+    table.cell(t, 0, 13, "Verdict", text_color=cLabel, text_size=tblSize, text_halign=text.align_left)
+    table.cell(t, 1, 13, verdict + (sReason != "" ? "   · " + sReason : ""), text_color=verdictCol, text_size=tblSize)
+    table.cell(t, 0, 14, quoteTxt, text_color=cGold, bgcolor=color.new(cGold, 85), text_size=tblSize)
+    table.merge_cells(t, 0, 14, 1, 14)
+    table.cell(t, 0, 15, "For fun & education. Not financial advice. Prices are estimates from chart candles, not real Kalshi quotes or settlements.", text_color=cLabel, text_size=size.tiny)
     table.merge_cells(t, 0, 15, 1, 15)
-    table.cell(t, 0, 16, "For fun & education. Not financial advice. Prices are estimates from chart candles, not real Kalshi quotes or settlements.", text_color=cLabel, text_size=size.tiny)
-    table.merge_cells(t, 0, 16, 1, 16)
 
 // ───────────── Tuning Lab table ─────────────
-var table lab = table.new(posOf(labPosStr), 5, 13, bgcolor=color.new(cBg, 10), border_width=1, border_color=color.new(cCream, 60))
+var table lab = table.new(posOf(labPosStr), 4, 10, bgcolor=color.new(cBg, 10), border_width=1, border_color=color.new(cCream, 60))
 if barstate.islast and showLab and not wrongTf
-    if labMode == "Start x Score"
-        // find the best trusted cell (edge minus luck), not the luckiest one
-        int best = -1
-        float bestTrust = 0.0
-        for i = 0 to 20
-            int n = array.get(labN, i)
-            if n >= labMinN
-                float tr0 = trustOf(array.get(labW, i), n, array.get(labCostSum, i), array.get(labFeeSum, i))
-                if tr0 > bestTrust // only cells whose edge beats 2x luck can get the star
-                    bestTrust := tr0
-                    best := i
+    // find the best trusted cell by edge
+    int best = -1
+    float bestEdge = -1000.0
+    for i = 0 to 20
+        int n = array.get(labN, i)
+        if n >= labMinN
+            float e = array.get(labW, i) * 100.0 / n - array.get(labCostSum, i) / n
+            if e > bestEdge
+                bestEdge := e
+                best := i
 
-        table.cell(lab, 0, 0, "SENSEI'S TUNING LAB  ·  Start x Score, no filters", text_color=color.black, bgcolor=cGold, text_size=tblSize)
-        table.merge_cells(lab, 0, 0, 3, 0)
-        table.cell(lab, 0, 1, "Start min", text_color=cLabel, text_size=tblSize)
+    table.cell(lab, 0, 0, "SENSEI'S TUNING LAB  ·  Last Responder settings, no filters", text_color=color.black, bgcolor=cGold, text_size=tblSize)
+    table.merge_cells(lab, 0, 0, 3, 0)
+    table.cell(lab, 0, 1, "Start min", text_color=cLabel, text_size=tblSize)
+    for c = 0 to 2
+        table.cell(lab, c + 1, 1, "Score ≥ " + str.tostring(array.get(labScores, c)), text_color=cLabel, text_size=tblSize)
+    for r = 0 to 6
+        int sm = array.get(labStarts, r)
+        bool isYours = sm == lrStart and lrEnd == 14
+        table.cell(lab, 0, r + 2, str.tostring(sm) + "-14" + (isYours ? "  ◀" : ""), text_color=isYours ? cGold : cLabel, text_size=tblSize)
         for c = 0 to 2
-            table.cell(lab, c + 1, 1, "Score ≥ " + str.tostring(array.get(labScores, c)), text_color=cLabel, text_size=tblSize)
-        for r = 0 to 6
-            int sm = array.get(labStarts, r)
-            bool isYours = sm == lrStart and lrEnd == 14
-            table.cell(lab, 0, r + 2, str.tostring(sm) + "-14" + (isYours ? "  ◀" : ""), text_color=isYours ? cGold : cLabel, text_size=tblSize)
-            for c = 0 to 2
-                int i = r * 3 + c
-                int n = array.get(labN, i)
-                string txt = "—"
-                color col = cDim
-                if n > 0
-                    float wp = array.get(labW, i) * 100.0 / n
-                    float ac = array.get(labCostSum, i) / n
-                    float e  = edgeOf(array.get(labW, i), n, array.get(labCostSum, i), array.get(labFeeSum, i))
-                    float lk = luckOf(array.get(labW, i), n)
-                    txt := str.tostring(wp, "0") + "% @" + str.tostring(ac, "0") + "¢  " + signed(e) + " ±" + str.tostring(lk, "0") + "\n(" + str.tostring(n) + " calls)" + (i == best ? " ★" : "")
-                    col := n < labMinN ? cDim : e > 2.0 * lk ? cSage : e > 0 ? cGold : cTerra
-                bool mine = isYours and array.get(labScores, c) == lrMin
-                table.cell(lab, c + 1, r + 2, txt, text_color=col, bgcolor=mine ? color.new(cGold, 80) : na, text_size=tblSize)
-        table.cell(lab, 0, 9, "Cell = win% @ avg est. price, edge ¢/contract" + (feeOn ? " after fee" : "") + " ± luck. Green = edge bigger than 2x luck, gold = positive but could be luck. ★ = best edge that beats its luck, " + str.tostring(labMinN) + "+ calls (no ★ = nothing proven yet). Gold cell = your Last Responder.", text_color=cLabel, text_size=size.tiny)
-        table.merge_cells(lab, 0, 9, 3, 9)
-    else
-        int best = -1
-        float bestTrust = 0.0
-        for i = 0 to 9
-            int n = array.get(capN, i)
-            if n >= labMinN
-                float tr0 = trustOf(array.get(capW, i), n, array.get(capCostSum, i), array.get(capFeeSum, i))
-                if tr0 > bestTrust // only cells whose edge beats 2x luck can get the star
-                    bestTrust := tr0
-                    best := i
-
-        table.cell(lab, 0, 0, "SENSEI'S TUNING LAB  ·  Price cap for your Last Responder " + str.tostring(lrStart) + "-" + str.tostring(lrEnd) + " score " + str.tostring(lrMin) + ", no filters", text_color=color.black, bgcolor=cGold, text_size=tblSize)
-        table.merge_cells(lab, 0, 0, 4, 0)
-        table.cell(lab, 0, 1, "Max price", text_color=cLabel, text_size=tblSize)
-        table.cell(lab, 1, 1, "Won", text_color=cLabel, text_size=tblSize)
-        table.cell(lab, 2, 1, "Avg price", text_color=cLabel, text_size=tblSize)
-        table.cell(lab, 3, 1, "Edge ± luck", text_color=cLabel, text_size=tblSize)
-        table.cell(lab, 4, 1, "Entries", text_color=cLabel, text_size=tblSize)
-        for i = 0 to 9
-            int cap = array.get(capList, i)
-            int n = array.get(capN, i)
-            bool mine = cap == maxCost
-            color rowBg = mine ? color.new(cGold, 80) : na
-            table.cell(lab, 0, i + 2, "≤ " + str.tostring(cap) + "¢" + (mine ? "  ◀" : "") + (i == best ? "  ★" : ""), text_color=mine ? cGold : cLabel, bgcolor=rowBg, text_size=tblSize)
+            int i = r * 3 + c
+            int n = array.get(labN, i)
+            string txt = "—"
+            color col = cDim
             if n > 0
-                float wp = array.get(capW, i) * 100.0 / n
-                float ac = array.get(capCostSum, i) / n
-                float e  = edgeOf(array.get(capW, i), n, array.get(capCostSum, i), array.get(capFeeSum, i))
-                float lk = luckOf(array.get(capW, i), n)
-                color col = n < labMinN ? cDim : e > 2.0 * lk ? cSage : e > 0 ? cGold : cTerra
-                table.cell(lab, 1, i + 2, str.tostring(wp, "0") + "%", text_color=col, bgcolor=rowBg, text_size=tblSize)
-                table.cell(lab, 2, i + 2, str.tostring(ac, "0") + "¢", text_color=col, bgcolor=rowBg, text_size=tblSize)
-                table.cell(lab, 3, i + 2, signed(e) + "¢ ±" + str.tostring(lk, "0"), text_color=col, bgcolor=rowBg, text_size=tblSize)
-                table.cell(lab, 4, i + 2, str.tostring(n) + "  (" + str.tostring(lrWindows > 0 ? n * 100.0 / lrWindows : 0.0, "0") + "% of calls)", text_color=col, bgcolor=rowBg, text_size=tblSize)
-            else
-                for c = 1 to 4
-                    table.cell(lab, c, i + 2, "—", text_color=cDim, bgcolor=rowBg, text_size=tblSize)
-        table.cell(lab, 0, 12, "He locks the Last Responder's direction, then buys the first candle close in his window where that side is at or under the cap. Cheaper usually means the odds got worse, not a bargain: only trust a cap whose edge beats its luck (green). ★ = best edge that beats its luck, " + str.tostring(labMinN) + "+ entries (no ★ = nothing proven yet). " + str.tostring(lrWindows) + " Last Responder calls in " + str.tostring(allWindows) + " windows.", text_color=cLabel, text_size=size.tiny)
-        table.merge_cells(lab, 0, 12, 4, 12)
+                float wp = array.get(labW, i) * 100.0 / n
+                float ac = array.get(labCostSum, i) / n
+                float e  = wp - ac
+                txt := str.tostring(wp, "0") + "% @" + str.tostring(ac, "0") + "¢  " + signed(e) + "\n(" + str.tostring(n) + " calls)" + (i == best ? " ★" : "")
+                col := n < labMinN ? cDim : e > 0 ? cSage : cTerra
+            bool mine = isYours and array.get(labScores, c) == lrMin
+            table.cell(lab, c + 1, r + 2, txt, text_color=col, bgcolor=mine ? color.new(cGold, 80) : na, text_size=tblSize)
+    table.cell(lab, 0, 9, "Cell = win% @ avg est. price, then edge (¢ per contract). ★ = best edge with " + str.tostring(labMinN) + "+ calls. Gold cell = your current Last Responder.", text_color=cLabel, text_size=size.tiny)
+    table.merge_cells(lab, 0, 9, 3, 9)

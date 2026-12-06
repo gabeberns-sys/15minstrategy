@@ -9,15 +9,35 @@
 <meta property="og:title" content="Sensei Sam | Free 15-Minute Trading Indicator">
 <meta property="og:description" content="He knows when to strike. A free TradingView indicator for 15-minute above/below windows.">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Sensei Sam">
 <meta property="og:url" content="https://15minstrategy.com/">
 <meta property="og:image" content="https://15minstrategy.com/chart.png">
 <meta property="og:image:alt" content="Sensei Sam running on a live TradingView chart">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://15minstrategy.com/">
 <meta name="theme-color" content="#17130e">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Sensei Sam","applicationCategory":"FinanceApplication","operatingSystem":"TradingView (web)","description":"A free TradingView indicator that says ENTER, WAIT, or DON'T ENTER for each 15-minute above/below window.","url":"https://15minstrategy.com/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Gabe"}}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet"></noscript>
+<script>
+  // Record screenshots: if one is missing, show a placeholder; if all are missing,
+  // swap the whole row for one note so the section never looks broken.
+  function shotMissing(img) {
+    var box = img.closest('.shot'); if (!box) return;
+    box.classList.add('missing');
+    img.parentNode.textContent = 'Screenshot coming soon';
+    var grid = box.closest('.shots');
+    if (grid && grid.querySelectorAll('.shot.missing').length === grid.querySelectorAll('.shot').length) {
+      grid.hidden = true;
+      var note = document.getElementById('shotsPending'); if (note) note.hidden = false;
+    }
+  }
+</script>
 <style>
   :root {
     --ink: #17130e;
@@ -39,6 +59,8 @@
   body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 100; opacity: 0.07;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .85  0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
   a { color: var(--gold); text-underline-offset: 3px; }
+  .skip { position: absolute; left: 12px; top: -60px; z-index: 300; background: var(--gold); color: var(--ink); padding: 10px 16px; border-radius: 4px; font-weight: 700; text-decoration: none; }
+  .skip:focus { top: 12px; }
   :focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; border-radius: 2px; }
   .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
   .narrow { max-width: 720px; }
@@ -122,7 +144,7 @@
   .demo-note { font-size: 0.8rem; color: var(--paper-dim); opacity: 0.75; margin: 4px 0 0; }
 
   .chart-box { margin-top: 80px; border: 1px solid var(--rule); border-radius: 6px; background: var(--ink-2); padding: 12px; }
-  .chart-box img { width: 100%; border-radius: 3px; display: block; }
+  .chart-box img { width: 100%; height: auto; border-radius: 3px; display: block; }
   .chart-cap { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 6px 4px; }
   .chart-cap p { margin: 0; }
 
@@ -182,6 +204,9 @@
   .shot .cap { padding: 16px 18px 18px; }
   .shot .cap b { display: block; margin-bottom: 4px; font-family: var(--serif); font-size: 1.05rem; }
   .shot .cap span { font-size: 0.93rem; color: var(--paper-dim); }
+  .shots-pending { display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; background: var(--ink-2); border: 1px solid var(--rule); border-radius: 6px; padding: 22px 24px; }
+  .shots-pending[hidden], .shots[hidden] { display: none; }
+  .shots-pending p { margin: 0; max-width: 60ch; }
   .honest { margin-top: 28px; border-left: 3px solid var(--gold); padding: 6px 0 6px 20px; max-width: 76ch; }
   .honest p { margin: 0; }
 
@@ -274,6 +299,8 @@
   #contact .btn.ghost { background: transparent; color: var(--ink); border-color: var(--ink); font-family: var(--sans); }
   #contact .btn.ghost.done { border-color: #4f6b33; color: #4f6b33; }
   #contact :focus-visible { outline-color: var(--ink); }
+  .tip-line { margin: 18px 0 0; font-size: 0.95rem; }
+  #contact .tip-line a { color: #8a3a22; font-weight: 700; }
   .topics { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
   .topics span { font-size: 0.85rem; color: #5b4e3b; border: 1px solid #c9b998; border-radius: 999px; padding: 3px 12px; }
 
@@ -313,17 +340,16 @@
     .voice, .voice + .voice { padding-left: 0; border-left: none; }
     .belt-strip { flex-wrap: wrap; }
     .belt { flex: 1 0 30%; }
-    .set-table th:nth-child(3), .set-table td.why { display: none; }
     .set-table td.val { white-space: normal; }
     .reach { padding: 22px; }
-    /* tuning table: keep the "what to do" text on phones, under each row */
-    #settings .set-table tr { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; border-bottom: 1px solid var(--rule); }
-    #settings .set-table th { display: none; }
-    #settings .set-table td { border-bottom: none; width: auto; padding: 14px 0 4px; }
-    #settings .set-table td.val { text-align: right; }
-    #settings .set-table td.why { display: block; grid-column: 1 / -1; padding: 0 0 14px; }
-    #settings .set-table tr.must td:first-child { padding-left: 12px; }
-    #settings .set-table tr.must td.why { padding-left: 12px; box-shadow: inset 3px 0 0 var(--gold); }
+    /* 3-column tables (value + explanation): stack the explanation under each row on phones instead of hiding it */
+    .set-table.stack tr { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; border-bottom: 1px solid var(--rule); }
+    .set-table.stack th { display: none; }
+    .set-table.stack td { border-bottom: none; width: auto; padding: 14px 0 4px; }
+    .set-table.stack td.val { text-align: right; }
+    .set-table.stack td.why { display: block; grid-column: 1 / -1; padding: 0 0 14px; }
+    .set-table.stack tr.must td:first-child { padding-left: 12px; }
+    .set-table.stack tr.must td.why { padding-left: 12px; box-shadow: inset 3px 0 0 var(--gold); }
   }
 </style>
 </head>
@@ -334,7 +360,9 @@
   <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4"/></filter>
 </svg>
 
-<nav>
+<a class="skip" href="#main">Skip to content</a>
+
+<nav aria-label="Main">
   <div class="wrap">
     <a href="#home" class="logo"><img src="logo.svg" alt="Sensei Sam logo"><span class="logo-text">Sensei Sam<small>15-min dojo</small></span></a>
     <ul>
@@ -351,6 +379,8 @@
   </div>
 </nav>
 
+<main id="main">
+
 <!-- HERO -->
 <section id="home" class="hero">
   <div class="wrap">
@@ -358,7 +388,7 @@
       <div>
         <p class="tag">A free TradingView indicator</p>
         <h1>Meet Sensei Sam. He knows when to strike.</h1>
-        <p class="lead">Every 15-minute above/below window, Sam listens to four signals and gives you one answer: <b class="t-enter">ENTER</b>, <b class="t-wait">WAIT</b>, or <b class="t-dont">DON'T ENTER</b>. Tune him to your chart once, and he'll tell you which windows are worth the price.</p>
+        <p class="lead">Every 15-minute above/below window, Sam listens to four signals and gives you one answer: <b class="t-enter">ENTER</b>, <b class="t-wait">WAIT</b>, or <b class="t-dont">DON'T ENTER</b>. Set him up once, check his timing now and then, and he'll tell you which windows are worth the price.</p>
         <div class="actions">
           <a href="#get-sam" class="btn">Train With Sensei Sam (Free)</a>
           <a href="#council" class="btn ghost">How He Decides</a>
@@ -394,7 +424,7 @@
 
     <div class="chart-box">
       <a href="https://www.tradingview.com/chart/vCvmshKj/" target="_blank" rel="noopener">
-        <img src="chart.png" alt="Sensei Sam running on a live TradingView chart">
+        <img src="chart.png" width="2894" height="1781" decoding="async" alt="Sensei Sam running on a live TradingView chart">
       </a>
       <div class="chart-cap">
         <p>Sensei Sam and his students on a live 1-minute chart.</p>
@@ -483,7 +513,7 @@
       <div class="belt" style="background:#7a5233;color:#fff">Brown<small>80%+</small></div>
       <div class="belt black" style="background:#0d0b08;color:#d6af54">Black<small>85%+, 20 calls</small></div>
     </div>
-    <p class="belt-note">To reach black belt, Sam needs 85% or better over at least 20 calls.</p>
+    <p class="belt-note">To reach black belt, Sam needs 85% or better over at least 20 calls. Until he has 5 calls, he wears a white belt and is "still training".</p>
 
     <div class="feats">
       <div class="feat"><h3>Black Belt Rank</h3><p>Sam's own win rate earns him a belt, shown in his table and updated after every call.</p></div>
@@ -491,7 +521,7 @@
       <div class="feat"><h3>End-of-Day Sermon</h3><p>At midnight, Sam sums up the day: record, belt, bullets dodged, and a parting word of wisdom.</p></div>
       <div class="feat"><h3>Streak Wisdom</h3><p>On a win streak Sam gets confident. After losses he stays humble. Either way, he says so.</p></div>
       <div class="feat"><h3>Entry Price &amp; Edge</h3><p>Every ENTER shows what that side should roughly cost. Sam's table compares his win rate to his average price, so you can see whether he wins more often than you pay for.</p></div>
-      <div class="feat"><h3>The Tuning Lab</h3><p>A second table that tests 21 Last Responder settings on your chart at once and stars the one with the best edge. It's off in the go-to settings. Switch it on when you want to <a href="#settings">check Sam's timing</a>.</p></div>
+      <div class="feat"><h3>The Tuning Lab</h3><p>A second table that tests 21 Last Responder settings on your chart at once and stars the one with the best edge. It tests the judge on his own, with no time-of-day or other checks, so its win rates usually run lower than Sam's. It's off in the go-to settings. Switch it on when you want to <a href="#settings">check Sam's timing</a>.</p></div>
     </div>
   </div>
 </section>
@@ -506,17 +536,22 @@
 
     <div class="shots">
       <div class="shot">
-        <div class="img"><img src="record-1.png" loading="lazy" decoding="async" alt="Sensei Sam's table showing his belt, record and bullets dodged" onerror="this.parentNode.textContent='Screenshot coming soon'"></div>
+        <div class="img"><img src="record-1.png" loading="lazy" decoding="async" alt="Sensei Sam's table showing his belt, record and bullets dodged" onerror="shotMissing(this)"></div>
         <div class="cap"><b>Sam's table</b><span>Belt, all-time record, today's record, and bullets dodged.</span></div>
       </div>
       <div class="shot loss">
-        <div class="img"><img src="record-2.png" loading="lazy" decoding="async" alt="A losing day for Sensei Sam" onerror="this.parentNode.textContent='Screenshot coming soon'"></div>
+        <div class="img"><img src="record-2.png" loading="lazy" decoding="async" alt="A losing day for Sensei Sam" onerror="shotMissing(this)"></div>
         <div class="cap"><b>A bad day</b><span>"Today the market was the teacher. We bow and return tomorrow."</span></div>
       </div>
       <div class="shot win">
-        <div class="img"><img src="record-3.png" loading="lazy" decoding="async" alt="A winning day for Sensei Sam" onerror="this.parentNode.textContent='Screenshot coming soon'"></div>
+        <div class="img"><img src="record-3.png" loading="lazy" decoding="async" alt="A winning day for Sensei Sam" onerror="shotMissing(this)"></div>
         <div class="cap"><b>A good day</b><span>"A good day in the dojo. Tomorrow, we sharpen the blade."</span></div>
       </div>
+    </div>
+
+    <div class="shots-pending" id="shotsPending" hidden>
+      <p><b>Screenshots from Sam's table are on the way.</b> Until they're up, you can watch his calls, his belt and his record on the live chart.</p>
+      <a href="https://www.tradingview.com/chart/vCvmshKj/" target="_blank" rel="noopener" class="btn ghost">Open Live Chart ↗</a>
     </div>
 
     <div class="honest">
@@ -581,7 +616,7 @@
     </ol>
 
     <h3 class="tbl-title">My settings</h3>
-    <table class="set-table">
+    <table class="set-table stack">
       <tr><th>Indicator</th><th>My setting</th><th>Why</th></tr>
       <tr><td>Time of Day: hours per block</td><td class="val">4 hours</td><td class="why">Big enough that every block builds a real record.</td></tr>
       <tr><td>Time of Day: LEFT</td><td class="val">10-14, score 6</td><td class="why">Matches my Last Responder window.</td></tr>
@@ -606,7 +641,7 @@
 
     <div class="ind star">
       <span class="seal">FREE</span>
-      <div class="ind-head"><h3>Sensei Sam</h3><button class="copy">Copy Sensei Sam</button></div>
+      <div class="ind-head"><h3>Sensei Sam <span class="sub ver" id="samVer"></span></h3><button class="copy">Copy Sensei Sam</button></div>
       <textarea class="code" readonly data-src="code/sensei-sam.txt" aria-label="Sensei Sam Pine Script code">Loading code…</textarea>
     </div>
 
@@ -675,7 +710,7 @@
     <ol class="tune">
       <li>
         <h3>Set the judge's timing</h3>
-        <p>In <b>4) Last Responder</b>, the go-to is <b>Window start 10</b>, <b>Window end 14</b> and <b>Min score 6</b>. To check that timing on your chart, tick <b>Show Tuning Lab</b> (it's off in the go-to settings). The lab (top right) tests 21 Last Responder settings on your chart history at once: start minutes 8 to 14, minimum scores 5, 6 and 7. Each cell shows the win rate, the average estimated price, and the <b>edge</b>: win rate minus price. A positive edge means he wins more often than you pay for.</p>
+        <p>In <b>4) Last Responder</b>, the go-to is <b>Window start 10</b>, <b>Window end 14</b> and <b>Min score 6</b>. To check that timing on your chart, tick <b>Show Tuning Lab</b> (it's off in the go-to settings). The lab (top right) tests 21 Last Responder settings on your chart history at once: start minutes 8 to 14, minimum scores 5, 6 and 7. Each cell shows the win rate, the average estimated price, and the <b>edge</b>: win rate minus price. A positive edge means he wins more often than you pay for. The lab tests the judge on his own, with no time-of-day or other checks, so expect its win rates to sit below Sam's own record. Use it to compare settings with each other.</p>
         <p>Ignore gray cells, which don't have 30 calls yet. Your current setting shows as the gold cell, in the row marked ◀. If the <b>★</b> (the best edge with enough calls) sits somewhere else on your chart for a while, you can move <b>Window start</b> and <b>Min score</b> to it. Leave <b>Window end</b> at 14. Untick the lab again when you're done.</p>
         <p class="tip">Earlier starts are cheaper but less accurate. Don't chase the highest win rate or the lowest price on their own. Edge is the number that matters.</p>
       </li>
@@ -704,7 +739,7 @@
     </ol>
 
     <h3 class="tbl-title">Every go-to setting at a glance</h3>
-    <table class="set-table">
+    <table class="set-table stack">
       <tr><th>Setting</th><th>Go-to</th><th>What to do</th></tr>
       <tr><td>Chart timeframe</td><td class="val">1 minute</td><td class="why">Required. On anything bigger, Sam won't run.</td></tr>
       <tr><td>Symbol</td><td class="val">BTCUSD or ETHUSD</td><td class="why">ETH and other coins work too, but each chart builds its own record, so tune Sam again on every coin.</td></tr>
@@ -759,7 +794,7 @@
         <summary>First, the scoring system three of them share</summary>
         <div class="ans">
           <p>First Responder, Last Responder and Time of Day all score the window the same way. On every tick they add up six votes into a score from <b>-7 to +7</b>. Plus means up, minus means down.</p>
-          <table class="set-table">
+          <table class="set-table stack">
             <tr><th>Vote</th><th>Points</th><th>What it asks</th></tr>
             <tr><td>Distance</td><td class="val">up to ±2</td><td class="why">How far is price from the window's open, compared to how much it usually moves in the minutes that are left? Far ahead counts 2, a little ahead counts 1.</td></tr>
             <tr><td>VWAP</td><td class="val">±1</td><td class="why">Is price above or below the average price traded since the window opened?</td></tr>
@@ -808,7 +843,7 @@
             <tr><td>Avg est. entry (all calls)</td><td>The average estimated price of every call it has made.</td></tr>
           </table>
           <h4>Settings</h4>
-          <table class="set-table">
+          <table class="set-table stack">
             <tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
             <tr><td>Call window starts / ends</td><td class="val">5 / 12</td><td class="why">The minutes it's allowed to call in.</td></tr>
             <tr><td>Min score to make a call</td><td class="val">4</td><td class="why">4 allows A, B and C calls. Raise it to 5 or 6 for fewer but stronger calls.</td></tr>
@@ -844,7 +879,7 @@
             <tr><td>Baseline wrong (all calls)</td><td>The overall loss rate, for comparison.</td></tr>
           </table>
           <h4>Settings</h4>
-          <table class="set-table">
+          <table class="set-table stack">
             <tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
             <tr><td>Call window starts / ends</td><td class="val">10 / 14</td><td class="why">The minutes it's allowed to call in.</td></tr>
             <tr><td>Min score to make a call</td><td class="val">4</td><td class="why">4 allows A, B and C calls.</td></tr>
@@ -884,7 +919,7 @@
           <h4>On the chart</h4>
           <p>Call labels read <code>L A ▲ UP</code> or <code>R A ▼ DOWN</code>. The RIGHT labels sit a bit farther from the candle so the two don't overlap. Results show above the window's last candle as <code>L ✓</code>, <code>R ✗</code>, and so on.</p>
           <h4>Settings</h4>
-          <table class="set-table">
+          <table class="set-table stack">
             <tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
             <tr><td>LEFT start / end / min score</td><td class="val">10 / 14 / 6</td><td class="why">The first entry style to track.</td></tr>
             <tr><td>RIGHT start / end / min score</td><td class="val">14 / 14 / 6</td><td class="why">The second entry style to track.</td></tr>
@@ -923,7 +958,7 @@
             <tr><td>Avg flips / window</td><td>The average number of flips for windows that started in this same hour of the day over the last 7 days, and how many windows that covers. Example: <code>2.43 (28 windows)</code>.</td></tr>
           </table>
           <h4>Settings</h4>
-          <table class="set-table">
+          <table class="set-table stack">
             <tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
             <tr><td>BTC symbol / ETH symbol</td><td class="val">Coinbase BTC / ETH</td><td class="why">The feeds used for the target and the same-side check.</td></tr>
             <tr><td>Extra coin</td><td class="val">Coinbase SOL</td><td class="why">The second column. Change the symbol and label, or hide it.</td></tr>
@@ -1034,6 +1069,7 @@
         <a class="btn" id="emailBtn" href="#contact">Email Gabe</a>
         <button class="btn ghost" id="copyEmail" type="button">Copy Email</button>
       </div>
+      <p class="tip-line" id="tipLine" hidden>Sam is free and stays free. If he's helped you, you can <a id="tipLink" href="#" target="_blank" rel="noopener">tip the dojo ☕</a>. Completely optional.</p>
       <div class="topics">
         <span>Bug reports</span>
         <span>Feature ideas</span>
@@ -1043,6 +1079,8 @@
     </div>
   </div>
 </section>
+
+</main>
 
 <footer>
   <div class="wrap">
@@ -1109,11 +1147,11 @@
     var demo = [
       { v: 'enter', seal: 'ENTER UP',    q: "My son, the sun has risen. This window is most definitely UP." },
       { v: 'wait',  seal: 'WAIT',        q: "The tiger waits in the tall grass. So shall you. WAIT." },
-      { v: 'enter', seal: 'ENTER DOWN',  q: "The river flows downhill, young one, and so shall this window. DOWN." },
+      { v: 'enter', seal: 'ENTER DOWN',  q: "The river flows downhill, young one, and so may this window. DOWN." },
       { v: 'dont',  seal: "DON'T ENTER", q: "He who chases every window catches only regret. DO NOT ENTER." },
-      { v: 'enter', seal: 'ENTER UP',    q: "I saw the arrow before it was fired, grasshopper." },
-      { v: 'dont',  seal: "DON'T ENTER", q: "Your coins remain in your gi. You are welcome." },
-      { v: 'wait',  seal: 'WAIT',        q: "Haste is the enemy of the samurai." },
+      { v: 'enter', seal: 'ENTER UP',    q: "Young grasshopper, the bamboo bends upward. The signs point UP." },
+      { v: 'dont',  seal: "DON'T ENTER", q: "The path is unclear, young one. Keep your coins in your gi." },
+      { v: 'wait',  seal: 'WAIT',        q: "Haste is the enemy of the samurai. WAIT." },
       { v: 'dont',  seal: "DON'T ENTER", q: "Not every battle must be fought, grasshopper." }
     ];
     var NS = 'http://www.w3.org/2000/svg', C = 200;
@@ -1193,11 +1231,18 @@
         var w = Math.floor(min);
         if (w !== lastW) { status.textContent = statusFor(min); lastW = w; }
       } else if (!stamped) { stamped = true; lastW = -1; showVerdict(demo[i]); }
-      requestAnimationFrame(frame);
+      if (onScreen) requestAnimationFrame(frame); else running = false;
     }
+    // Only animate while the dial is on screen (saves battery on phones).
+    var onScreen = true, running = false;
+    function run() { if (running) return; running = true; start = null; stamped = false; requestAnimationFrame(frame); }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { onScreen = es[0].isIntersecting; if (onScreen && started) run(); }).observe(document.getElementById('dial'));
+    }
+    var started = false;
     // Open on a finished window so the first thing visitors see is a verdict.
     setMinute(14.5); showVerdict(demo[0]);
-    setTimeout(function () { i = 1; stamped = false; start = null; requestAnimationFrame(frame); }, 3500);
+    setTimeout(function () { i = 1; started = true; if (onScreen) run(); }, 3500);
   })();
 
   // Each copy button stays off until its code has actually loaded,
@@ -1211,7 +1256,12 @@
 
     fetch(ta.getAttribute('data-src'), { cache: 'no-cache' })
       .then(function (r) { if (!r.ok) throw new Error(); return r.text(); })
-      .then(function (txt) { ta.value = txt; btn.disabled = false; })
+      .then(function (txt) {
+        ta.value = txt; btn.disabled = false;
+        // show the version written in the code, e.g. string VERSION = "v2.2"
+        var v = txt.match(/string\s+VERSION\s*=\s*"([^"]+)"/), tag = box.querySelector('.ver');
+        if (v && tag) tag.textContent = v[1];
+      })
       .catch(function () { ta.value = '// Could not load this code. Refresh the page and try again.'; });
 
     btn.addEventListener('click', function () {
@@ -1301,19 +1351,19 @@
     <button class="ss-x" id="ss-x" type="button" aria-label="Close">×</button>
   </div>
   <div class="ss-tabs" role="tablist">
-    <button type="button" class="on" data-tab="ask" role="tab">Ask Sam</button>
-    <button type="button" data-tab="reader" role="tab">Read My Window</button>
+    <button type="button" class="on" data-tab="ask" role="tab" id="ss-tab-ask" aria-controls="ss-ask" aria-selected="true">Ask Sam</button>
+    <button type="button" data-tab="reader" role="tab" id="ss-tab-reader" aria-controls="ss-reader" aria-selected="false" tabindex="-1">Read My Window</button>
   </div>
 
   <!-- ASK -->
-  <div class="ss-pane on" id="ss-ask">
+  <div class="ss-pane on" id="ss-ask" role="tabpanel" aria-labelledby="ss-tab-ask">
     <div id="ss-log" aria-live="polite"></div>
     <div class="ss-chips" id="ss-chips"></div>
     <form class="ss-form" id="ss-form"><input id="ss-in" placeholder="Ask your question, grasshopper…" autocomplete="off" aria-label="Your question"><button type="submit">Ask</button></form>
   </div>
 
   <!-- READ MY WINDOW -->
-  <div class="ss-pane" id="ss-reader">
+  <div class="ss-pane" id="ss-reader" role="tabpanel" aria-labelledby="ss-tab-reader">
     <div class="wr-clock">
       <div><div class="big" id="wr-time">--:--</div><small style="color:var(--paper-dim);font-size:.78rem">left in this window</small></div>
       <div class="sm" id="wr-minute">Minute –</div>
@@ -1329,7 +1379,7 @@
       </label>
       <label class="full">Target ($)
         <input id="wr-target" type="number" step="any" inputmode="decimal" placeholder="Type the market's target">
-        <span class="hint" id="wr-target-hint">Type your market's exact target. <button type="button" class="wr-reset" id="wr-useopen">Use Coinbase open instead</button></span>
+        <span class="hint" id="wr-target-hint">Type your market's exact target. <button type="button" class="wr-reset" id="wr-useopen">Use a Coinbase estimate instead</button></span>
       </label>
       <label class="full">Last Responder's call
         <span class="wr-seg" id="wr-call"><button type="button" data-v="" class="on">Not yet</button><button type="button" data-v="UP">▲ UP</button><button type="button" data-v="DOWN">▼ DOWN</button></span>
@@ -1358,7 +1408,7 @@
       <q id="wr-quote">Sam is listening.</q>
       <p class="wr-why" id="wr-why"></p>
       <ul class="wr-checks" id="wr-checks"></ul>
-      <p class="wr-note">Not financial advice. Sam reads only what you type plus a public price feed, so he can be wrong, and the Coinbase price and open won't exactly match your market's settlement source. He doesn't see your chart. You decide, and you can lose money.</p>
+      <p class="wr-note">Not financial advice. Sam reads only what you type plus a public price feed, so he can be wrong, and the Coinbase price and target estimate won't exactly match your market's settlement source. He doesn't see your chart. You decide, and you can lose money.</p>
     </div>
   </div>
 </div>
@@ -1366,7 +1416,8 @@
 <script>
 (function () {
   /* ======================= SETTINGS YOU CAN EDIT ======================= */
-  var TIP_URL = "";   // put your Ko-fi link here, e.g. "https://ko-fi.com/yourname". Leave "" to hide it.
+  var TIP_URL = "";   // put your Ko-fi link here, e.g. "https://ko-fi.com/yourname". Leave "" to hide it. Shows in the chat AND the Contact section.
+  if (TIP_URL) { var tl = document.getElementById("tipLink"); tl.href = TIP_URL; document.getElementById("tipLine").hidden = false; }
   var RULES = { todMin: 85, btcMin: 80, maxCost: 99, overpay: 5 };  // same numbers as the go-to settings / Gabe's routine
 
   function a(href, text) { return '<a href="' + href + '"' + (href.indexOf('http') === 0 ? ' target="_blank" rel="noopener"' : ' data-jump') + '>' + text + '</a>'; }
@@ -1376,7 +1427,7 @@
   var KB = [
     { k: ["hi","hello","hey","yo","sup","greetings","sensei"], need: ["hello","hi sam","hey sam"],
       a: ["Welcome to the dojo, grasshopper. 🙏\nAsk me how I decide, how to set me up, or open <b>Read My Window</b> and I will read the window you're in."] },
-    { k: ["what","sensei sam","who are you","indicator","you"], need: ["who are you","what is sensei","what are you","what is sam","what does sam do","what do you do"],
+    { k: ["what","sensei sam","who are you","indicator","you"], need: ["who are you","what is sensei","what are you","what is sam","what does sam do","what do you do","what is this","what's this","what is it","what does this do","what does it do"],
       a: ["I am Sensei Sam, a free TradingView indicator. Every 15-minute above/below window I listen to four voices and speak one of three words: <b>ENTER</b>, <b>WAIT</b>, or <b>DON'T ENTER</b>. Once I speak, the call is locked.\n" + a("#verdicts", "Meet me properly") + "."] },
     { k: ["verdict","enter","wait","don't enter","dont enter","three"], need: ["verdict","three ways","what does wait mean","what does enter mean","dont enter mean"],
       a: ["<b>ENTER</b>: the judge has spoken, this time of day has earned my trust, every check you switched on agrees, and the price is under your limit.\n<b>WAIT</b>: the window is too choppy, Bitcoin is about to turn, or the price is above your max.\n<b>DON'T ENTER</b>: this time of day has a bad record (or not enough of one), or a check disagrees. " + a("#verdicts", "More here") + "."] },
@@ -1416,7 +1467,7 @@
       a: ["A free TradingView account works. Paid plans load more history, so my stats fill in faster. Free plans limit how many alerts you can set, so add ENTER UP and ENTER DOWN first."] },
     { k: ["alert","alerts","notify","notification"], need: ["alert","notif"],
       a: ["Add \"Sensei Sam: ENTER UP\" and \"ENTER DOWN\" alerts <b>after</b> tuning. An alert keeps the settings I had when you made it — if you re-tune, delete your alerts and add them again."] },
-    { k: ["often","always","so much","never","quiet"], need: ["so often","always say","never enter","too quiet","all day"],
+    { k: ["often","always","so much","never","quiet","keep","keeps","saying"], need: ["so often","always say","never enter","too quiet","all day","keep saying","keeps saying","always saying","why does it say dont","why does it say don't","never says enter","only says"],
       a: ["Most windows aren't worth trading. That is the point. If I say DON'T ENTER almost all day, check the reason next to my verdict. \"Still learning this hour\" means the block needs more calls — load more history or use bigger blocks. Do not lower the 85%."] },
     { k: ["trade for me","place","auto","automatic","bot"], need: ["trade for me","place trades","automatic","auto trade"],
       a: ["No. I only show signals and send alerts. You decide, and you place every trade yourself."] },
@@ -1433,6 +1484,18 @@
       a: ["A 15-minute above/below market is a yes/no contract on whether a price finishes the window above or below where it started. You buy a side in cents, and it pays if you're right at the close. My job: which side looks stronger, and whether the window is worth entering at all."] },
     { k: ["read","my window","current window","right now","now","live","should i enter"], need: ["read my window","current window","right now","this window","should i enter"],
       a: ["Open the <b>Read My Window</b> tab above. 🪟 Tell me the target, the Last Responder's call, the Time of Day hit rate and your price, and I will give you my reading. I fill in the clock and the live price myself."], tab: true },
+    { k: ["timezone","time zone","zone","new york","eastern","midnight"], need: ["timezone","time zone","change my time","different time"],
+      a: ["My clock is set to <b>America/New_York</b> on the go-to settings. Live somewhere else? Open my settings, group <b>2) Time of Day</b>, and type your own, for example <b>America/Chicago</b> or <b>Europe/London</b>. It also decides when the day's record resets and when the sermon arrives."] },
+    { k: ["score","grade","grades","vwap","rsi","momentum","ema","votes","points"], need: ["score","grade","vwap","rsi","momentum","how is it scored","what are the votes"],
+      a: ["Every tick, six votes add up to a score from <b>-7 to +7</b>: distance from the target (up to ±2), VWAP, momentum (5 vs 13 EMA), trend (60-minute EMA), RSI (above 55 / below 45) and the candles. Plus means up. The score becomes a grade: <b>A</b> for 6–7, <b>B</b> 5, <b>C</b> 4, <b>D</b> 3. " + a("#students-guide", "The full scoring") + "."] },
+    { k: ["error","compile","broken","bug","red","doesnt work","not working","won't","wont"], need: ["error","compile","not working","doesn't work","doesnt work","won't load","wont load","broken"],
+      a: ["Breathe, grasshopper. 🍃 Most problems are one of these:\n• Copy the <b>whole</b> code with the button, delete everything in the Pine Editor first, then paste.\n• Set the chart to <b>1 minute</b>. On bigger timeframes I won't run.\n• \"Start minute must be at or before end minute\": fix the window numbers in my settings.\nStill stuck? " + a("#contact", "Send Gabe") + " a screenshot of the error."] },
+    { k: ["copy","code","paste","button"], need: ["copy the code","copy code","where is the code","get the code","download"],
+      a: ["Press <b>Copy Sensei Sam</b> in the " + a("#get-sam", "Get Sam section") + ", then paste into TradingView's Pine Editor after deleting what's there. If the button won't copy, click inside the code box, select all (Ctrl+A / Cmd+A) and copy by hand."] },
+    { k: ["cash out","cashout","exit","sell","take profit","stop loss","close"], need: ["cash out","cashout","exit","take profit","stop loss","when do i sell","when to sell"],
+      a: ["I only tell you when to enter, grasshopper. Exits are yours. Gabe places a cash-out order as soon as his order fills, then mostly lets the window settle. He cashes out early only when price turns against him and something feels off. " + a("#gabe", "His routine") + "."] },
+    { k: ["max","maximum","limit","entry price","99"], need: ["max entry","maximum entry","max price","price limit","99"],
+      a: ["<b>Max entry price</b> is in group 4) Last Responder. The go-to is <b>99¢</b>, which means off. Want a limit? Set it a few cents above your Tuning Lab cell's average price. If a side costs more than your limit, I say WAIT in case the price comes back down."] },
     { k: ["guarantee","guaranteed","always win","sure","lose","loss","safe","risk","rich"], need: ["guarantee","always win","sure thing","safe","risk","rich","can i lose","will i win","should i bet","all in"],
       a: ["Listen closely, my child. 🙏 No master wins every fight. I will lose sometimes, past win rates guarantee nothing, and you can lose money. I am a character, not a financial advisor.\nNever trade money you cannot afford to lose."] },
     { k: ["thanks","thank","ty","appreciate","cool","nice","awesome"], need: ["thank","appreciate"],
@@ -1496,6 +1559,7 @@
     btn.setAttribute("aria-expanded", open ? "true" : "false");
     if (open && !started) { started = true; samSays("Welcome, grasshopper. 🙏 I am Sensei Sam.\nAsk me anything about the dojo, or open <b>Read My Window</b> and I will read the window you're in."); }
     if (open) { if (tab === "ask") input.focus(); tick(); if (tab === "reader") fetchPrices(); }
+    else if (box.contains(document.activeElement)) btn.focus();
   }
   btn.addEventListener("click", function () { setOpen(!box.classList.contains("open")); });
   document.getElementById("ss-x").addEventListener("click", function () { setOpen(false); });
@@ -1504,12 +1568,22 @@
   var tab = "ask";
   function showTab(name) {
     tab = name;
-    document.querySelectorAll(".ss-tabs button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-tab") === name); });
+    document.querySelectorAll(".ss-tabs button").forEach(function (b) {
+      var on = b.getAttribute("data-tab") === name;
+      b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); b.tabIndex = on ? 0 : -1;
+    });
     document.getElementById("ss-ask").classList.toggle("on", name === "ask");
     document.getElementById("ss-reader").classList.toggle("on", name === "reader");
     if (name === "reader") { tick(); fetchPrices(); }
   }
-  document.querySelectorAll(".ss-tabs button").forEach(function (b) { b.addEventListener("click", function () { showTab(b.getAttribute("data-tab")); }); });
+  document.querySelectorAll(".ss-tabs button").forEach(function (b) {
+    b.addEventListener("click", function () { showTab(b.getAttribute("data-tab")); });
+    b.addEventListener("keydown", function (e) {   // arrow keys move between the two tabs
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      var next = b.getAttribute("data-tab") === "ask" ? "reader" : "ask";
+      showTab(next); document.getElementById("ss-tab-" + next).focus(); e.preventDefault();
+    });
+  });
 
   /* ========================= READ MY WINDOW ========================= */
   var $ = function (id) { return document.getElementById(id); };
@@ -1533,7 +1607,7 @@
   el.coin.addEventListener("change", function () { typed.price = false; typed.target = false; el.price.value = ""; el.target.value = ""; live = { price: null, open: null, sigma: null, coin: null, windowStart: null }; fetchPrices(); render(); });
   $("wr-useopen").addEventListener("click", function () {
     if (live.open) { el.target.value = live.open; typed.target = false; render(); }
-    else $("wr-target-hint").firstChild.textContent = "Coinbase open isn't loaded yet. Type the target. ";
+    else $("wr-target-hint").firstChild.textContent = "The Coinbase estimate isn't loaded yet. Type the target. ";
   });
 
   function num(i) { var v = parseFloat(i.value); return isFinite(v) ? v : null; }
@@ -1564,7 +1638,13 @@
       .then(function (rows) {   // [time, low, high, open, close, volume], newest first
         if (!Array.isArray(rows)) return;
         var startSec = w.start / 1000, open = null, closes = [];
-        rows.forEach(function (c) { if (c[0] === startSec) open = c[3]; });
+        // Kalshi-style target, like Sam's default model: the average (OHLC4) of the last
+        // 1-minute candle before the window opened. Falls back to the first candle's open.
+        rows.forEach(function (c) {
+          if (c[0] === startSec - 60) open = (c[1] + c[2] + c[3] + c[4]) / 4;
+          else if (c[0] === startSec && open === null) open = c[3];
+        });
+        if (open !== null) open = Math.round(open * 100) / 100;
         live.open = open; live.windowStart = w.start;
         rows.filter(function (c) { return c[0] < Math.floor(Date.now() / 60000) * 60; }).slice(0, 31).forEach(function (c) { closes.push(c[4]); });
         if (closes.length > 10) {
@@ -1586,12 +1666,14 @@
   }
 
   // ---- Sam's lines ----
-  var LINES = {
-    "enter-UP":   ["My son, the sun has risen. This window is most definitely UP.", "As the dragon ascends, so does this candle. UP, my son.", "The mountain does not bow. Neither does this window. UP."],
-    "enter-DOWN": ["The river flows downhill, young one, and so shall this window. DOWN.", "The leaf falls, as all leaves must. DOWN, grasshopper.", "What rises too fast must kneel. DOWN, my son."],
+  var LINES = {   // the same lines Sam says on the chart
+    "enter-UP":   ["My son, the sun has risen. This window is most definitely UP.", "Young grasshopper, the bamboo bends upward. The signs point UP.", "As the dragon ascends, so does this candle. UP, my son.", "The lotus opens to the morning. UP, grasshopper."],
+    "enter-DOWN": ["The river flows downhill, young one, and so may this window. DOWN.", "The sun sets in the west, grasshopper. This window leans DOWN.", "The stone sinks. It does not argue. DOWN, my son.", "The waterfall does not climb back up. DOWN."],
     "wait-judge": ["The judge has not spoken. A wise student does not answer for him.", "Patience, grasshopper. The tea is still steeping.", "The tiger waits in the tall grass. So shall you."],
-    "wait":       ["The water is muddy, my son. Let it settle before you drink.", "Haste is the enemy of the samurai. WAIT.", "Even the arrow rests in the quiver before it flies."],
-    "dont":       ["He who chases every window catches only regret. DO NOT ENTER.", "Your coins remain in your gi. You are welcome.", "Not every battle must be fought, grasshopper."]
+    "wait":       ["The water is muddy, my son. Let it settle before you drink.", "A wise man does not swing the sword in the storm. Patience, grasshopper.", "Haste is the enemy of the samurai. WAIT."],
+    "pricey":     ["The merchant asks too much for this rice. We wait for a better price.", "Even a good sword is not worth any price, grasshopper. WAIT."],
+    "dojo":       ["Today the dojo is closed. Return when the sun is kind.", "This hour has betrayed us before, my son. We do not trust it.", "The scrolls of this hour are not yet worthy. DO NOT ENTER."],
+    "dont":       ["He who chases every window catches only regret. DO NOT ENTER.", "The path is unclear, young one. Keep your coins in your gi.", "Not every battle must be fought, grasshopper. DO NOT ENTER."]
   };
   function quoteFor(key, pool) { if (key !== quoteKey) { quoteKey = key; quoteText = pick(pool); } return quoteText; }
 
@@ -1622,7 +1704,8 @@
       $("wr-dist").textContent = (diff >= 0 ? "+" : "−") + money(Math.abs(diff)) + " (" + (pct >= 0 ? "+" : "") + pct.toFixed(3) + "%)";
       $("wr-side").innerHTML = side === "UP" ? '<span class="t-enter">ABOVE ▲</span>' : '<span class="t-dont">BELOW ▼</span>';
       var sigma = (live.coin === el.coin.value && live.sigma) ? live.sigma : DEFAULT_SIGMA[el.coin.value];
-      var sdLeft = sigma * Math.sqrt(Math.max(w.left, 1) / 60);
+      // Same as Sam's Kalshi model: the settle is a 1-minute average, which removes about 2/3 of a minute of noise.
+      var sdLeft = sigma * Math.sqrt(Math.max(w.left / 60 - 2 / 3, 1 / 3));
       var pAbove = phi(Math.log(price / target) / sdLeft);
       if (call) {
         fairCall = Math.round((call === "UP" ? pAbove : 1 - pAbove) * 100);
@@ -1647,7 +1730,7 @@
 
     // verdict
     var v, why, key;
-    if (tod !== null && tod < RULES.todMin) { v = "dont"; key = "dont"; why = "This time of day hits under " + RULES.todMin + "%. The dojo is closed."; }
+    if (tod !== null && tod < RULES.todMin) { v = "dont"; key = "dojo"; why = "This time of day hits under " + RULES.todMin + "%. The dojo is closed."; }
     else if (!call) {
       if (w.minute >= 15) { v = "dont"; key = "dont"; why = "The judge didn't speak this window, and the last minute is never a call minute. Next window."; }
       else { v = "wait"; key = "wait-judge"; why = w.minute < 10 ? "The judge speaks in minutes 10–14. Watch the scout, but don't trade him." : "We're in the judge's window. Tap UP or DOWN the moment the Last Responder calls."; }
@@ -1656,7 +1739,7 @@
     else if (btcSide !== null && btcSide < RULES.btcMin) { v = "dont"; key = "dont"; why = "Bitcoin isn't sure enough in your direction. Gabe stays out here."; }
     else if (side && side !== call) { v = "wait"; key = "wait"; why = "Price is on the other side of the target from the call. The window is choppy. Let it settle."; }
     else if (cost !== null && cost >= RULES.maxCost) { v = "dont"; key = "dont"; why = "At 99¢ there's nothing left to win."; }
-    else if (overpaid) { v = "wait"; key = "wait"; why = "The price is above what this window looks worth right now. Wait for it to come back."; }
+    else if (overpaid) { v = "wait"; key = "pricey"; why = "The price is above what this window looks worth right now. Wait for it to come back."; }
     else {
       v = "enter"; key = "enter-" + call;
       var missing = [];

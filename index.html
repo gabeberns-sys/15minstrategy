@@ -71,7 +71,7 @@ main{padding-top:26px;padding-bottom:40px;min-height:60vh}
 .ccard:hover{border-color:var(--moss)}.cn{font:700 19px "Zen Maru Gothic",sans-serif}.cg{font:800 30px "Nunito Sans",sans-serif;display:flex;gap:8px;align-items:baseline}.cg small{font-size:14px;color:var(--mut);font-weight:600}.goal{color:var(--mut);font-size:14px}.ccard .pill{justify-self:start;margin-top:6px}
 .stats .stat{display:grid;gap:4px;margin:0}.stat .lbl{font-size:14px;font-weight:700;color:var(--mut)}.stat b{font:900 clamp(34px,6vw,48px) "Zen Maru Gothic",sans-serif;line-height:1}.stat b.sm{font-size:22px;line-height:1.2}
 .stat.ok{background:var(--okbg);border-color:transparent}.stat.ok b{color:var(--ok)}.stat.mid{background:var(--midbg);border-color:transparent}.stat.mid b{color:var(--mid)}.stat.hard{background:var(--badbg);border-color:transparent}.stat.hard b{color:var(--bad)}
-.warn{background:var(--midbg);padding:12px 16px;border-radius:14px}
+.warn{background:var(--midbg);padding:12px 16px;border-radius:14px}.okbox{background:var(--okbg);color:var(--ok);font-weight:700;padding:12px 16px;border-radius:14px}
 .sc{display:inline-flex;gap:6px;align-items:center;justify-content:flex-end}.sc input{width:76px;text-align:right}
 .wi{display:flex;gap:8px;align-items:center;min-width:150px}.wi output{font-weight:700;width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
 input.n{width:96px;text-align:right}.x{min-width:44px;padding:0;justify-content:center}
@@ -128,7 +128,7 @@ const goalPct=c=>(scaleOf(c).find(x=>x[0]===c.goal)||scaleOf(c)[0])[1];
 const LBL={ok:'Easy',mid:'Doable',hard:'Tough'};
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.classes))return s}catch(e){}return{classes:[],buddy:null,open:''}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-let S=load(),D=null,G={cid:'',rows:null,text:''},W={},B=null,shareId='',arm=null,IMP=null,busy=false;
+let LASTG=null,S=load(),D=null,G={cid:'',rows:null,text:''},W={},B=null,shareId='',arm=null,IMP=null,busy=false;
 const cls=id=>S.classes.find(c=>c.id===id);
 const graded=it=>it.score!==null&&it.score!==''&&it.score!==undefined&&!isNaN(it.score);
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -218,6 +218,9 @@ function guessCat(name,cats){
     const ct=toks(c.name).filter(w=>w.length>2&&!/^(and|the|for)$/.test(w));
     let s=ct.filter(w=>t.includes(w)).length;
     if(!s&&syn&&ct.some(w=>/exam|test|midterm/.test(w)))s=.5;
+    const ini=c.name.replace(/\(.*?\)/g,' ').split(/\s+/).filter(w=>/^[a-z]/i.test(w)&&!/^(and|of|the|for|in)$/i.test(w)).map(w=>w[0]).join('').toLowerCase(),let_=String(name).toLowerCase().replace(/[^a-z]/g,'');
+    const ab=(c.name.match(/\(([A-Za-z]{2,6})\)/)||[])[1];
+    if(!s&&let_.length>=2&&let_.length<=6&&((ab&&let_===ab.toLowerCase())||let_===ini||(let_.length>=2&&ini.startsWith(let_)&&ini.length-let_.length<=1)))s=2;
     if(s>bs){bs=s;best=c}
   }
   return best;
@@ -323,30 +326,7 @@ function parseSyllabus(text){
   const custom=parseScale(lines);
   return{cats,items,notes,rep,title,credits,custom};
 }
-function parseGrades(text){
-  const lines=text.split(/\r?\n/).map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean);
-  const out=[];let cand='';
-  const junk=/^(submitted|graded|late|missing|due|not submitted|view|feedback|scores?|points|grades?|status|out of|excused|turned in|click|show|hide|what-if|name|assignments?|item|category)\b/i;
-  const tot=/^(total|overall|weighted|final grade|current grade|running total)/i;
-  const reS=/(\d+(?:\.\d+)?)\s*(?:\/|out of)\s*(\d+(?:\.\d+)?)(?!\d)(?!\s*\/\s*\d)/i;
-  for(const l of lines){
-    if(/^-+\s*(\/\s*\d+)?$/.test(l)||/^-\s*\/\s*\d/.test(l)){cand='';continue}
-    const m=l.match(reS);
-    if(m&&+m[2]>0){
-      let before=l.slice(0,m.index).replace(/\b(score|grade|points)\b:?\s*$/i,'').replace(/[\s:|\-–]+$/,'').trim();
-      const name=before&&/[a-z]{2}/i.test(before)&&!junk.test(before)?before:cand;
-      if(name&&!tot.test(name))out.push({name:name.slice(0,70),s:+m[1],m:+m[2]});
-      cand='';continue;
-    }
-    const p=l.match(/^(.*[a-z].*?)\s+(\d{1,3}(?:\.\d+)?)\s*%$/i);
-    if(p&&!junk.test(p[1])&&!tot.test(p[1])){out.push({name:p[1].slice(0,70),s:+p[2],m:100});cand='';continue}
-    if(!cand&&/[a-z]{2}/i.test(l)&&!junk.test(l)&&!findDate(l)&&l.length<90)cand=l;
-  }
-  return out;
-}
-function matchItem(c,name){
-  const low=name.toLowerCase().trim();
-  if(c.cats.some(x=>x.name.toLowerCase()===low))return'skip';
+function scoreItem(c,name){
   const a=toks(name),na=a.filter(w=>/^\d+$/.test(w)).join();
   let best=null,bs=0;
   for(const it of c.items){
@@ -355,8 +335,38 @@ function matchItem(c,name){
     const s=a.filter(w=>b.includes(w)).length/(a.length||1)-b.length*0.01;
     if(s>bs){bs=s;best=it}
   }
-  return best&&bs>=0.6?best.id:'new';
+  return best&&bs>=0.6?best:null;
 }
+function parseGrades(text,c){
+  const catKeys=new Set(c.cats.map(x=>toks(x.name).join(' ')));
+  const isCat=l=>catKeys.has(toks(l).join(' '));
+  const lines=text.split(/\r?\n/).map(l=>l.replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/\s+/g,' ').trim()).filter(Boolean);
+  const out=[];let cands=[],due='',lms=null;
+  const junk=/^(submitted|graded|late|missing|due\b|not submitted|view|feedback|scores?\b|points\b|grades?\b|status|out of|excused|turned in|click|show|hide|what-if|name\b|assignments?\b|item\b|category|final grade|current grade|overall grade|course status|open\b|closed\b|skip to|page\b|gradebook|of \d|attempt|needs grading|upcoming|past due|he\/|she\/|they\/|unread|no due date)/i;
+  const tot=/^(total|overall|weighted|final grade|current grade|running total)/i;
+  const reS=/(\d+(?:\.\d+)?)\s*(?:\/|out of)\s*(\d+(?:\.\d+)?)(?!\d)(?!\s*\/\s*\d)/i;
+  const pick=()=>{if(!cands.length)return'';for(const x of cands)if(scoreItem(c,x))return x;return cands[cands.length-1]};
+  for(let i=0;i<lines.length;i++){
+    const l=lines[i];
+    if(/^(current|overall|total) grade:?$/i.test(l)&&/^\d{1,3}(\.\d+)?\s*%$/.test(lines[i+1]||'')){lms=parseFloat(lines[i+1]);i++;continue}
+    if(/^(current|overall|total) grade:?\s*\d{1,3}(\.\d+)?\s*%/i.test(l)){lms=parseFloat(l.match(/(\d{1,3}(?:\.\d+)?)\s*%/)[1]);continue}
+    if(/^-+\s*(\/\s*\d+)?$/.test(l)||/^-\s*\/\s*\d/.test(l)){cands=[];due='';continue}
+    if(/^(\w{3,9},?\s+)?(\d{1,2}\/\d{1,2}\/\d{2,4}|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2}(,? \d{4})?)(\s+(at|by)?\s*\d{1,2}:\d{2}\s*(am|pm)?)?$/i.test(l)||/^due\b/i.test(l)){const d=findDate(l);if(d)due=d.iso;continue}
+    if(junk.test(l))continue;
+    const m=l.match(reS);
+    if(m&&+m[2]>0&&!(m.index>0&&l[m.index-1]==='/')){
+      const before=l.slice(0,m.index).replace(/\b(score|grade|points)\b:?\s*$/i,'').replace(/[\s:|\-–]+$/,'').trim();
+      const name=before&&/[a-z]{2}/i.test(before)&&!junk.test(before)?before:pick();
+      if(name&&!tot.test(name))out.push({name:name.slice(0,70),s:+m[1],m:+m[2],due});
+      cands=[];due='';continue;
+    }
+    const p=l.match(/^(.*[a-z].*?)\s+(\d{1,3}(?:\.\d+)?)\s*%$/i);
+    if(p&&!tot.test(p[1])&&!isCat(p[1])){out.push({name:p[1].slice(0,70),s:+p[2],m:100,due});cands=[];due='';continue}
+    if(/[a-z0-9]{2}/i.test(l)&&l.length<90&&!isCat(l)&&!/^[\d.%\s]+$/.test(l))cands.push(l);
+  }
+  return{rows:out,lms};
+}
+const cleanPh=c=>{c.items=c.items.filter(i=>!(i.ph&&!graded(i)&&c.items.some(j=>j!==i&&j.cat===i.cat&&!j.ph&&!j.extra)))};
 const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
 const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 async function fileText(f){
@@ -430,13 +440,17 @@ V.class=()=>{
   if(W.id!==c.id)W={id:c.id,avg:Math.round(Math.min(100,Math.max(0,isFinite(n.n)?n.n:85))),ov:{}};
   const tw=c.cats.reduce((t,x)=>t+(+x.w||0),0),left=c.items.some(i=>!i.extra&&!graded(i));
   const opts=scaleOf(c).filter(x=>x[0]!=='F').map(x=>`<option ${x[0]===c.goal?'selected':''}>${x[0]}</option>`).join('');
+  const uns=c.items.filter(i=>!i.extra&&!c.cats.some(k=>k.id===i.cat));
+  const lg=LASTG;LASTG=null;
   el.innerHTML=`<a href="#classes" class="small">← All classes</a>
+  ${lg?`<p class="okbox">Read ${lg.n} grade${lg.n===1?'':'s'} from your page${lg.added?` (${lg.added} new)`:''}. Your current grade is below.</p>`:''}
   <div class="row between"><div><h2 style="margin:6px 0 2px">${esc(c.name)}</h2><p class="mut" style="margin:0">${esc(c.credits)} credits</p></div><div style="width:150px"><label for="goalSel">Goal grade</label><select id="goalSel">${opts}</select></div></div>
   <div class="grid stats" style="margin-top:16px">
-   <div class="card stat"><span class="lbl">Current grade</span><b>${cur==null?'—':cur.toFixed(1)+'%'}</b><span class="mut">${cur==null?'No grades yet':letterOf(c,cur)+' right now'}</span></div>
+   <div class="card stat"><span class="lbl">Current grade</span><b>${cur==null?'—':cur.toFixed(1)+'%'}</b><span class="mut">${cur==null?'No grades yet':letterOf(c,cur)+' right now'}${c.lms!=null?` · Blackboard shows ${esc(c.lms)}%`:''}</span></div>
    <div class="card stat ${n.st}"><span class="lbl">To get ${esc(c.goal)} (${goalPct(c)}%)</span><b>${n.done?'Done':isFinite(n.n)?Math.max(0,n.n).toFixed(0)+'%':'—'}</b><span>${esc(n.t)}${LBL[n.st]&&!n.done?' · '+LBL[n.st]:''}</span></div>
    ${left?`<div class="card stat"><span class="lbl">What if</span><b id="proj">—</b><span class="mut" id="projL"></span></div>`:''}
   </div>
+  ${uns.length&&c.cats.length?`<div class="card"><h3 style="margin:0 0 4px">Which category do these go in?</h3><p class="mut small">These grades aren't counted yet. Pick a category once, and similar ones (like CT2, CT3, CT4) move with it.</p><table class="stack"><thead><tr><th>Assignment</th><th class="num">Score</th><th>Category</th></tr></thead><tbody>${uns.map(i=>`<tr><td>${esc(i.name)}</td><td class="num">${graded(i)?esc(i.score)+' / '+esc(i.max):'—'}</td><td><select data-uc="${i.id}" aria-label="Category for ${esc(i.name)}"><option value="">Pick…</option>${c.cats.map(k=>`<option value="${k.id}">${esc(k.name)}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>`:''}
   ${!c.cats.length?`<p class="warn">No grade weights were found in this syllabus. <button class="link" data-act="editc">Add them</button> and everything else fills in.</p>`:''}
   ${tw&&Math.abs(tw-100)>0.5?`<p class="warn">The grade weights add up to ${+tw.toFixed(2)}%, not 100%. <button class="link" data-act="editc">Fix the weights</button></p>`:''}
   ${left?`<div class="card"><label for="avg">If I average <output id="avgo">${W.avg}%</output> on everything left</label><input type="range" id="avg" min="0" max="100" value="${W.avg}"><p class="mut small" style="margin:4px 0 0">Or drag a single assignment below to try a specific score.</p></div>`:''}
@@ -485,7 +499,7 @@ function finalize(d){
     const have=items.filter(i=>i.cat===c.id&&!i.extra).length;
     const m=c.name.match(/\((\d{1,2})\b|\b(\d{1,2})\s*(?:x|×)/i),n=m?+(m[1]||m[2]):0;
     if(n>have&&n<=30){const w=stem(c.name.replace(/\(.*$/,'').trim().split(' ')[0]||'Item'),nm=w.charAt(0).toUpperCase()+w.slice(1);for(let k=have+1;k<=n;k++)items.push({id:uid(),name:`${nm} ${k}`,cat:c.id,due:'',max:100,score:null})}
-    else if(!have)items.push({id:uid(),name:c.name.replace(/\s*\(\d+\)\s*$/,''),cat:c.id,due:'',max:100,score:null});
+    else if(!have)items.push({id:uid(),name:c.name.replace(/\s*\(\d+\)\s*$/,''),cat:c.id,due:'',max:100,score:null,ph:true});
     c.name=c.name.replace(/\s*\(\d+\)\s*$/,'')||c.name;
   });
   return{id:d.id,name:String(d.name).trim()||'Untitled class',credits:parseFloat(d.credits)||0,scale:d.scale,custom:d.custom||null,goal:d.goal,cats,items,rep:d.rep||{on:false,final:'',cat:''}};
@@ -556,18 +570,11 @@ V.grades=()=>{
   const el=$('#v-grades');
   if(!S.classes.length){el.innerHTML=`<h2>Paste grades</h2><p>Add a class first. <a href="#add">Add classes</a></p>`;return}
   if(!cls(G.cid))G.cid=S.open&&cls(S.open)?S.open:S.classes[0].id;
-  el.innerHTML=`<h2>Paste your grades</h2><p class="mut" style="max-width:44em">Open your grades page on Blackboard, Canvas, or wherever your class lives. Select everything (Ctrl or ⌘ + A), copy, and paste it here. Semester Zen finds the scores and matches them to your assignments.</p>
+  el.innerHTML=`<h2>See your real grade</h2><p class="mut" style="max-width:44em">Open your grades page on Blackboard (or Canvas), select everything with Ctrl + A (⌘ + A on a Mac), copy, and paste it below. If your grades go onto a second page, paste that page too, either now or afterwards.</p>
   <div class="card"><label for="gcls">Class</label><select id="gcls">${S.classes.map(c=>`<option value="${c.id}" ${c.id===G.cid?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
-  <label for="gtxt" style="margin-top:14px">Grades page</label><textarea id="gtxt" placeholder="Exam 1    42 / 50&#10;Quiz 3    9/10&#10;Reflection paper    88%">${esc(G.text)}</textarea>
-  <div class="row" style="margin-top:10px"><button data-act="readG">Find my scores</button></div></div>${G.rows?reviewG():''}`;
+  <label for="gtxt" style="margin-top:14px">Grades page</label><textarea id="gtxt" placeholder="Paste your whole grades page here">${esc(G.text)}</textarea>
+  <div class="row" style="margin-top:10px"><button data-act="readG">Show my grade</button></div>${G.msg?`<p class="warn" style="margin-top:12px">${esc(G.msg)}</p>`:''}</div>`;
 };
-function reviewG(){
-  const c=cls(G.cid);
-  if(!G.rows.length)return `<p class="warn">No scores found. Make sure the paste has numbers like 42/50, 42 out of 50, or 88%.</p>`;
-  const opts=sel=>c.items.map(i=>`<option value="${i.id}" ${i.id===sel?'selected':''}>${esc(i.name)}</option>`).join('')+`<option value="new" ${sel==='new'?'selected':''}>+ Add as a new assignment</option><option value="skip" ${sel==='skip'?'selected':''}>Skip</option>`;
-  return `<div class="card"><h3 style="margin-top:0">Check the matches</h3><table class="stack"><thead><tr><th>Found</th><th class="num">Score</th><th>Goes to</th></tr></thead><tbody>${G.rows.map((r,ix)=>`<tr><td>${esc(r.name)}</td><td class="num">${esc(r.s)} / ${esc(r.m)}</td><td><select data-gr="${ix}" aria-label="Which assignment this score belongs to">${opts(r.to)}</select></td></tr>`).join('')}</tbody></table><div class="row" style="margin-top:12px"><button data-act="applyG">Update my grades</button></div></div>`;
-}
-
 V.gpa=()=>{
   const el=$('#v-gpa');
   if(!S.classes.length){el.innerHTML=`<h2>GPA projection</h2><p>Add your classes to see your projected GPA. <a href="#add">Add classes</a></p>`;return}
@@ -715,16 +722,20 @@ A.saveD=()=>{
   S.open=c.id;D=null;W={};save();go('class');
 };
 A.pasteFor=()=>{G={cid:S.open,rows:null,text:''};go('grades')};
-A.readG=()=>{const c=cls(G.cid);G.text=$('#gtxt').value;G.rows=parseGrades(G.text).map(r=>({...r,to:matchItem(c,r.name)}));V.grades()};
-A.applyG=()=>{
-  const c=cls(G.cid);
-  G.rows.forEach(r=>{
-    if(r.to==='skip')return;
-    let it=c.items.find(i=>i.id===r.to);
-    if(r.to==='new'){it={id:uid(),name:r.name,cat:(guessCat(r.name,c.cats)||c.cats[0]||{id:''}).id,due:'',max:r.m,score:null};c.items.push(it)}
-    if(!it)return;it.score=r.s;if(!it.extra)it.max=r.m;
+A.readG=()=>{
+  const c=cls(G.cid);G.text=$('#gtxt').value;
+  const {rows,lms}=parseGrades(G.text,c);
+  if(!rows.length){G.msg='No scores found. Make sure you copied the whole grades page, with scores like 9.5/10.';V.grades();return}
+  let added=0;
+  rows.forEach(r=>{
+    let it=scoreItem(c,r.name);
+    if(it&&it.ph){it.name=r.name;it.ph=false}
+    if(!it){const cat=guessCat(r.name,c.cats);it={id:uid(),name:r.name,cat:cat?cat.id:'',due:r.due||'',max:r.m,score:null};c.items.push(it);added++}
+    it.score=r.s;if(!it.extra)it.max=r.m;if(r.due&&!it.due)it.due=r.due;
   });
-  save();G={cid:c.id,rows:null,text:''};S.open=c.id;W={};go('class');
+  cleanPh(c);if(lms!=null)c.lms=lms;
+  save();G={cid:c.id,rows:null,text:'',msg:''};S.open=c.id;W={};
+  LASTG={n:rows.length,added};go('class');
 };
 A.chip=t=>{const a=B[t.dataset.ck],v=t.dataset.v,i=a.indexOf(v);if(i<0)a.push(v);else a.splice(i,1);t.classList.toggle('on',i<0);t.setAttribute('aria-pressed',String(i<0))};
 A.mode=t=>{B.mode=t.dataset.v;V.buddies()};
@@ -752,7 +763,7 @@ document.addEventListener('input',e=>{
   if(t.id==='goalSel'){const c=cls(S.open);c.goal=t.value;save();W={};return V.class()}
   if(t.id==='gcls'){G.cid=t.value;G.rows=null;return V.grades()}
   if(t.id==='gtxt'){G.text=t.value;return}
-  if('gr' in d){G.rows[+d.gr].to=t.value;return}
+  if(d.uc){const c=cls(S.open),it=c&&c.items.find(i=>i.id===d.uc);if(!it||!t.value)return;const key=x=>x.toLowerCase().replace(/[^a-z]/g,'');const k=key(it.name);c.items.forEach(i=>{if(!c.cats.some(q=>q.id===i.cat)&&(i===it||(k&&key(i.name)===k)))i.cat=t.value});cleanPh(c);save();W={};return V.class()}
   if(t.id==='shc'){shareId=t.value;return drawShare()}
   if(d.b){B[d.b]=t.value;return}
   if(d.bc){if(t.checked)B.classes[d.bc]=B.classes[d.bc]||'';else delete B.classes[d.bc];return}

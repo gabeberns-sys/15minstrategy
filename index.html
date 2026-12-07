@@ -1,1777 +1,659 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sensei Sam | Free 15-Minute Trading Indicator</title>
-<link rel="icon" type="image/svg+xml" href="logo.svg">
-<meta name="description" content="Meet Sensei Sam: a free TradingView indicator that tells you when to enter, wait, or sit out every 15-minute above/below window.">
-<meta property="og:title" content="Sensei Sam | Free 15-Minute Trading Indicator">
-<meta property="og:description" content="He knows when to strike. A free TradingView indicator for 15-minute above/below windows.">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Sensei Sam">
-<meta property="og:url" content="https://15minstrategy.com/">
-<meta property="og:image" content="https://15minstrategy.com/chart.png">
-<meta property="og:image:alt" content="Sensei Sam running on a live TradingView chart">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://15minstrategy.com/">
-<meta name="theme-color" content="#17130e">
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Sensei Sam","applicationCategory":"FinanceApplication","operatingSystem":"TradingView (web)","description":"A free TradingView indicator that says ENTER, WAIT, or DON'T ENTER for each 15-minute above/below window.","url":"https://15minstrategy.com/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Gabe"}}
-</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet"></noscript>
-<script>
-  // Record screenshots: if one is missing, show a placeholder; if all are missing,
-  // swap the whole row for one note so the section never looks broken.
-  function shotMissing(img) {
-    var box = img.closest('.shot'); if (!box) return;
-    box.classList.add('missing');
-    img.parentNode.textContent = 'Screenshot coming soon';
-    var grid = box.closest('.shots');
-    if (grid && grid.querySelectorAll('.shot.missing').length === grid.querySelectorAll('.shot').length) {
-      grid.hidden = true;
-      var note = document.getElementById('shotsPending'); if (note) note.hidden = false;
-    }
-  }
-</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semester Zen</title>
+<meta name="description" content="Free grade planner for college students. Upload your syllabi, set goal grades, and see exactly what you need.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --ink: #17130e;
-    --ink-2: #211b14;
-    --ink-3: #2a231a;
-    --rule: #3a3126;
-    --paper: #ecdfc5;
-    --paper-dim: #ab9e87;
-    --gold: #d6af54;
-    --matcha: #8fae6b;
-    --vermilion: #cf5b3d;
-    --serif: "Shippori Mincho B1", "Hiragino Mincho ProN", Georgia, "Times New Roman", serif;
-    --sans: "Zen Kaku Gothic New", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
-  body { background: var(--ink); color: var(--paper); font-family: var(--sans); font-size: 17px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
-  /* paper grain over everything, very faint */
-  body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 100; opacity: 0.07;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .85  0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-  a { color: var(--gold); text-underline-offset: 3px; }
-  .skip { position: absolute; left: 12px; top: -60px; z-index: 300; background: var(--gold); color: var(--ink); padding: 10px 16px; border-radius: 4px; font-weight: 700; text-decoration: none; }
-  .skip:focus { top: 12px; }
-  :focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; border-radius: 2px; }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
-  .narrow { max-width: 720px; }
-
-  h1, h2, h3 { font-family: var(--serif); font-weight: 800; color: var(--paper); letter-spacing: -0.01em; }
-  h1 { font-size: clamp(2.6rem, 6vw, 4.4rem); line-height: 1.04; margin-bottom: 22px; }
-  h2 { font-size: clamp(2rem, 4.2vw, 3rem); line-height: 1.1; margin-bottom: 16px; }
-  h3 { font-size: 1.3rem; line-height: 1.25; margin-bottom: 6px; }
-  p { color: var(--paper-dim); margin-bottom: 14px; }
-  .lead { font-size: 1.15rem; max-width: 60ch; }
-  b, strong { color: var(--paper); font-weight: 700; }
-  .t-enter { color: var(--matcha) !important; }
-  .t-wait { color: var(--gold) !important; }
-  .t-dont { color: var(--vermilion) !important; }
-
-  /* ---------- nav ---------- */
-  nav { position: sticky; top: 0; z-index: 50; background: rgba(23,19,14,0.92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule); }
-  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 18px; }
-  .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; white-space: nowrap; }
-  .logo img { width: 38px; height: 38px; }
-  .logo-text { font-family: var(--serif); font-weight: 800; font-size: 1.2rem; color: var(--paper); line-height: 1; }
-  .logo-text small { display: block; font-family: var(--sans); font-weight: 500; font-size: 0.72rem; color: var(--gold); margin-top: 4px; }
-  nav ul { display: flex; align-items: center; gap: 20px; list-style: none; overflow-x: auto; scrollbar-width: none; }
-  nav ul::-webkit-scrollbar { display: none; }
-  nav ul a { color: var(--paper-dim); text-decoration: none; font-size: 0.93rem; white-space: nowrap; }
-  nav ul a:hover { color: var(--paper); }
-  nav ul a.cta { color: var(--ink); background: var(--gold); padding: 7px 14px; border-radius: 4px; font-weight: 700; }
-  nav ul a.cta:hover { color: var(--ink); filter: brightness(1.08); }
-
-  /* ---------- buttons ---------- */
-  .btn { display: inline-block; background: var(--gold); color: var(--ink); font-family: var(--sans); font-weight: 700; padding: 14px 24px; border-radius: 4px; text-decoration: none; border: 1px solid var(--gold); cursor: pointer; font-size: 1rem; line-height: 1.2; }
-  .btn:hover { filter: brightness(1.08); }
-  .btn.ghost { background: transparent; color: var(--paper); border-color: var(--rule); }
-  .btn.ghost:hover { border-color: var(--paper-dim); filter: none; }
-  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
-
-  section { padding: 110px 0; border-bottom: 1px solid var(--rule); }
-  .sec-head { margin-bottom: 48px; }
-
-  /* ---------- hanko seal ---------- */
-  .seal { display: inline-flex; align-items: center; justify-content: center; text-align: center; font-family: var(--serif); font-weight: 800; letter-spacing: 0.04em; line-height: 1.05;
-    color: var(--c, var(--vermilion)); border: 3px solid currentColor; border-radius: 7px; padding: 10px 14px;
-    box-shadow: inset 0 0 0 3px var(--ink), inset 0 0 0 5px currentColor; transform: rotate(var(--r, -5deg)); filter: url(#ink); }
-  .seal.enter { --c: var(--matcha); }
-  .seal.wait { --c: var(--gold); }
-  .seal.dont { --c: var(--vermilion); }
-
-  /* ---------- hero ---------- */
-  .hero { padding: 72px 0 90px; }
-  .hero-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: center; }
-  .hero .tag { color: var(--gold); font-weight: 500; margin-bottom: 14px; }
-  .hero .lead { margin-bottom: 30px; }
-
-  .dial-fig { margin: 0; }
-  .dial { position: relative; width: 100%; max-width: 440px; margin: 0 auto; aspect-ratio: 1; }
-  .dial svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .dial .tick { stroke: var(--rule); stroke-width: 2; }
-  .dial .tick.major { stroke: var(--paper-dim); stroke-width: 3; }
-  .dial .mnum { fill: var(--paper-dim); font: 500 13px var(--sans); text-anchor: middle; dominant-baseline: middle; }
-  .dial .track { fill: none; stroke: var(--ink-3); stroke-width: 6; }
-  .dial .elapsed { fill: none; stroke: var(--paper); stroke-width: 6; stroke-linecap: round; opacity: 0.85; }
-  .dial .band { fill: none; stroke-linecap: butt; stroke-width: 12; opacity: 0.28; transition: opacity 0.3s; }
-  .dial .band.scout { stroke: var(--paper); }
-  .dial .band.judge { stroke: var(--gold); }
-  .dial .band.on { opacity: 0.95; }
-  .dial .blabel { font: 700 12px var(--sans); fill: var(--paper-dim); transition: fill 0.3s; }
-  .dial .blabel.on { fill: var(--paper); }
-  .dial .hand { stroke: var(--gold); stroke-width: 3; stroke-linecap: round; }
-  .dial .hub { fill: var(--gold); }
-  .dial .face { position: absolute; left: 50%; top: 50%; width: 46%; height: 46%; transform: translate(-50%, -50%); border-radius: 50%; background: var(--ink-2); border: 1px solid var(--rule); display: grid; place-items: center; overflow: hidden; }
-  .dial .face img { width: 84%; height: 84%; object-fit: contain; }
-  .dial .seal { position: absolute; right: 2%; bottom: 6%; font-size: clamp(1rem, 2.4vw, 1.35rem); background: rgba(23,19,14,0.88); opacity: 0; }
-  .dial .seal.show { opacity: 1; animation: stamp 0.28s cubic-bezier(.3,1.6,.6,1); }
-  @keyframes stamp { from { opacity: 0; transform: rotate(var(--r)) scale(1.6); } to { opacity: 1; transform: rotate(var(--r)) scale(1); } }
-
-  .says { margin: 18px auto 0; max-width: 440px; border-top: 1px solid var(--rule); padding-top: 16px; min-height: 108px; }
-  .says .who { font-size: 0.85rem; color: var(--gold); font-weight: 500; margin-bottom: 4px; }
-  .says q { display: block; font-family: var(--serif); font-weight: 600; font-size: 1.22rem; line-height: 1.4; color: var(--paper); quotes: "\201C" "\201D"; transition: opacity 0.3s; }
-  .says q.listening { color: var(--paper-dim); }
-  .says .status { font-size: 0.85rem; color: var(--paper-dim); margin: 8px 0 0; }
-  .demo-note { font-size: 0.8rem; color: var(--paper-dim); opacity: 0.75; margin: 4px 0 0; }
-
-  .chart-box { margin-top: 80px; border: 1px solid var(--rule); border-radius: 6px; background: var(--ink-2); padding: 12px; }
-  .chart-box img { width: 100%; height: auto; border-radius: 3px; display: block; }
-  .chart-cap { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 6px 4px; }
-  .chart-cap p { margin: 0; }
-
-  /* ---------- verdicts ---------- */
-  .verdict-list { border-top: 1px solid var(--rule); }
-  .verdict { display: grid; grid-template-columns: 200px 1.2fr 1fr; gap: 36px; align-items: center; padding: 34px 0; border-bottom: 1px solid var(--rule); }
-  .verdict .seal { font-size: 1.35rem; justify-self: start; min-width: 150px; }
-  .verdict:nth-child(2) .seal { --r: 3deg; }
-  .verdict:nth-child(3) .seal { --r: -2deg; }
-  .verdict blockquote { font-family: var(--serif); font-weight: 600; font-size: 1.35rem; line-height: 1.4; color: var(--paper); }
-  .verdict p { margin: 0; }
-
-  /* ---------- council: the window as a ruler ---------- */
-  .ruler { margin-top: 10px; display: grid; grid-template-columns: 150px repeat(15, 1fr); row-gap: 10px; column-gap: 3px; align-items: center; }
-  .ruler .min { font-size: 0.78rem; color: var(--paper-dim); text-align: center; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
-  .ruler .min.key { color: var(--paper); font-weight: 700; }
-  .ruler .rl { font-family: var(--serif); font-weight: 600; color: var(--paper); font-size: 0.98rem; padding-right: 10px; }
-  .ruler .bar { height: 22px; border-radius: 3px; }
-  .ruler .bar.scout { background: var(--paper); opacity: 0.85; }
-  .ruler .bar.judge { background: var(--gold); }
-  .ruler .chk { height: 22px; display: flex; align-items: center; justify-content: center; }
-  .ruler .chk i { width: 12px; height: 12px; background: var(--matcha); transform: rotate(45deg); display: block; }
-  .ruler .lane { height: 22px; border-bottom: 1px dashed var(--rule); }
-  .ruler-key { font-size: 0.85rem; color: var(--paper-dim); margin-top: 16px; }
-  .ruler-key i { display: inline-block; width: 9px; height: 9px; background: var(--matcha); transform: rotate(45deg); margin: 0 6px 1px 0; }
-  .ruler .bar.judge.range { background: transparent; border: 1px dashed var(--gold); opacity: 0.7; }
-  .ruler-key .rk-range { display: inline-block; width: 22px; height: 10px; border: 1px dashed var(--gold); border-radius: 2px; margin: 0 6px -1px 14px; }
-
-  .voices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 54px; border-top: 1px solid var(--rule); }
-  .voice { padding: 26px 22px 0 0; }
-  .voice + .voice { padding-left: 22px; border-left: 1px solid var(--rule); }
-  .voice .role { color: var(--gold); font-size: 0.88rem; font-weight: 500; margin-bottom: 2px; }
-  .voice p { font-size: 0.97rem; margin: 0; }
-  .rule-line { margin-top: 44px; font-family: var(--serif); font-size: 1.3rem; font-weight: 600; color: var(--paper); }
-
-  /* ---------- dojo ---------- */
-  .belt-strip { display: flex; margin: 8px 0 12px; border-radius: 4px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.35); }
-  .belt { flex: 1; min-width: 0; padding: 16px 6px 14px; text-align: center; font-weight: 700; font-size: 0.88rem; position: relative; line-height: 1.25; }
-  /* stitching along the belt */
-  .belt::before, .belt::after { content: ""; position: absolute; left: 0; right: 0; height: 1px; background: repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 11px); opacity: 0.35; }
-  .belt::before { top: 5px; } .belt::after { bottom: 5px; }
-  .belt small { display: block; font-weight: 400; opacity: 0.85; font-size: 0.78rem; }
-  .belt.black { outline: 2px solid var(--gold); outline-offset: -2px; }
-  .belt-note { font-size: 0.9rem; }
-
-  .feats { display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; margin-top: 54px; }
-  .feat { padding: 24px 0; border-top: 1px solid var(--rule); }
-  .feat p { margin: 0; }
-
-  /* ---------- record ---------- */
-  .shots { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 20px; }
-  .shot { background: var(--ink-2); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; }
-  .shot.loss { border-top: 4px solid var(--vermilion); }
-  .shot.win { border-top: 4px solid var(--matcha); }
-  .shot .img { background: #120f0a; min-height: 190px; display: flex; align-items: center; justify-content: center; color: var(--paper-dim); font-size: 0.9rem; }
-  .shot img { width: 100%; display: block; }
-  .shot .cap { padding: 16px 18px 18px; }
-  .shot .cap b { display: block; margin-bottom: 4px; font-family: var(--serif); font-size: 1.05rem; }
-  .shot .cap span { font-size: 0.93rem; color: var(--paper-dim); }
-  .shots-pending { display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; background: var(--ink-2); border: 1px solid var(--rule); border-radius: 6px; padding: 22px 24px; }
-  .shots-pending[hidden], .shots[hidden] { display: none; }
-  .shots-pending p { margin: 0; max-width: 60ch; }
-  .honest { margin-top: 28px; border-left: 3px solid var(--gold); padding: 6px 0 6px 20px; max-width: 76ch; }
-  .honest p { margin: 0; }
-
-  /* ---------- what gabe does ---------- */
-  .routine { list-style: none; border-top: 1px solid var(--paper-dim); }
-  .routine li { display: grid; grid-template-columns: 190px 1fr; gap: 36px; padding: 28px 0; border-bottom: 1px solid var(--rule); }
-  .routine .when { font-family: var(--serif); font-weight: 800; color: var(--gold); font-size: 1.05rem; line-height: 1.3; }
-  .routine .when small { display: block; font-family: var(--sans); font-weight: 500; font-size: 0.8rem; color: var(--paper-dim); margin-top: 4px; }
-  .routine li > div { max-width: 66ch; }
-  .routine p:last-child { margin-bottom: 0; }
-  .routine li.strike { border-top: 2px solid var(--gold); background: linear-gradient(180deg, rgba(214,175,84,0.09), transparent 80%); }
-  .routine li.strike h3 { color: var(--gold); }
-  .bankroll { display: inline-block; margin-top: 6px; font-family: var(--serif); font-weight: 800; font-size: 1.1rem; color: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: 6px 14px; }
-  .bankroll span { color: var(--matcha); }
-
-  /* ---------- get sam ---------- */
-  .ind { border: 1px solid var(--rule); border-radius: 6px; background: var(--ink-2); padding: 22px; }
-  .ind.star { border: 2px solid var(--gold); padding: 28px; position: relative; }
-  .ind.star .seal { position: absolute; top: -22px; right: 26px; font-size: 0.95rem; padding: 6px 10px; background: var(--ink); --c: var(--gold); --r: 6deg; }
-  .ind-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
-  .ind-head h3 { margin: 0; }
-  .ind-head .sub { color: var(--paper-dim); font-family: var(--sans); font-weight: 400; font-size: 0.95rem; }
-  .ind p { font-size: 0.95rem; }
-  textarea.code { width: 100%; height: 240px; background: #100d09; color: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: 14px; font-family: Menlo, Consolas, monospace; font-size: 0.8rem; resize: vertical; white-space: pre; }
-  .ind.small textarea.code { height: 130px; }
-  .copy { background: transparent; color: var(--paper); border: 1px solid var(--gold); padding: 9px 16px; border-radius: 4px; cursor: pointer; font-weight: 700; font-family: var(--sans); font-size: 0.93rem; }
-  .ind.star .copy { background: var(--gold); color: var(--ink); padding: 12px 22px; font-size: 1rem; }
-  .copy:disabled { opacity: 0.5; cursor: wait; }
-  .copy.done { background: var(--matcha) !important; border-color: var(--matcha); color: var(--ink) !important; }
-  .students-head { margin: 70px 0 22px; }
-  .students { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-
-  /* ---------- setup ---------- */
-  ol.steps { list-style: none; counter-reset: s; display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; }
-  ol.steps li { counter-increment: s; display: grid; grid-template-columns: 48px 1fr; gap: 12px; padding: 18px 0; border-top: 1px solid var(--rule); color: var(--paper-dim); }
-  ol.steps li::before { content: counter(s); font-family: var(--serif); font-weight: 800; font-size: 2rem; line-height: 1; color: var(--gold); }
-  ol.steps b { display: block; }
-
-  /* ---------- settings ---------- */
-  .set-table { width: 100%; border-collapse: collapse; border-top: 1px solid var(--paper-dim); }
-  .set-table th, .set-table td { text-align: left; padding: 16px 16px 16px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
-  .set-table th { font-size: 0.85rem; font-weight: 500; color: var(--paper-dim); }
-  .set-table td:first-child { color: var(--paper); font-weight: 700; width: 24%; }
-  .set-table td.val { color: var(--gold); font-weight: 700; white-space: nowrap; width: 22%; font-family: var(--serif); }
-  .set-table td.why { color: var(--paper-dim); font-size: 0.95rem; }
-  .sermon { max-width: 640px; margin: 40px auto 0; }
-  .set-table tr.must td:first-child { box-shadow: inset 3px 0 0 var(--gold); padding-left: 12px; }
-  .tbl-title { margin: 64px 0 16px; }
-  .sec-head .tag { color: var(--gold); font-weight: 500; margin-bottom: 8px; }
-  ol.tune { list-style: none; counter-reset: t; border-top: 1px solid var(--paper-dim); }
-  ol.tune li { counter-increment: t; display: grid; grid-template-columns: 56px 1fr; column-gap: 12px; padding: 26px 0; border-bottom: 1px solid var(--rule); }
-  ol.tune li::before { content: counter(t); grid-row: span 9; font-family: var(--serif); font-weight: 800; font-size: 1.6rem; line-height: 1.1; color: var(--gold); }
-  ol.tune li > * { grid-column: 2; max-width: 70ch; }
-  ol.tune li p:last-child { margin-bottom: 0; }
-  ol.tune .tip { font-size: 0.93rem; border-left: 2px solid var(--rule); padding-left: 12px; }
-  ol.steps li.key { border-top: 2px solid var(--gold); background: linear-gradient(180deg, rgba(214,175,84,0.09), transparent 80%); }
-  ol.steps li.key b { color: var(--gold); }
-
-  /* ---------- students guide ---------- */
-  .guide { max-width: 860px; }
-  .guide details .ans { max-width: none; }
-  .guide h4 { font-family: var(--serif); font-weight: 600; color: var(--paper); font-size: 1.05rem; margin: 22px 0 8px; }
-  .guide ul { padding-left: 20px; color: var(--paper-dim); margin-bottom: 14px; }
-  .guide li { margin-bottom: 6px; }
-  .guide .set-table { margin: 10px 0 18px; }
-  .guide .set-table td:not(:first-child):not(.val) { color: var(--paper-dim); }
-  .guide code { font-family: Menlo, Consolas, monospace; font-size: 0.85em; background: #100d09; border: 1px solid var(--rule); border-radius: 3px; padding: 1px 5px; color: var(--paper); white-space: pre-wrap; }
-
-  /* ---------- faq ---------- */
-  .faq-grid { display: grid; grid-template-columns: 300px 1fr; gap: 56px; }
-  details { border-bottom: 1px solid var(--rule); }
-  details:first-of-type { border-top: 1px solid var(--rule); }
-  summary { cursor: pointer; padding: 20px 0; font-family: var(--serif); font-weight: 600; font-size: 1.12rem; color: var(--paper); list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-  summary::-webkit-details-marker { display: none; }
-  summary::after { content: "+"; flex: none; color: var(--gold); font-family: var(--sans); font-size: 1.5rem; line-height: 1; transition: transform 0.2s; }
-  details[open] summary::after { transform: rotate(45deg); }
-  details .ans { padding: 0 0 20px; max-width: 68ch; }
-  details .ans p:last-child { margin-bottom: 0; }
-
-  /* ---------- contact: the one paper-colored page ---------- */
-  #contact { background: var(--paper); color: var(--ink); border-bottom: none; }
-  #contact h2 { color: var(--ink); }
-  #contact p { color: #5b4e3b; }
-  #contact b { color: var(--ink); }
-  .letter { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 64px; align-items: start; }
-  .letter .sig { font-family: var(--serif); font-weight: 800; font-size: 1.6rem; color: var(--ink); margin-top: 8px; }
-  .reach { border: 2px solid var(--ink); border-radius: 6px; padding: 28px; background: #f3e9d4; }
-  .reach .email { display: block; font-family: var(--serif); font-size: 1.35rem; font-weight: 800; color: var(--ink); margin: 4px 0 20px; word-break: break-all; }
-  #contact .btn { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-  #contact .btn.ghost { background: transparent; color: var(--ink); border-color: var(--ink); font-family: var(--sans); }
-  #contact .btn.ghost.done { border-color: #4f6b33; color: #4f6b33; }
-  #contact :focus-visible { outline-color: var(--ink); }
-  .tip-line { margin: 18px 0 0; font-size: 0.95rem; }
-  #contact .tip-line a { color: #8a3a22; font-weight: 700; }
-  .topics { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
-  .topics span { font-size: 0.85rem; color: #5b4e3b; border: 1px solid #c9b998; border-radius: 999px; padding: 3px 12px; }
-
-  footer { padding: 46px 0 56px; text-align: center; }
-  footer img { width: 40px; height: 40px; margin-bottom: 12px; }
-  .disclaimer { font-size: 0.85rem; color: var(--paper-dim); max-width: 72ch; margin: 0 auto 10px; }
-
-  @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    .dial .seal.show { animation: none; }
-    .says q, .dial .band, .dial .blabel { transition: none; }
-  }
-
-  @media (max-width: 900px) {
-    .hero-grid { grid-template-columns: 1fr; gap: 44px; }
-    .verdict { grid-template-columns: 1fr; gap: 14px; }
-    .voices { grid-template-columns: 1fr 1fr; }
-    .voice:nth-child(3) { border-left: none; padding-left: 0; }
-    .voice { padding-bottom: 24px; }
-    .shots { grid-template-columns: 1fr; }
-    .routine li { grid-template-columns: 1fr; gap: 8px; }
-    .faq-grid, .letter { grid-template-columns: 1fr; gap: 28px; }
-  }
-
-  @media (max-width: 640px) {
-    body { font-size: 16px; }
-    section { padding: 76px 0; }
-    .hero { padding-top: 44px; }
-    nav ul { gap: 14px; }
-    /* keep "Get Sam Free" pinned on the right while the other links scroll under it */
-    nav ul li:last-child { position: sticky; right: 0; background: var(--ink); padding-left: 10px; box-shadow: -14px 0 12px -2px var(--ink); }
-    .logo-text { display: none; }
-    .ruler { grid-template-columns: 78px repeat(15, 1fr); column-gap: 1px; }
-    .ruler .rl { font-size: 0.78rem; padding-right: 4px; }
-    .ruler .min { font-size: 0.62rem; }
-    .voices, .feats, ol.steps, .students { grid-template-columns: 1fr; }
-    .voice, .voice + .voice { padding-left: 0; border-left: none; }
-    .belt-strip { flex-wrap: wrap; }
-    .belt { flex: 1 0 30%; }
-    .set-table td.val { white-space: normal; }
-    .reach { padding: 22px; }
-    /* 3-column tables (value + explanation): stack the explanation under each row on phones instead of hiding it */
-    .set-table.stack tr { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; border-bottom: 1px solid var(--rule); }
-    .set-table.stack th { display: none; }
-    .set-table.stack td { border-bottom: none; width: auto; padding: 14px 0 4px; }
-    .set-table.stack td.val { text-align: right; }
-    .set-table.stack td.why { display: block; grid-column: 1 / -1; padding: 0 0 14px; }
-    .set-table.stack tr.must td:first-child { padding-left: 12px; }
-    .set-table.stack tr.must td.why { padding-left: 12px; box-shadow: inset 3px 0 0 var(--gold); }
-  }
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf8,#111614);--card:light-dark(#fff,#18201c);--ink:light-dark(#1b2420,#e6ece8);--mut:light-dark(#56655d,#9aaba1);--line:light-dark(#dfe6e1,#2a352f);--moss:light-dark(#3c5e4d,#8ab89c);--deep:#22362c;--ok:light-dark(#2a7a4e,#71c898);--mid:light-dark(#94640f,#e3b85e);--bad:light-dark(#b0402b,#f08f77);--okbg:light-dark(#e2f2e7,#163024);--midbg:light-dark(#f8eed8,#342a18);--badbg:light-dark(#f9e3dc,#3b2019)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Zen Maru Gothic","Nunito Sans",sans-serif;line-height:1.1;margin:0 0 .4em;text-wrap:balance}
+h2{font-size:clamp(28px,4vw,36px)}h3{font-size:20px;margin-top:1.2em}
+a{color:var(--moss);font-weight:700}.mut{color:var(--mut)}.small{font-size:14px}.bad{color:var(--bad);font-weight:700}.okc{color:var(--ok);font-weight:700}
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(4vw,16px)}
+button,.btn{font:700 15px "Nunito Sans",sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--moss);background:var(--moss);color:light-dark(#fff,#0f1512);cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+button.ghost,.btn.ghost{background:transparent;color:var(--moss)}button.danger{border-color:var(--bad);background:transparent;color:var(--bad)}
+input,select,textarea{font:16px "Nunito Sans",sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px;width:100%}
+textarea{min-height:150px;resize:vertical}input[type=range]{padding:0;border:0;min-height:30px;accent-color:var(--moss);background:none}input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--moss);flex:none}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--moss) 55%,transparent);outline-offset:2px}
+label{display:block;font-weight:700;font-size:14px;margin-bottom:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,26px);margin:14px 0}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.between{justify-content:space-between}
+table{width:100%;border-collapse:collapse}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}th{font-size:13px;color:var(--mut)}.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.nowrap{white-space:nowrap}
+.pill{display:inline-block;padding:3px 12px;border-radius:999px;font-weight:700;font-size:14px}.ok.pill,.ok .pill{background:var(--okbg);color:var(--ok)}.mid.pill{background:var(--midbg);color:var(--mid)}.hard.pill{background:var(--badbg);color:var(--bad)}.no.pill{background:var(--line);color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut);font-size:13px;font-weight:700}.stack td:empty{display:none}}
 </style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 
-<!-- ink-edge filter for the hanko seals -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <filter id="ink"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4"/></filter>
+<header class="top">
+<style>
+.top{background:var(--deep);color:#eef3ef;position:relative;overflow:hidden}
+.top .wrap{position:relative;padding-top:30px;padding-bottom:18px}
+.top svg{position:absolute;right:-60px;top:-30px;width:min(660px,95vw);height:auto;pointer-events:none}
+.top h1{font-size:clamp(34px,5vw,48px);margin:0;color:#fff}
+.tag{margin:6px 0 20px;color:#c6d6cb;max-width:30em;font-size:17px}
+nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+nav a{flex:none;color:#dfe9e2;text-decoration:none;font-size:15px;padding:9px 15px;border-radius:999px;border:1px solid rgba(255,255,255,.2)}
+nav a.on{background:#eef3ef;color:var(--deep)}
+</style>
+<svg viewBox="0 0 660 280" aria-hidden="true" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="2">
+<ellipse cx="470" cy="130" rx="80" ry="48"/><ellipse cx="470" cy="130" rx="115" ry="69"/><ellipse cx="470" cy="130" rx="150" ry="90"/><ellipse cx="470" cy="130" rx="185" ry="111"/><ellipse cx="470" cy="130" rx="220" ry="132"/><ellipse cx="470" cy="130" rx="255" ry="153"/><ellipse cx="470" cy="130" rx="290" ry="174"/><ellipse cx="470" cy="130" rx="325" ry="195"/><ellipse cx="470" cy="130" rx="360" ry="216"/>
+<ellipse cx="476" cy="146" rx="52" ry="20" fill="rgba(0,0,0,.28)" stroke="none"/>
+<ellipse cx="470" cy="128" rx="54" ry="34" fill="#8fa898" stroke="none"/>
+<ellipse cx="456" cy="116" rx="26" ry="10" fill="rgba(255,255,255,.32)" stroke="none" transform="rotate(-10 456 116)"/>
 </svg>
-
-<a class="skip" href="#main">Skip to content</a>
-
+<div class="wrap">
+<h1>Semester Zen</h1>
+<p class="tag">Your whole semester, one calm week at a time. Free for every student.</p>
 <nav aria-label="Main">
-  <div class="wrap">
-    <a href="#home" class="logo"><img src="logo.svg" alt="Sensei Sam logo"><span class="logo-text">Sensei Sam<small>15-min dojo</small></span></a>
-    <ul>
-      <li><a href="#verdicts">Meet Sam</a></li>
-      <li><a href="#council">How He Decides</a></li>
-      <li><a href="#record">Record</a></li>
-      <li><a href="#gabe">What Gabe Does</a></li>
-      <li><a href="#setup">Setup</a></li>
-      <li><a href="#settings">Go-To Settings</a></li>
-      <li><a href="#faq">FAQ</a></li>
-      <li><a href="#contact">Contact Gabe</a></li>
-      <li><a href="#get-sam" class="cta">Get Sam Free</a></li>
-    </ul>
-  </div>
+<a href="#week">This week</a><a href="#classes">Classes</a><a href="#edit" data-act="new">Add class</a><a href="#grades">Paste grades</a><a href="#gpa">GPA</a><a href="#buddies">Study buddies</a><a href="#share">Share</a><a href="#recap">Recap</a>
 </nav>
+</div>
+</header>
 
-<main id="main">
-
-<!-- HERO -->
-<section id="home" class="hero">
-  <div class="wrap">
-    <div class="hero-grid">
-      <div>
-        <p class="tag">A free TradingView indicator</p>
-        <h1>Meet Sensei Sam. He knows when to strike.</h1>
-        <p class="lead">Every 15-minute above/below window, Sam listens to four signals and gives you one answer: <b class="t-enter">ENTER</b>, <b class="t-wait">WAIT</b>, or <b class="t-dont">DON'T ENTER</b>. Set him up once, check his timing now and then, and he'll tell you which windows are worth the price.</p>
-        <div class="actions">
-          <a href="#get-sam" class="btn">Train With Sensei Sam (Free)</a>
-          <a href="#council" class="btn ghost">How He Decides</a>
-        </div>
-      </div>
-
-      <figure class="dial-fig" aria-label="Illustration of one 15-minute window, sped up">
-        <div class="dial" id="dial">
-          <svg viewBox="0 0 400 400" aria-hidden="true">
-            <g id="dialTicks"></g>
-            <circle class="track" cx="200" cy="200" r="172"/>
-            <circle class="elapsed" id="dialElapsed" cx="200" cy="200" r="172" transform="rotate(-90 200 200)"/>
-            <path class="band scout" id="bandScout"/>
-            <path class="band judge" id="bandJudge"/>
-            <text class="blabel" id="lblScout"><textPath href="#bandScoutTxt" startOffset="62%" text-anchor="middle">First Responder</textPath></text>
-            <text class="blabel" id="lblJudge"><textPath href="#bandJudgeTxt" startOffset="50%" text-anchor="middle">Last Responder</textPath></text>
-            <path id="bandScoutTxt" fill="none"/>
-            <path id="bandJudgeTxt" fill="none"/>
-            <g id="dialHand"><line class="hand" x1="200" y1="200" x2="200" y2="34"/></g>
-            <circle class="hub" cx="200" cy="200" r="6"/>
-          </svg>
-          <div class="face"><img src="sam.svg" alt=""></div>
-          <div class="seal enter" id="dialSeal" style="--r:-7deg">ENTER UP</div>
-        </div>
-        <figcaption class="says" aria-live="polite">
-          <div class="who">Sensei Sam says</div>
-          <q id="wisdom">My son, the sun has risen. This window is most definitely UP.</q>
-          <p class="status" id="dialStatus">Minute 14: the judge has spoken.</p>
-          <p class="demo-note">A sped-up example window. Not a live call.</p>
-        </figcaption>
-      </figure>
-    </div>
-
-    <div class="chart-box">
-      <a href="https://www.tradingview.com/chart/vCvmshKj/" target="_blank" rel="noopener">
-        <img src="chart.png" width="2894" height="1781" decoding="async" alt="Sensei Sam running on a live TradingView chart">
-      </a>
-      <div class="chart-cap">
-        <p>Sensei Sam and his students on a live 1-minute chart.</p>
-        <a href="https://www.tradingview.com/chart/vCvmshKj/" target="_blank" rel="noopener" class="btn ghost">Open Live Chart ↗</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- VERDICTS -->
-<section id="verdicts">
-  <div class="wrap">
-    <div class="sec-head narrow">
-      <h2>Sam only speaks three ways</h2>
-      <p class="lead">No guessing and no gut feeling. Sam waits for the Last Responder to speak, checks everything else, then makes his call. Once he makes it, it's locked.</p>
-    </div>
-    <div class="verdict-list">
-      <div class="verdict">
-        <span class="seal enter">ENTER</span>
-        <blockquote>"As the dragon ascends, so does this candle. UP, my son."</blockquote>
-        <p>The judge has spoken, this time of day has earned his trust, every check you switched on agrees, and the price is under your limit. Sam tells you the direction and roughly what you'll pay.</p>
-      </div>
-      <div class="verdict">
-        <span class="seal wait">WAIT</span>
-        <blockquote>"The water is muddy, my son. Let it settle before you drink."</blockquote>
-        <p>The window is too choppy, Bitcoin is about to turn, or the price is above your max. Sam holds while the judge's window is still open, in case things clear up.</p>
-      </div>
-      <div class="verdict">
-        <span class="seal dont">DON'T ENTER</span>
-        <blockquote>"He who chases every window catches only regret."</blockquote>
-        <p>This time of day has a bad track record (or not enough of one yet), or a check you switched on disagrees. Your coins stay in your gi.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- COUNCIL -->
-<section id="council">
-  <div class="wrap">
-    <div class="sec-head narrow">
-      <h2>How Sam decides</h2>
-      <p class="lead">Sam listens to four voices across the window. Two always get a vote: the Time of Day scrolls and the Last Responder. The scout and Bitcoin only vote if you switch them on in his settings (both are off in the go-to settings). If any voice that's on says no, he doesn't enter.</p>
-    </div>
-
-    <div class="ruler" role="img" aria-label="Timeline of a 15-minute window: First Responder calls in minutes 5 to 12, Last Responder in minutes 10 to 14 with the go-to settings (you can tune it as early as minute 8), and Time of Day and Bitcoin are checked when the Last Responder speaks.">
-      <span></span>
-      <span class="min key">0</span><span class="min">1</span><span class="min">2</span><span class="min">3</span><span class="min">4</span><span class="min key">5</span><span class="min">6</span><span class="min">7</span><span class="min">8</span><span class="min">9</span><span class="min key">10</span><span class="min">11</span><span class="min">12</span><span class="min">13</span><span class="min key">14</span>
-
-      <span class="rl">First Responder</span>
-      <span class="lane" style="grid-column:span 5"></span><span class="bar scout" style="grid-column:span 8"></span><span class="lane" style="grid-column:span 2"></span>
-
-      <span class="rl">Last Responder</span>
-      <span class="lane" style="grid-column:span 8"></span><span class="bar judge range" style="grid-column:span 2"></span><span class="bar judge" style="grid-column:span 5"></span>
-
-      <span class="rl">Time of Day</span>
-      <span class="lane" style="grid-column:span 10"></span><span class="chk" style="grid-column:span 5"><i></i></span>
-
-      <span class="rl">Bitcoin</span>
-      <span class="lane" style="grid-column:span 10"></span><span class="chk" style="grid-column:span 5"><i></i></span>
-    </div>
-    <p class="ruler-key"><i></i>Checked when the Last Responder speaks. <span class="rk-range"></span>Minutes you can move the judge into when you tune him.</p>
-
-    <div class="voices">
-      <div class="voice"><div class="role">The scout</div><h3>First Responder</h3><p>Makes an early call in minutes 5-12. Switch on "First Responder must agree" and Sam only enters when the scout called the same way.</p></div>
-      <div class="voice"><div class="role">The scrolls</div><h3>Time of Day</h3><p>Checks how this time of day has gone. Under an 85% hit rate, or with fewer than 10 past calls, the dojo is closed.</p></div>
-      <div class="voice"><div class="role">The wind</div><h3>Bitcoin</h3><p>Switch on "Bitcoin must agree" and Bitcoin has to be on the same side of its target and moving the same way. If the window is too choppy, Sam waits either way.</p></div>
-      <div class="voice"><div class="role">The final judge</div><h3>Last Responder</h3><p>Gives the final call, in minutes 10-14 with a score of 6 or more on the go-to settings. Once the judge speaks, Sam gives his verdict.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- DOJO -->
-<section id="dojo">
-  <div class="wrap">
-    <div class="sec-head narrow">
-      <h2>Sam keeps score on himself</h2>
-      <p class="lead">Sam doesn't just make calls. He tracks every one of them, right on your chart, and earns his belt from his own win rate.</p>
-    </div>
-
-    <div class="belt-strip" aria-label="Belt ranks">
-      <div class="belt" style="background:#e6dac4;color:#1e1a14">White<small>under 60%</small></div>
-      <div class="belt" style="background:#e8c547;color:#1e1a14">Yellow<small>60%+</small></div>
-      <div class="belt" style="background:#e08a3c;color:#1e1a14">Orange<small>65%+</small></div>
-      <div class="belt" style="background:#8fae6b;color:#1e1a14">Green<small>70%+</small></div>
-      <div class="belt" style="background:#4f7bb5;color:#fff">Blue<small>75%+</small></div>
-      <div class="belt" style="background:#7a5233;color:#fff">Brown<small>80%+</small></div>
-      <div class="belt black" style="background:#0d0b08;color:#d6af54">Black<small>85%+, 20 calls</small></div>
-    </div>
-    <p class="belt-note">To reach black belt, Sam needs 85% or better over at least 20 calls. Until he has 5 calls, he wears a white belt and is "still training".</p>
-
-    <div class="feats">
-      <div class="feat"><h3>Black Belt Rank</h3><p>Sam's own win rate earns him a belt, shown in his table and updated after every call.</p></div>
-      <div class="feat"><h3>Bullets Dodged</h3><p>When Sam says no, he checks whether that trade would have lost. You see how many losers he kept you out of, and how many winners he missed.</p></div>
-      <div class="feat"><h3>End-of-Day Sermon</h3><p>At midnight, Sam sums up the day: record, belt, bullets dodged, and a parting word of wisdom.</p></div>
-      <div class="feat"><h3>Streak Wisdom</h3><p>On a win streak Sam gets confident. After losses he stays humble. Either way, he says so.</p></div>
-      <div class="feat"><h3>Entry Price &amp; Edge</h3><p>Every ENTER shows what that side should roughly cost. Sam's table compares his win rate to his average price, so you can see whether he wins more often than you pay for.</p></div>
-      <div class="feat"><h3>The Tuning Lab</h3><p>A second table that tests 21 Last Responder settings on your chart at once and stars the one with the best edge. It tests the judge on his own, with no time-of-day or other checks, so its win rates usually run lower than Sam's. It's off in the go-to settings. Switch it on when you want to <a href="#settings">check Sam's timing</a>.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- RECORD -->
-<section id="record">
-  <div class="wrap">
-    <div class="sec-head narrow">
-      <h2>The good days and the bad days</h2>
-      <p class="lead">Real screenshots straight from Sam's table. We show the losses too. A sensei who hides his defeats is no sensei.</p>
-    </div>
-
-    <div class="shots">
-      <div class="shot">
-        <div class="img"><img src="record-1.png" loading="lazy" decoding="async" alt="Sensei Sam's table showing his belt, record and bullets dodged" onerror="shotMissing(this)"></div>
-        <div class="cap"><b>Sam's table</b><span>Belt, all-time record, today's record, and bullets dodged.</span></div>
-      </div>
-      <div class="shot loss">
-        <div class="img"><img src="record-2.png" loading="lazy" decoding="async" alt="A losing day for Sensei Sam" onerror="shotMissing(this)"></div>
-        <div class="cap"><b>A bad day</b><span>"Today the market was the teacher. We bow and return tomorrow."</span></div>
-      </div>
-      <div class="shot win">
-        <div class="img"><img src="record-3.png" loading="lazy" decoding="async" alt="A winning day for Sensei Sam" onerror="shotMissing(this)"></div>
-        <div class="cap"><b>A good day</b><span>"A good day in the dojo. Tomorrow, we sharpen the blade."</span></div>
-      </div>
-    </div>
-
-    <div class="shots-pending" id="shotsPending" hidden>
-      <p><b>Screenshots from Sam's table are on the way.</b> Until they're up, you can watch his calls, his belt and his record on the live chart.</p>
-      <a href="https://www.tradingview.com/chart/vCvmshKj/" target="_blank" rel="noopener" class="btn ghost">Open Live Chart ↗</a>
-    </div>
-
-    <div class="honest">
-      <p><b>Keeping it honest:</b> these numbers are the indicator's own tracked calls on chart history, not real-money trading results. Win rates change over time, a small number of calls can be misleading, and past results don't guarantee anything. Sam's numbers also depend on how he's tuned, so yours will differ from anyone else's. Sam will lose sometimes. Test him yourself before you trust him.</p>
-    </div>
-  </div>
-</section>
-
-<!-- WHAT GABE DOES -->
-<section id="gabe">
-  <div class="wrap">
-    <div class="sec-head narrow">
-      <p class="tag">What Gabe does</p>
-      <h2>How I trade a window, step by step</h2>
-      <p class="lead">This is my actual routine for one 15-minute window. Sam rolls these same voices into a single call, but I still keep each student open on its own chart so I can watch them talk.</p>
-      <p class="bankroll">Starting bankroll: <span>$100</span></p>
-    </div>
-
-    <ol class="routine">
-      <li>
-        <div class="when">Window opens<small>Minute 0</small></div>
-        <div>
-          <h3>I read the scrolls first</h3>
-          <p>Before anything else I check <b>Time of Day</b>. I use <b>4-hour blocks</b> and compare two styles: <b>LEFT</b> at minutes 10-14 with a score of 6, and <b>RIGHT</b> at minute 14 only with a score of 6. If this hour has a high hit rate and I feel good about it, I stay and watch. If not, I skip the window.</p>
-        </div>
-      </li>
-      <li>
-        <div class="when">The scout speaks<small>Minutes 5-12</small></div>
-        <div>
-          <h3>I watch, I don't trade</h3>
-          <p><b>First Responder</b> makes its early call. I don't act on it. It just tells me which way the window is leaning while I wait for the judge.</p>
-        </div>
-      </li>
-      <li class="strike">
-        <div class="when">The judge speaks<small>Minutes 10-14</small></div>
-        <div>
-          <h3>I lock in</h3>
-          <p>My <b>Last Responder</b> is set to start at minute 10, end at 14, with a minimum score of 6. The moment it calls, that's my direction. No second-guessing.</p>
-        </div>
-      </li>
-      <li>
-        <div class="when">Ask the wind<small>Right after the call</small></div>
-        <div>
-          <h3>Bitcoin has to agree</h3>
-          <p>I check <b>15M Combo</b>. If Bitcoin's side in the same direction is at <b>80-85¢ or higher</b>, I enter the side the Last Responder called. If Bitcoin isn't that sure, I stay out.</p>
-        </div>
-      </li>
-      <li>
-        <div class="when">I'm in<small>Seconds after entry</small></div>
-        <div>
-          <h3>I set my cash-out right away</h3>
-          <p>As soon as my order fills, I place a cash-out order. Then I watch.</p>
-        </div>
-      </li>
-      <li>
-        <div class="when">Until the close<small>Minute 14:59</small></div>
-        <div>
-          <h3>I trust the indicators</h3>
-          <p>If price starts dropping against me and something feels off, I cash out early. That doesn't happen often. Most of the time I let the window settle and let the indicators do their job.</p>
-        </div>
-      </li>
-    </ol>
-
-    <h3 class="tbl-title">My settings</h3>
-    <table class="set-table stack">
-      <tr><th>Indicator</th><th>My setting</th><th>Why</th></tr>
-      <tr><td>Time of Day: hours per block</td><td class="val">4 hours</td><td class="why">Big enough that every block builds a real record.</td></tr>
-      <tr><td>Time of Day: LEFT</td><td class="val">10-14, score 6</td><td class="why">Matches my Last Responder window.</td></tr>
-      <tr><td>Time of Day: RIGHT</td><td class="val">14-14, score 6</td><td class="why">The last call minute only, a stricter window to compare against.</td></tr>
-      <tr><td>Last Responder</td><td class="val">10 / 14 / 6</td><td class="why">Start minute, end minute, minimum score. This is my trigger.</td></tr>
-      <tr><td>Bitcoin check</td><td class="val">80-85¢+</td><td class="why">Bitcoin's side has to be priced this high in my direction before I enter.</td></tr>
-    </table>
-
-    <div class="honest">
-      <p><b>Keeping it honest:</b> this is what I do on my chart with my own money. It isn't advice. My Sam settings are the same <a href="#settings">go-to settings</a> listed below. The Bitcoin price check is something I do by hand on 15M Combo. If you copy my routine, test it on your own chart first.</p>
-    </div>
-  </div>
-</section>
-
-<!-- GET SAM -->
-<section id="get-sam">
-  <div class="wrap">
-    <div class="sec-head narrow">
-      <h2>Train with Sensei Sam, free</h2>
-      <p class="lead">Copy the code, paste it into TradingView, then set him to the <a href="#settings">go-to settings</a> before you trust a single call. He works on his own: you don't need the other indicators to use him.</p>
-    </div>
-
-    <div class="ind star">
-      <span class="seal">FREE</span>
-      <div class="ind-head"><h3>Sensei Sam <span class="sub ver" id="samVer"></span></h3><button class="copy">Copy Sensei Sam</button></div>
-      <textarea class="code" readonly data-src="code/sensei-sam.txt" aria-label="Sensei Sam Pine Script code">Loading code…</textarea>
-    </div>
-
-    <div class="students-head narrow">
-      <h3>Sam's students</h3>
-      <p>Want to see each voice on its own chart? Here are the four indicators Sam is built from. <a href="#students-guide">Here's how to read each one.</a></p>
-    </div>
-
-    <div class="students">
-      <div class="ind small">
-        <div class="ind-head"><h3>First Responder <span class="sub">the scout</span></h3><button class="copy">Copy Code</button></div>
-        <p>Early call in minutes 5-12, graded A-D, with win rates, streak odds, and a bankroll tracker.</p>
-        <textarea class="code" readonly data-src="code/first-responder.txt" aria-label="First Responder code">Loading code…</textarea>
-      </div>
-
-      <div class="ind small">
-        <div class="ind-head"><h3>Time of Day <span class="sub">the scrolls</span></h3><button class="copy">Copy Code</button></div>
-        <p>Win/loss rates by time of day for two entry windows side by side.</p>
-        <textarea class="code" readonly data-src="code/time-of-day.txt" aria-label="Time of Day code">Loading code…</textarea>
-      </div>
-
-      <div class="ind small">
-        <div class="ind-head"><h3>15M Combo <span class="sub">the wind</span></h3><button class="copy">Copy Code</button></div>
-        <p>Window lines, BTC's target and distance, estimated above/below prices, entry prices, and flip counts.</p>
-        <textarea class="code" readonly data-src="code/15m-combo.txt" aria-label="15M Combo code">Loading code…</textarea>
-      </div>
-
-      <div class="ind small">
-        <div class="ind-head"><h3>Last Responder <span class="sub">the final judge</span></h3><button class="copy">Copy Code</button></div>
-        <p>The final call in minutes 10-14, with grades, average entry price, streak odds, and a bankroll tracker.</p>
-        <textarea class="code" readonly data-src="code/last-responder.txt" aria-label="Last Responder code">Loading code…</textarea>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- SETUP -->
-<section id="setup">
-  <div class="wrap">
-    <div class="sec-head narrow">
-      <h2>Bring Sam into your dojo</h2>
-      <p class="lead">Eight steps, about five minutes. Step 6 is the one that matters most: set Sam to the go-to settings before you use him.</p>
-    </div>
-    <ol class="steps">
-      <li><span><b>Open TradingView</b> A free account works. Load your chart, for example BTCUSD.</span></li>
-      <li><span><b>Set the chart to 1 minute</b> Sam only trains on the 1-minute chart.</span></li>
-      <li><span><b>Open the Pine Editor</b> It's at the bottom of the screen.</span></li>
-      <li><span><b>Delete everything in the editor</b> Then paste Sensei Sam's code.</span></li>
-      <li><span><b>Click "Add to chart"</b> Sam's table shows up in the bottom right.</span></li>
-      <li class="key"><span><b>Use the go-to settings</b> Don't skip this. Open his settings (the gear next to his name on the chart) and match every input to <a href="#settings">the go-to table below</a>. Until you do, treat every ENTER as a test, not a trade.</span></li>
-      <li><span><b>Turn on alerts</b> Add "Sensei Sam: ENTER UP" and "ENTER DOWN" so you never miss a call. Do this after tuning: an alert keeps the settings Sam had when you made it, so if you re-tune later, delete your alerts and add them again.</span></li>
-      <li><span><b>Be patient, grasshopper</b> His time-of-day scrolls and belt rank fill in as more chart history loads. Every few days, switch on the Tuning Lab to check the go-to timing still holds on your chart.</span></li>
-    </ol>
-  </div>
-</section>
-
-<!-- SETTINGS / TUNING -->
-<section id="settings">
-  <div class="wrap">
-    <div class="sec-head narrow">
-      <p class="tag">Step 6</p>
-      <h2>The go-to settings</h2>
-      <p class="lead">"Before the student can strike, he must first adjust his inputs." These are the settings Gabe runs Sam with. Open his settings with the gear icon and match each one. The group names below match what you'll see there. Every coin and price feed is different, so check them on your own chart too.</p>
-    </div>
-
-    <ol class="tune">
-      <li>
-        <h3>Set the judge's timing</h3>
-        <p>In <b>4) Last Responder</b>, the go-to is <b>Window start 10</b>, <b>Window end 14</b> and <b>Min score 6</b>. To check that timing on your chart, tick <b>Show Tuning Lab</b> (it's off in the go-to settings). The lab (top right) tests 21 Last Responder settings on your chart history at once: start minutes 8 to 14, minimum scores 5, 6 and 7. Each cell shows the win rate, the average estimated price, and the <b>edge</b>: win rate minus price. A positive edge means he wins more often than you pay for. The lab tests the judge on his own, with no time-of-day or other checks, so expect its win rates to sit below Sam's own record. Use it to compare settings with each other.</p>
-        <p>Ignore gray cells, which don't have 30 calls yet. Your current setting shows as the gold cell, in the row marked ◀. If the <b>★</b> (the best edge with enough calls) sits somewhere else on your chart for a while, you can move <b>Window start</b> and <b>Min score</b> to it. Leave <b>Window end</b> at 14. Untick the lab again when you're done.</p>
-        <p class="tip">Earlier starts are cheaper but less accurate. Don't chase the highest win rate or the lowest price on their own. Edge is the number that matters.</p>
-      </li>
-      <li>
-        <h3>Leave the max entry price at 99¢</h3>
-        <p>In <b>4) Last Responder</b>, the go-to <b>Max entry price</b> is 99¢, which means off. If you want a price limit, set it a few cents above your cell's average price in the Tuning Lab. When a side costs more than your limit, Sam says WAIT instead of ENTER, in case the price comes back down before the judge's window closes.</p>
-        <p class="tip">Sam's prices are estimates from chart candles. What you actually pay is usually a little higher, so leave yourself room.</p>
-      </li>
-      <li>
-        <h3>Check the time-of-day gate</h3>
-        <p>In <b>2) Time of Day</b>, the go-to is <b>4-hour blocks</b>, a minimum hit rate of <b>85%</b>, 10 calls per block, <b>Both panels</b>, LEFT at <b>10 / 14 / 6</b> and RIGHT at <b>14 / 14 / 6</b>. Then look at the "Time of day" row in Sam's table. If it says <b>… learning</b> for most of the day, that block doesn't have enough past calls yet. Load more history, or make the blocks bigger (6 or 8 hours) so each one fills faster. The go-to <b>Timezone</b> is America/New_York. Change it to yours if you're elsewhere: it also decides when the day's record resets and when the sermon arrives.</p>
-        <p class="tip">Lowering the 85% gets you more calls, not better ones.</p>
-      </li>
-      <li>
-        <h3>Decide who else gets a vote</h3>
-        <p><b>First Responder must agree</b> (in 1) First Responder) and <b>Bitcoin must agree</b> (in 3) 15M Combo) are both <b>off</b> in the go-to settings. Switching one on makes Sam stricter and quieter. After you switch one on, watch his Bullets Dodged row. If most of the windows he skipped are "missed" winners rather than "dodged" losers, that voice is costing you more than it saves, so switch it back off.</p>
-      </li>
-      <li>
-        <h3>Match how your market settles</h3>
-        <p>Under <b>Model</b>, keep <b>Kalshi (1-min averages)</b> if you trade Kalshi's 15-minute crypto markets. Switch to <b>Candle open/close (classic)</b> if your market settles on the window's first open and last close.</p>
-      </li>
-      <li>
-        <h3>Watch him, then re-tune</h3>
-        <p>Every change rebuilds Sam's record from chart history, so his belt and edge reset to the new settings. Give him at least 20 calls before you trust a new setup, check the Tuning Lab again every few days, and if you change anything, delete your alerts and add them again.</p>
-      </li>
-    </ol>
-
-    <h3 class="tbl-title">Every go-to setting at a glance</h3>
-    <table class="set-table stack">
-      <tr><th>Setting</th><th>Go-to</th><th>What to do</th></tr>
-      <tr><td>Chart timeframe</td><td class="val">1 minute</td><td class="why">Required. On anything bigger, Sam won't run.</td></tr>
-      <tr><td>Symbol</td><td class="val">BTCUSD or ETHUSD</td><td class="why">ETH and other coins work too, but each chart builds its own record, so tune Sam again on every coin.</td></tr>
-      <tr><td>First Responder: window start / end / min score</td><td class="val">5 / 12 / 4</td><td class="why">Keep it. The scout only votes if you switch it on.</td></tr>
-      <tr class="must"><td>Last Responder: window start / min score</td><td class="val">10 / 6</td><td class="why"><b>Set.</b> The judge's trigger. Check it in the Tuning Lab now and then.</td></tr>
-      <tr><td>Last Responder: window end</td><td class="val">14</td><td class="why">Leave it. The Tuning Lab only tests windows that end at minute 14.</td></tr>
-      <tr><td>Max entry price</td><td class="val">99¢ (off)</td><td class="why">Keep it, or set a limit a few cents above your lab cell's average price.</td></tr>
-      <tr><td>Time of Day: minimum hit rate</td><td class="val">85%</td><td class="why">Keep it. Under this, Sam won't say ENTER.</td></tr>
-      <tr><td>Time of Day: min calls per block</td><td class="val">10</td><td class="why">Keep it, or raise it if you want more proof before a block counts.</td></tr>
-      <tr class="must"><td>Hours per time block</td><td class="val">4</td><td class="why"><b>Check.</b> Go to 6 or 8 if most blocks stay "learning".</td></tr>
-      <tr class="must"><td>Timezone</td><td class="val">America/New_York</td><td class="why"><b>Check.</b> Change it if you live somewhere else.</td></tr>
-      <tr><td>Which panels must pass</td><td class="val">Both panels</td><td class="why">Keep it. "Either panel" is looser.</td></tr>
-      <tr><td>LEFT panel: start / end / min score</td><td class="val">10 / 14 / 6</td><td class="why">Keep it. Matches the judge's window.</td></tr>
-      <tr><td>RIGHT panel: start / end / min score</td><td class="val">14 / 14 / 6</td><td class="why">Keep it. The last call minute only.</td></tr>
-      <tr><td>First Responder must agree</td><td class="val">Off</td><td class="why">Optional. Stricter and quieter when on.</td></tr>
-      <tr><td>Bitcoin must agree</td><td class="val">Off</td><td class="why">Optional. Stricter and quieter when on.</td></tr>
-      <tr><td>Flip average lookback</td><td class="val">7 days</td><td class="why">Keep it.</td></tr>
-      <tr><td>Too choppy if flips &gt; average ×</td><td class="val">1.5 (and 3+ flips)</td><td class="why">Leave it. Raise it only if Sam waits on almost every window.</td></tr>
-      <tr class="must"><td>Settlement model</td><td class="val">Kalshi</td><td class="why"><b>Check.</b> Classic if your market settles on open/close.</td></tr>
-      <tr><td>Volatility lookback / RSI length</td><td class="val">30 / 14</td><td class="why">Keep it.</td></tr>
-      <tr><td>BTC symbol</td><td class="val">COINBASE:BTCUSD</td><td class="why">Change it only if that feed is missing on your account.</td></tr>
-      <tr><td>Calls before a lab cell is trusted</td><td class="val">30</td><td class="why">Keep it. Fewer calls than this can be luck.</td></tr>
-      <tr><td>Table, labels, sermon, target line</td><td class="val">All on</td><td class="why">Display only. Turn off anything that crowds your chart.</td></tr>
-      <tr><td>Table position / text size</td><td class="val">Bottom right / Small</td><td class="why">Display only.</td></tr>
-      <tr><td>Show Tuning Lab</td><td class="val">Off</td><td class="why">Tick it when you want to check the judge's timing. It keeps counting while hidden.</td></tr>
-      <tr><td>Lab position</td><td class="val">Top right</td><td class="why">Display only.</td></tr>
-      <tr><td>Alerts</td><td class="val">ENTER UP + ENTER DOWN</td><td class="why">Add them after tuning. Free plans limit how many alerts you can have, so set these two first.</td></tr>
-    </table>
-
-    <div class="shot win sermon">
-      <div class="img"><img src="sermon.png" loading="lazy" decoding="async" alt="Example of Sensei Sam's end-of-day sermon on a TradingView chart" onerror="this.parentNode.textContent='Sermon screenshot coming soon'"></div>
-      <div class="cap"><b>Example: the End-of-Day Sermon</b><span>At midnight in your timezone, Sam sums up the day: his record, his belt, bullets dodged, and a parting word of wisdom.</span></div>
-    </div>
-
-    <div class="honest">
-      <p><b>Grasshopper's warning:</b> if you change anything from the go-to settings, change it for edge, not for more calls. A setting that looked great on last week's history can stop working, and a small number of calls can make anything look good. Re-check the Tuning Lab regularly, and watch his Black Belt record for a while before you trust any new setup.</p>
-    </div>
-  </div>
-</section>
-
-<!-- STUDENTS GUIDE -->
-<section id="students-guide">
-  <div class="wrap">
-    <div class="sec-head narrow">
-      <h2>Meet the students, one by one</h2>
-      <p class="lead">Sam is built from four indicators. Each one works on its own, too. Here's what each student does, when it speaks, and how to read its table. Their settings are starting points too: if you run one on its own, test a few values on your chart before you trust it.</p>
-    </div>
-
-    <div class="guide">
-
-      <details>
-        <summary>First, the scoring system three of them share</summary>
-        <div class="ans">
-          <p>First Responder, Last Responder and Time of Day all score the window the same way. On every tick they add up six votes into a score from <b>-7 to +7</b>. Plus means up, minus means down.</p>
-          <table class="set-table stack">
-            <tr><th>Vote</th><th>Points</th><th>What it asks</th></tr>
-            <tr><td>Distance</td><td class="val">up to ±2</td><td class="why">How far is price from the window's open, compared to how much it usually moves in the minutes that are left? Far ahead counts 2, a little ahead counts 1.</td></tr>
-            <tr><td>VWAP</td><td class="val">±1</td><td class="why">Is price above or below the average price traded since the window opened?</td></tr>
-            <tr><td>Momentum</td><td class="val">±1</td><td class="why">Is the fast moving average (5 bars) above or below the slower one (13 bars)?</td></tr>
-            <tr><td>Trend</td><td class="val">±1</td><td class="why">Is price above or below its 60-minute moving average?</td></tr>
-            <tr><td>RSI</td><td class="val">±1</td><td class="why">Is RSI above 55 (up) or below 45 (down)? In between counts 0.</td></tr>
-            <tr><td>Candles</td><td class="val">±1</td><td class="why">Have more 1-minute candles closed green or red in this window?</td></tr>
-          </table>
-          <p>The score becomes a grade: <b>A</b> for 6-7, <b>B</b> for 5, <b>C</b> for 4, <b>D</b> for 3. Anything below 3 is never a call.</p>
-          <h4>How the minutes are counted</h4>
-          <p>The indicators number the window's minutes from 1 to 15. "Minute 5" is the candle that starts at 4:00 on the stopwatch, and "minute 14" is the one that starts at 13:00. The last minute (14:00 to 14:59) is never a call minute.</p>
-          <h4>One call per window, locked</h4>
-          <p>When the score reaches the minimum inside the call window, the indicator calls UP or DOWN and locks it. It makes only one call per window, and the call doesn't change even if price turns around.</p>
-          <h4>How a call is graded</h4>
-          <p>At the close, an UP call wins if the window finished <b>at or above</b> its open, and a DOWN call wins if it finished <b>below</b>. That's the rule the indicators score themselves by. Check your exchange's rule for exact ties.</p>
-          <h4>The estimated entry price</h4>
-          <p>Each call shows a guess at what that side costs, in cents. It comes from a simple model: how far price is from the open, divided by how much it normally moves in the time that's left. It's a fair-value guess with no spread added, so you'll usually pay a little more.</p>
-          <div class="honest"><p><b>Live vs history:</b> live calls can fire on any tick in the middle of a candle. When you first load the chart, older windows are scored only on finished 1-minute candles. Historical stats are a close estimate, not an exact replay.</p></div>
-        </div>
-      </details>
-
-      <details>
-        <summary>First Responder: the scout</summary>
-        <div class="ans">
-          <p>First Responder makes the <b>early call</b>. It watches minutes <b>5 through 12</b> of each window, which is 4:00 to 11:59 on the stopwatch. The first time the score reaches the minimum, it calls the direction and locks it.</p>
-          <p>Early calls are usually cheaper, because the market hasn't decided yet. They're also less certain, which is why Sam treats the scout as a vote, not the final word.</p>
-          <h4>What you see on the chart</h4>
-          <ul>
-            <li>A thin line at the window's open price, which is the target the window is graded against.</li>
-            <li>A light background during the call window, which gets a little stronger once a call is made.</li>
-            <li>A cream call label on the candle where it fired, for example <code>First Responder  A  ▲ UP  (~62¢)</code>, with the grade, the direction and the estimated entry.</li>
-            <li>A result label under the window's last candle: <code>First Responder ✓</code> for a win or <code>✗</code> for a loss.</li>
-          </ul>
-          <h4>Reading the table (top left by default)</h4>
-          <table class="set-table">
-            <tr><th>Row</th><th>What it tells you</th></tr>
-            <tr><td>Win rate (all-time / 24h / 7d / today)</td><td>Wins out of settled calls. "Today" starts at midnight New York time. Green means 50% or better.</td></tr>
-            <tr><td>W - L</td><td>Total wins and losses.</td></tr>
-            <tr><td>No-call bars</td><td>Windows where the score never reached the minimum, so it stayed quiet.</td></tr>
-            <tr><td>Grade A / Grade B</td><td>Win rate for A and B calls on their own.</td></tr>
-            <tr><td>Streak / Last 5</td><td>The current run of wins (W) or losses (L), and the last five results.</td></tr>
-            <tr><td>Live / Call</td><td>The minute, the live score and grade, then the call, "waiting…" if it's inside the call window, or "—" if it's outside. Example: <code>min 7 | +5 | B → …</code></td></tr>
-            <tr><td>Next call wrong (after W3)</td><td>In its history, how often the call right after a streak like the current one lost. "Low sample" means fewer than 5 examples, so don't lean on it.</td></tr>
-            <tr><td>Baseline wrong (all calls)</td><td>The overall loss rate. Compare it to the row above to see if streaks really matter.</td></tr>
-            <tr><td>Wrong % after W / L streak</td><td>That same streak check for streaks of 1, 2, 3, 4 and 5 or more.</td></tr>
-            <tr><td>Avg est. entry (all calls)</td><td>The average estimated price of every call it has made.</td></tr>
-          </table>
-          <h4>Settings</h4>
-          <table class="set-table stack">
-            <tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
-            <tr><td>Call window starts / ends</td><td class="val">5 / 12</td><td class="why">The minutes it's allowed to call in.</td></tr>
-            <tr><td>Min score to make a call</td><td class="val">4</td><td class="why">4 allows A, B and C calls. Raise it to 5 or 6 for fewer but stronger calls.</td></tr>
-            <tr><td>Volatility lookback</td><td class="val">30 bars</td><td class="why">How many 1-minute bars it uses to judge normal movement.</td></tr>
-            <tr><td>RSI length</td><td class="val">14</td><td class="why">The RSI used for the RSI vote.</td></tr>
-          </table>
-          <p><b>Alerts:</b> "First Responder UP call" and "First Responder DOWN call".</p>
-        </div>
-      </details>
-
-      <details>
-        <summary>Last Responder: the final judge</summary>
-        <div class="ans">
-          <p>Last Responder makes the <b>late call</b>. It uses the same scoring as First Responder but watches minutes <b>10 through 14</b>, which is 9:00 to 13:59 on the stopwatch. By then less time is left for price to turn around, so the Distance vote gets stronger and calls come with more conviction. The trade-off is price: late calls usually cost more.</p>
-          <p>Inside Sensei Sam, the judge is the trigger. Sam gives no verdict until the Last Responder has spoken.</p>
-          <h4>What you see on the chart</h4>
-          <ul>
-            <li>The window's open price as a line.</li>
-            <li>A cream background during minutes 10-14, which turns green or red once a call is made.</li>
-            <li>A green or red call label, for example <code>Last Responder  B  ▼ DOWN  (~78¢)</code>.</li>
-            <li>A result label above the window's last candle: <code>✓ WIN</code> or <code>✗ LOSS</code>.</li>
-          </ul>
-          <h4>Reading the table (top right by default)</h4>
-          <table class="set-table">
-            <tr><th>Row</th><th>What it tells you</th></tr>
-            <tr><td>Win rate (all-time / 24h / 7d / today)</td><td>Same as First Responder. "Today" starts at midnight New York time.</td></tr>
-            <tr><td>W - L / No-call bars</td><td>Total record, and how many windows it stayed quiet.</td></tr>
-            <tr><td>By grade</td><td>Win rate and number of calls for A, B, C and D on one line, for example <code>A: 81% (42)</code>.</td></tr>
-            <tr><td>Streak / Last 5</td><td>The current run, and the last five results.</td></tr>
-            <tr><td>Live / Call</td><td>The minute, live score and grade, then the locked call or "waiting…".</td></tr>
-            <tr><td>Avg entry price</td><td>The average estimated cost of its calls, and how many calls that covers.</td></tr>
-            <tr><td>Next call wrong (after …)</td><td>How often the call after a streak like the current one lost, with a low-sample warning.</td></tr>
-            <tr><td>Baseline wrong (all calls)</td><td>The overall loss rate, for comparison.</td></tr>
-          </table>
-          <h4>Settings</h4>
-          <table class="set-table stack">
-            <tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
-            <tr><td>Call window starts / ends</td><td class="val">10 / 14</td><td class="why">The minutes it's allowed to call in.</td></tr>
-            <tr><td>Min score to make a call</td><td class="val">4</td><td class="why">4 allows A, B and C calls.</td></tr>
-            <tr><td>Volatility lookback / RSI length</td><td class="val">30 / 14</td><td class="why">Same as First Responder.</td></tr>
-          </table>
-          <p><b>Alerts:</b> "15m UP call" and "15m DOWN call". The messages read "Last Responder: UP call" and "Last Responder: DOWN call".</p>
-        </div>
-      </details>
-
-      <details>
-        <summary>Time of Day: the scrolls</summary>
-        <div class="ans">
-          <p>Time of Day doesn't give you a call to trade. It's a <b>scoreboard by hour</b>. It runs the same scoring in the background and records how its calls did in each part of the day, so you can see when the system has been sharp and when it hasn't.</p>
-          <p>It keeps two scoreboards side by side, so you can compare two entry styles:</p>
-          <ul>
-            <li><b>LEFT:</b> calls from minute 10 through 14 with a score of 6 or more (A grade only).</li>
-            <li><b>RIGHT:</b> calls in minute 14 only (13:00 to 13:59 on the stopwatch), also score 6 or more.</li>
-          </ul>
-          <p>Each call is filed under the time block it was made in. By default the day is split into six 4-hour blocks in New York time: 12a-4a, 4a-8a, 8a-12p, 12p-4p, 4p-8p and 8p-12a.</p>
-          <h4>Reading the tables</h4>
-          <table class="set-table">
-            <tr><th>Part</th><th>What it tells you</th></tr>
-            <tr><td>Title row</td><td>That side's settings, for example <code>LEFT min 10-14 score 6+</code>.</td></tr>
-            <tr><td>NOW row</td><td>The block you're in right now, with its record, win rate, average entry price and up/down split.</td></tr>
-            <tr><td>One row per block</td><td>The same numbers for every block. The current block is lightly highlighted.</td></tr>
-            <tr><td>Up/down split</td><td><code>▲ 9-1  ▼ 6-3</code> means UP calls went 9 wins and 1 loss, and DOWN calls went 6 and 3. This shows if one direction is carrying the record.</td></tr>
-            <tr><td>All day</td><td>That side's totals across every block.</td></tr>
-          </table>
-          <h4>The colors</h4>
-          <ul>
-            <li><b class="t-enter">Green</b>: 85% or better.</li>
-            <li><b class="t-dont">Red</b>: below 70%.</li>
-            <li>White: in between.</li>
-            <li>Gray: fewer than 10 calls in that block. Too few to judge yet.</li>
-          </ul>
-          <p>Sensei Sam uses the same idea. If this time of day hits under 85%, he won't say ENTER.</p>
-          <h4>On the chart</h4>
-          <p>Call labels read <code>L A ▲ UP</code> or <code>R A ▼ DOWN</code>. The RIGHT labels sit a bit farther from the candle so the two don't overlap. Results show above the window's last candle as <code>L ✓</code>, <code>R ✗</code>, and so on.</p>
-          <h4>Settings</h4>
-          <table class="set-table stack">
-            <tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
-            <tr><td>LEFT start / end / min score</td><td class="val">10 / 14 / 6</td><td class="why">The first entry style to track.</td></tr>
-            <tr><td>RIGHT start / end / min score</td><td class="val">14 / 14 / 6</td><td class="why">The second entry style to track.</td></tr>
-            <tr><td>Hours per time block</td><td class="val">4</td><td class="why">1, 2, 3, 4, 6, 8 or 12. Smaller blocks show more detail but fill up more slowly.</td></tr>
-            <tr><td>Timezone for time blocks</td><td class="val">New York</td><td class="why">The clock used to split the day.</td></tr>
-            <tr><td>Green at or above / Red below</td><td class="val">85% / 70%</td><td class="why">The color cutoffs.</td></tr>
-            <tr><td>Min calls before color shows</td><td class="val">10</td><td class="why">Blocks stay gray until they have this many calls.</td></tr>
-          </table>
-          <p><b>Alerts:</b> LEFT UP, LEFT DOWN, RIGHT UP and RIGHT DOWN calls.</p>
-          <div class="honest"><p><b>Patience:</b> the scoreboard is rebuilt from whatever chart history TradingView loads. More history means more calls in each block, and fairer numbers.</p></div>
-        </div>
-      </details>
-
-      <details>
-        <summary>15M Combo: the wind</summary>
-        <div class="ans">
-          <p>15M Combo makes no calls. It's the <b>dashboard</b> you watch during a window: where the window starts and ends, where Bitcoin is against its target, what each side should cost, and how choppy this hour usually is.</p>
-          <h4>What you see on the chart</h4>
-          <ul>
-            <li><b>Window lines:</b> a cream vertical line where the current 15-minute window starts and a green one where it ends. Turn on "Keep previous windows" to leave old ones on the chart.</li>
-            <li><b>BTC target:</b> Bitcoin's opening price for the window, drawn as a step line and a dashed line across the current window. It always reads Bitcoin, even if your chart shows another coin.</li>
-            <li><b>Stopwatch:</b> a big clock above the table that counts from 0:00 to 14:59, so you always know which minute you're in.</li>
-          </ul>
-          <h4>Reading the table</h4>
-          <table class="set-table">
-            <tr><th>Row</th><th>What it tells you</th></tr>
-            <tr><td>Coin</td><td>A BTC column, plus a second coin (SOL by default) you can change or hide.</td></tr>
-            <tr><td>Target</td><td>The coin's price at the start of the window.</td></tr>
-            <tr><td>Status</td><td><b class="t-enter">ABOVE ▲</b> or <b class="t-dont">BELOW ▼</b> the target right now. Exactly on the target counts as ABOVE.</td></tr>
-            <tr><td>Distance</td><td>How far from the target, in dollars and percent.</td></tr>
-            <tr><td>Time left</td><td>A countdown to the window's close.</td></tr>
-            <tr><td>Est ABOVE / Est BELOW</td><td>What each side is roughly worth in cents, based on distance, normal movement and the seconds left. The two always add up to 100¢.</td></tr>
-            <tr><td>Same side as ETH</td><td>Out of the last 100 finished windows, how often this coin finished in the same direction as Ethereum. A high number means they move together, so one can confirm the other.</td></tr>
-            <tr><td>Entry UP / Entry DOWN</td><td>What you can expect to pay for each side of <b>your chart's coin</b>: fair value plus a 2¢ cushion, rounded. The side that's ahead is highlighted.</td></tr>
-            <tr><td>Flips</td><td>How many times your chart's price has crossed the window's open so far. Lots of flips means a choppy window.</td></tr>
-            <tr><td>Avg flips / window</td><td>The average number of flips for windows that started in this same hour of the day over the last 7 days, and how many windows that covers. Example: <code>2.43 (28 windows)</code>.</td></tr>
-          </table>
-          <h4>Settings</h4>
-          <table class="set-table stack">
-            <tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
-            <tr><td>BTC symbol / ETH symbol</td><td class="val">Coinbase BTC / ETH</td><td class="why">The feeds used for the target and the same-side check.</td></tr>
-            <tr><td>Extra coin</td><td class="val">Coinbase SOL</td><td class="why">The second column. Change the symbol and label, or hide it.</td></tr>
-            <tr><td>Spread cushion</td><td class="val">2¢</td><td class="why">Added to fair value in the Entry rows. Set it to match what you actually end up paying.</td></tr>
-            <tr><td>Volatility multiplier</td><td class="val">1.0</td><td class="why">Raise it to make Est ABOVE/BELOW less extreme, lower it to make them more extreme.</td></tr>
-            <tr><td>Same-side lookback</td><td class="val">100 windows</td><td class="why">How many past windows the ETH comparison uses.</td></tr>
-            <tr><td>Flip average lookback</td><td class="val">7 days</td><td class="why">How far back the flip average looks.</td></tr>
-            <tr><td>Table text / stopwatch size</td><td class="val">Tiny / Huge</td><td class="why">Make it readable on your screen.</td></tr>
-          </table>
-          <div class="honest"><p><b>Good to know:</b> the stopwatch and countdown run on the real clock, so they only mean something on a live chart. Est ABOVE (for BTC) and Entry UP (for your chart's coin) use slightly different math, so on a BTC chart they can be a few cents apart even before the cushion. This indicator has no alerts.</p></div>
-        </div>
-      </details>
-
-    </div>
-  </div>
-</section>
-
-<!-- FAQ -->
-<section id="faq">
-  <div class="wrap faq-grid">
-    <div>
-      <h2>Questions for the sensei</h2>
-      <p>Something not covered here? <a href="#contact">Ask Gabe.</a></p>
-    </div>
-    <div>
-      <details>
-        <summary>Why do I have to set Sam up before I use him?</summary>
-        <div class="ans">
-          <p>Because his settings only help if they match the go-to setup, and they still need checking on your own chart. The best moment for the judge to speak, the price worth paying, and how fast each time block learns all change with the coin, the price feed and how much history your chart loads.</p>
-          <p>It takes a few minutes: match every input to the <a href="#settings">go-to settings</a>, then switch on the Tuning Lab now and then to check the judge's timing on your chart. Until you've done it, treat his calls as practice.</p>
-        </div>
-      </details>
-      <details>
-        <summary>What's "edge" in Sam's table and the Tuning Lab?</summary>
-        <div class="ans">
-          <p>Edge is win rate minus the average price paid, in cents per contract. If Sam wins 82% of the time and the side he picks costs about 76¢ on average, his edge is +6. A negative edge means you're paying more than his win rate is worth, even if the win rate looks high.</p>
-          <p>The prices are estimates from chart candles, not real quotes, and you'll usually pay a little more. Treat a small positive edge as roughly break-even.</p>
-        </div>
-      </details>
-      <details>
-        <summary>What's a 15-minute above/below market?</summary>
-        <div class="ans">
-          <p>It's a short-term yes/no contract on whether a price (like Bitcoin or Ethereum) will finish a 15-minute window above or below where it started. You buy a side, usually priced in cents, and it pays out if you're right when the window closes.</p>
-          <p>Sam's job is to tell you which side looks stronger, and whether that window is worth entering at all.</p>
-        </div>
-      </details>
-      <details>
-        <summary>Does Sam work on ETH, SOL, or other coins?</summary>
-        <div class="ans">
-          <p>Yes. Sam reads whatever symbol is on your chart, so put him on ETHUSD and he makes calls on Ethereum. His Bitcoin check always looks at Bitcoin, because Bitcoin usually leads the rest of crypto. You can change which Bitcoin feed he uses in his settings.</p>
-          <p>His time-of-day stats and Tuning Lab are tracked separately on each chart, so give him time to build a record on each new coin, and tune him again there. The best settings for Bitcoin usually aren't the best for Ethereum.</p>
-        </div>
-      </details>
-      <details>
-        <summary>Why only the 1-minute chart?</summary>
-        <div class="ans">
-          <p>Sam tracks exactly which minute of the 15-minute window you're in. The First Responder speaks in minutes 5-12, and the Last Responder in minutes 10-14 on the go-to settings. On a bigger timeframe he can't see inside the window, so he shows a message asking you to switch to 1 minute.</p>
-        </div>
-      </details>
-      <details>
-        <summary>Does Sam repaint?</summary>
-        <div class="ans">
-          <p>No. Sam only locks a call when a 1-minute candle closes, and once he says ENTER, that call stays for the rest of the window, even if price moves against him. Because he waits for the candle to close, his calls on past bars follow the same rule as his live calls.</p>
-          <p>One honest caveat: his prices and settlements are estimates built from chart candles, not real exchange quotes. Treat his record as a good estimate, and judge him mainly on how he does live.</p>
-        </div>
-      </details>
-      <details>
-        <summary>Does Sam place trades for me?</summary>
-        <div class="ans">
-          <p>No. Sam only shows signals on your chart and can send TradingView alerts. You decide whether to trade and you place every trade yourself.</p>
-        </div>
-      </details>
-      <details>
-        <summary>Do I need a paid TradingView plan?</summary>
-        <div class="ans">
-          <p>No, Sam works on a free account. Paid plans load more chart history, which gives Sam more past windows to learn from, so his stats fill in faster. Free plans also limit how many alerts you can set at once.</p>
-        </div>
-      </details>
-      <details>
-        <summary>Why does Sam say DON'T ENTER so often?</summary>
-        <div class="ans">
-          <p>That's the point. Most windows aren't worth trading. Sam only says ENTER when every voice that's switched on agrees, and his "bullets dodged" counter shows how many of those skipped trades would have lost.</p>
-          <p>If he says DON'T ENTER almost all day, look at the reason next to his verdict. "Still learning this hour" means the time block doesn't have 10 past calls yet. Load more chart history, or use bigger time blocks (see <a href="#settings">tuning</a>). Don't fix it by lowering the 85% minimum.</p>
-        </div>
-      </details>
-      <details>
-        <summary>Is this really free?</summary>
-        <div class="ans">
-          <p>Yes. No sign-up, no paywall, no catch. Copy the code, tune it, and use it.</p>
-        </div>
-      </details>
-    </div>
-  </div>
-</section>
-
-<!-- CONTACT GABE -->
-<section id="contact">
-  <div class="wrap letter">
-    <div>
-      <h2>Talk to the human behind Sam</h2>
-      <p class="lead">I built Sensei Sam because I had too many indicators and not enough discipline. Sam combines them into one call, holds me back when the signals don't line up, and keeps score on himself. Now I'm giving him away for free.</p>
-      <p class="sig">— Gabe</p>
-    </div>
-    <div class="reach">
-      <p style="margin-bottom:4px">Questions, bugs, ideas, or just want to share Sam's latest sermon? Email me:</p>
-      <span class="email" id="emailText">gabe.berns [at] gmail.com</span>
-      <div class="actions">
-        <a class="btn" id="emailBtn" href="#contact">Email Gabe</a>
-        <button class="btn ghost" id="copyEmail" type="button">Copy Email</button>
-      </div>
-      <p class="tip-line" id="tipLine" hidden>Sam is free and stays free. If he's helped you, you can <a id="tipLink" href="#" target="_blank" rel="noopener">tip the dojo ☕</a>. Completely optional.</p>
-      <div class="topics">
-        <span>Bug reports</span>
-        <span>Feature ideas</span>
-        <span>Setup help</span>
-        <span>Sam's best calls</span>
-      </div>
-    </div>
-  </div>
-</section>
-
+<main class="wrap">
+<style>
+main{padding-top:26px;padding-bottom:40px;min-height:60vh}
+.hero h2{max-width:18em}.steps{padding-left:1.2em;margin:10px 0 18px}.steps li{margin:6px 0}
+.wk{list-style:none;padding:0;margin:0}.wk li{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.wk time{display:grid;font-family:"Zen Maru Gothic",sans-serif;line-height:1.1}.wk time b{font-size:24px}.wk time span{color:var(--mut);font-size:14px}
+.wk strong{display:block;font-size:17px}.wk em{font-style:normal;font-weight:700;color:var(--mut);white-space:nowrap;font-size:14px}.wk li.big em{color:var(--mid)}
+.calm{font-size:18px;padding:18px 0}
+.ccard{display:grid;gap:4px;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:18px;font-weight:400;min-height:0;height:100%}
+.ccard:hover{border-color:var(--moss)}.cn{font:700 19px "Zen Maru Gothic",sans-serif}.cg{font:800 30px "Nunito Sans",sans-serif;display:flex;gap:8px;align-items:baseline}.cg small{font-size:14px;color:var(--mut);font-weight:600}.goal{color:var(--mut);font-size:14px}.ccard .pill{justify-self:start;margin-top:6px}
+.stats .stat{display:grid;gap:4px;margin:0}.stat .lbl{font-size:14px;font-weight:700;color:var(--mut)}.stat b{font:900 clamp(34px,6vw,48px) "Zen Maru Gothic",sans-serif;line-height:1}.stat b.sm{font-size:22px;line-height:1.2}
+.stat.ok{background:var(--okbg);border-color:transparent}.stat.ok b{color:var(--ok)}.stat.mid{background:var(--midbg);border-color:transparent}.stat.mid b{color:var(--mid)}.stat.hard{background:var(--badbg);border-color:transparent}.stat.hard b{color:var(--bad)}
+.warn{background:var(--midbg);padding:12px 16px;border-radius:14px}
+.sc{display:inline-flex;gap:6px;align-items:center;justify-content:flex-end}.sc input{width:76px;text-align:right}
+.wi{display:flex;gap:8px;align-items:center;min-width:150px}.wi output{font-weight:700;width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+input.n{width:96px;text-align:right}.x{min-width:44px;padding:0;justify-content:center}
+.drop{border:2px dashed var(--line);border-radius:16px;padding:18px;cursor:pointer;font-size:16px}.drop input{margin-top:10px;border:0;padding:0;min-height:0}
+.notes{margin:12px 0 0;padding-left:1.2em;color:var(--ok);font-weight:600}
+.rule{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.chk{display:flex;gap:10px;align-items:center;font-size:16px;font-weight:600;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{background:transparent;color:var(--moss);font-weight:700}.chip.on{background:var(--moss);color:light-dark(#fff,#0f1512)}
+.bc{margin:8px 0}.bc .chk{flex:1 1 220px}.bc input:not([type]){flex:0 1 180px}
+.buddy,.share{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}@media(min-width:860px){.buddy{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.share{grid-template-columns:minmax(0,1fr) minmax(0,380px);align-items:start}}
+.safe ul{padding-left:1.2em;margin:0}.safe li{margin:6px 0}
+.cvwrap img{width:100%;max-width:380px;border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.25);display:block;margin:14px auto}
+.big-q{font:700 22px "Zen Maru Gothic",sans-serif;margin:16px 0}
+.bar{height:14px;background:var(--line);border-radius:99px;overflow:hidden}.bar span{display:block;height:100%;background:var(--moss);border-radius:99px}
+button.link{background:none;border:0;color:var(--moss);padding:0;min-height:0;text-align:left;font-size:16px}
+.mini{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:baseline}.mini b{font:900 30px "Zen Maru Gothic",sans-serif}
+</style>
+<section class="view" id="v-week"></section>
+<section class="view" id="v-classes" hidden></section>
+<section class="view" id="v-class" hidden></section>
+<section class="view" id="v-edit" hidden></section>
+<section class="view" id="v-grades" hidden></section>
+<section class="view" id="v-gpa" hidden></section>
+<section class="view" id="v-buddies" hidden></section>
+<section class="view" id="v-share" hidden></section>
+<section class="view" id="v-recap" hidden></section>
 </main>
 
 <footer>
-  <div class="wrap">
-    <img src="logo.svg" alt="">
-    <p class="disclaimer">For educational purposes only. This is not financial advice. Sensei Sam is a character, not a financial advisor. Trading and event contracts involve risk, and you can lose money. Past win rates don't guarantee future results. Sensei Sam is not affiliated with or endorsed by TradingView, Kalshi, or any exchange.</p>
-    <p class="disclaimer">© <span id="yr"></span> Sensei Sam. <a href="#contact">Contact Gabe</a></p>
-  </div>
+<style>footer{border-top:1px solid var(--line);padding:24px 0 40px;font-size:15px}footer textarea{min-height:100px;margin:10px 0}</style>
+<div class="wrap">
+<p><b>Semester Zen</b> is free. Your classes and grades are saved in this browser, on this device. Copy a backup to move them to another device.</p>
+<div class="row"><button class="ghost" data-act="copyBk">Copy backup</button><button class="ghost" data-act="showRs">Restore backup</button><button class="danger" data-act="reset">Reset everything</button></div>
+<div id="rs" hidden><textarea id="rstxt" placeholder="Paste a backup here"></textarea><button data-act="restore">Restore</button></div>
+<p id="bkst" class="small mut" role="status"></p>
+</div>
 </footer>
 
 <script>
-  document.getElementById('yr').textContent = new Date().getFullYear();
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>'k'+Math.random().toString(36).slice(2,9);
+const KEY='semesterZen.v1';
+const PLUS=[['A',93,4],['A-',90,3.7],['B+',87,3.3],['B',83,3],['B-',80,2.7],['C+',77,2.3],['C',73,2],['C-',70,1.7],['D+',67,1.3],['D',60,1],['F',0,0]];
+const SIMPLE=[['A',90,4],['B',80,3],['C',70,2],['D',60,1],['F',0,0]];
+const scaleOf=c=>c.scale==='simple'?SIMPLE:PLUS;
+const letterOf=(c,p)=>(scaleOf(c).find(x=>p>=x[1]-1e-9)||['F'])[0];
+const ptsOf=(c,L)=>(scaleOf(c).find(x=>x[0]===L)||[0,0,0])[2];
+const goalPct=c=>(scaleOf(c).find(x=>x[0]===c.goal)||scaleOf(c)[0])[1];
+const LBL={ok:'Easy',mid:'Doable',hard:'Tough'};
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.classes))return s}catch(e){}return{classes:[],buddy:null,open:''}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let S=load(),D=null,G={cid:'',rows:null,text:''},W={},B=null,shareId='',arm=null;
+const cls=id=>S.classes.find(c=>c.id===id);
+const graded=it=>it.score!==null&&it.score!==''&&it.score!==undefined&&!isNaN(it.score);
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const toD=iso=>{const [y,m,d]=iso.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>ymd(new Date());
+const addDays=(iso,n)=>{const d=toD(iso);d.setDate(d.getDate()+n);return ymd(d)};
+const fmt=(iso,o)=>toD(iso).toLocaleDateString(undefined,o);
 
-  // Copies text. Uses the modern clipboard API when it's there, and falls back to
-  // the older "select and copy" method (needed on plain http or older browsers).
-  // If both fail, the text is left selected so the visitor can press Ctrl/Cmd+C.
-  function copyText(text, field) {
-    function legacy() {
-      var el = field;
-      if (!el) {
-        el = document.createElement('textarea');
-        el.value = text;
-        el.setAttribute('readonly', '');
-        el.style.position = 'fixed';
-        el.style.opacity = '0';
-        document.body.appendChild(el);
-      }
-      el.focus();
-      el.select();
-      el.setSelectionRange(0, text.length);
-      var ok = false;
-      try { ok = document.execCommand('copy'); } catch (e) {}
-      if (!field) document.body.removeChild(el);
-      return ok ? Promise.resolve() : Promise.reject();
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      return navigator.clipboard.writeText(text).catch(legacy);
-    }
-    return legacy();
+/* ---------- grade math ---------- */
+function catPct(c,cat,fill,ov){
+  let arr=[];
+  for(const it of c.items){
+    if(it.cat!==cat.id||it.extra)continue;
+    let p;
+    if(graded(it))p=+it.max>0?+it.score/+it.max:0;
+    else if(ov&&ov[it.id]!=null)p=ov[it.id]/100;
+    else if(fill!=null)p=fill;
+    else continue;
+    arr.push({p,m:+it.max||0,id:it.id});
   }
-
-  function flash(btn, msg, original, cls) {
-    btn.textContent = msg;
-    if (cls) btn.classList.add(cls);
-    setTimeout(function () { btn.textContent = original; if (cls) btn.classList.remove(cls); }, cls ? 2000 : 4000);
+  if(!arr.length)return null;
+  const r=c.rep;
+  if(r&&r.on&&r.cat===cat.id&&r.final){
+    const fi=c.items.find(i=>i.id===r.final);
+    if(fi){
+      const fp=graded(fi)?(+fi.max>0?fi.score/fi.max:0):(ov&&ov[fi.id]!=null?ov[fi.id]/100:fill);
+      const pool=arr.filter(x=>x.id!==fi.id);
+      if(fp!=null&&pool.length){const lo=pool.reduce((a,b)=>b.p<a.p?b:a);if(fp>lo.p)lo.p=fp}
+    }
   }
+  const d=Math.min(+cat.drop||0,arr.length-1);
+  if(d>0)arr=[...arr].sort((a,b)=>a.p-b.p).slice(d);
+  const m=arr.reduce((t,x)=>t+x.m,0);
+  return m?arr.reduce((t,x)=>t+x.p*x.m,0)/m:null;
+}
+const bonus=c=>c.items.filter(i=>i.extra&&graded(i)).reduce((t,i)=>t+ +i.score,0);
+function finalPct(c,fill,ov){
+  let tw=0,t=0;
+  for(const cat of c.cats){const p=catPct(c,cat,fill,ov);if(p==null)continue;tw+=+cat.w||0;t+=p*(+cat.w||0)}
+  return tw?t/tw*100+bonus(c):null;
+}
+function need(c){
+  const g=goalPct(c);
+  if(!c.cats.length)return{st:'no',t:'Add grade weights'};
+  if(!c.items.some(i=>!i.extra&&!graded(i))){const f=finalPct(c,null);return{st:f!=null&&f>=g-1e-9?'ok':'hard',done:true,t:f==null?'No grades yet':`Finished at ${f.toFixed(1)}%`}}
+  if(finalPct(c,0)>=g)return{st:'ok',n:0,t:'Goal locked in'};
+  if(!(finalPct(c,1.5)>=g))return{st:'hard',n:Infinity,t:'Out of reach. Try a new goal'};
+  let lo=0,hi=1.5;
+  for(let i=0;i<40;i++){const mid=(lo+hi)/2;finalPct(c,mid)>=g?hi=mid:lo=mid}
+  const n=hi*100;
+  return{st:n<=80?'ok':n<=90?'mid':'hard',n,t:n>100?`Need ${n.toFixed(0)}%. Try a new goal`:`Need ${n.toFixed(0)}% on what's left`};
+}
+function impact(c,it){
+  const cat=c.cats.find(x=>x.id===it.cat);if(!cat)return 0;
+  const tw=c.cats.reduce((t,x)=>t+(+x.w||0),0)||1;
+  const sm=c.items.filter(i=>i.cat===cat.id&&!i.extra).reduce((t,i)=>t+(+i.max||0),0)||1;
+  return cat.w/tw*(+it.max||0)/sm*100;
+}
+function gpa(kind){
+  let p=0,cr=0;
+  for(const c of S.classes){
+    const cred=+c.credits||0;let L;
+    if(kind==='goal')L=c.goal;else{const cur=finalPct(c,null);if(cur==null)continue;L=letterOf(c,cur)}
+    p+=ptsOf(c,L)*cred;cr+=cred;
+  }
+  return cr?p/cr:null;
+}
 
-  // Email is assembled here so spam bots scanning the page can't read it easily
-  var em = ['gabe.berns', 'gmail.com'].join('@');
-  document.getElementById('emailText').textContent = em;
-  document.getElementById('emailBtn').href = 'mailto:' + em + '?subject=' + encodeURIComponent('Sensei Sam');
-  var ce = document.getElementById('copyEmail');
-  ce.addEventListener('click', function () {
-    copyText(em).then(
-      function () { flash(ce, 'Copied!', 'Copy Email', 'done'); },
-      function () { flash(ce, 'Select the email above', 'Copy Email'); }
-    );
-  });
-
-  // ---------- The hero dial: one 15-minute window, sped up ----------
-  // Each loop the hand sweeps minutes 0-15. The scout's band lights up in
-  // minutes 5-12, the judge's in 10-14 (the go-to settings), and at
-  // minute 14 Sam stamps a verdict.
-  (function () {
-    var demo = [
-      { v: 'enter', seal: 'ENTER UP',    q: "My son, the sun has risen. This window is most definitely UP." },
-      { v: 'wait',  seal: 'WAIT',        q: "The tiger waits in the tall grass. So shall you. WAIT." },
-      { v: 'enter', seal: 'ENTER DOWN',  q: "The river flows downhill, young one, and so may this window. DOWN." },
-      { v: 'dont',  seal: "DON'T ENTER", q: "He who chases every window catches only regret. DO NOT ENTER." },
-      { v: 'enter', seal: 'ENTER UP',    q: "Young grasshopper, the bamboo bends upward. The signs point UP." },
-      { v: 'dont',  seal: "DON'T ENTER", q: "The path is unclear, young one. Keep your coins in your gi." },
-      { v: 'wait',  seal: 'WAIT',        q: "Haste is the enemy of the samurai. WAIT." },
-      { v: 'dont',  seal: "DON'T ENTER", q: "Not every battle must be fought, grasshopper." }
-    ];
-    var NS = 'http://www.w3.org/2000/svg', C = 200;
-    function pt(r, m) { var a = (m * 24 - 90) * Math.PI / 180; return [C + r * Math.cos(a), C + r * Math.sin(a)]; }
-    function arc(r, m0, m1) {
-      var a = pt(r, m0), b = pt(r, m1), large = (m1 - m0) * 24 > 180 ? 1 : 0;
-      return 'M' + a[0].toFixed(2) + ' ' + a[1].toFixed(2) + ' A' + r + ' ' + r + ' 0 ' + large + ' 1 ' + b[0].toFixed(2) + ' ' + b[1].toFixed(2);
+/* ---------- reading syllabi and grade pages ---------- */
+const MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+function findDate(line){
+  let m=line.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b(?:,?\s*(\d{4}))?/i),mo,d,y=null;
+  if(m){mo=MON[m[1].toLowerCase()];d=+m[2];if(m[3])y=+m[3]}
+  else if(m=line.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/)){mo=+m[1]-1;d=+m[2];if(m[3])y=+m[3]<100?2000+ +m[3]:+m[3];if(mo>11||d<1)return null}
+  else return null;
+  if(d>31)return null;
+  if(!y){const t=new Date();y=t.getFullYear();const diff=new Date(y,mo,d)-t;if(diff<-150*864e5)y++;else if(diff>215*864e5)y--}
+  return{iso:ymd(new Date(y,mo,d)),match:m[0]};
+}
+const KW=/exam|midterm|final|quiz|homework|\bhw\b|assignment|paper|essay|project|\blab\b|participation|attendance|discussion|presentation|reflection|journal|\btest\b|report|response/i;
+const stem=w=>{w=w.replace(/zzes$/,'z');return w.length>3&&w.endsWith('s')?w.slice(0,-1):w};
+const toks=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean).map(stem);
+function guessCat(name,cats){
+  const t=toks(name),syn=t.some(w=>/^(midterm|test|final)$/.test(w));
+  let best=null,bs=0;
+  for(const c of cats){
+    const ct=toks(c.name).filter(w=>w.length>2&&!/^(and|the|for)$/.test(w));
+    let s=ct.filter(w=>t.includes(w)).length;
+    if(!s&&syn&&ct.some(w=>/exam|test|midterm/.test(w)))s=.5;
+    if(s>bs){bs=s;best=c}
+  }
+  return best;
+}
+function parseSyllabus(text){
+  const lines=text.split(/\r?\n/).map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean);
+  const cats=[],items=[],notes=[];
+  const reW=/^[•*\-–\d.)\s]*([A-Za-z][A-Za-z0-9 &/,'()\-]{1,45}?)[\s.:\-–—(=|]*(\d{1,3}(?:\.\d+)?)\s*%/;
+  for(const l of lines){
+    const m=l.match(reW);if(!m)continue;
+    const name=m[1].replace(/[\s(,\-–—:|]+$/,'').trim(),w=+m[2];
+    if(w<=0||w>100||name.length<2)continue;
+    if(/^[A-DF][+-]?(\s|$)/.test(name))continue;
+    if(/^(grade|total|scale|points?|range)\b/i.test(name)&&!KW.test(name))continue;
+    if(/\b(late|deduct|penalt|reduc)/i.test(l))continue;
+    if(cats.some(c=>c.name.toLowerCase()===name.toLowerCase()))continue;
+    cats.push({id:uid(),name,w,drop:0});
+  }
+  for(const l of lines){
+    if(!/drop/i.test(l)||!/lowest/i.test(l))continue;
+    const c=guessCat(l,cats);if(!c||c.drop)continue;
+    const n=/\b(two|2)\b/i.test(l)?2:/\b(three|3)\b/i.test(l)?3:1;
+    c.drop=n;notes.push(`Lowest ${n>1?n+' scores':'score'} in ${c.name} dropped (found in the syllabus).`);
+  }
+  const rep=lines.some(l=>/final/i.test(l)&&/replace/i.test(l)&&/lowest|exam/i.test(l));
+  if(rep)notes.push('The final exam can replace your lowest exam. This is turned on below.');
+  if(lines.some(l=>/extra credit/i.test(l)))notes.push('Extra credit is mentioned. Add it as a Bonus assignment when you earn it.');
+  const DAY=/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tues?|wed|thu(?:rs?)?|fri|sat|sun)\b\.?,?/gi;
+  const seen=new Set();
+  for(const l of lines){
+    if(!KW.test(l))continue;
+    const d=findDate(l);if(!d)continue;
+    let name=l.replace(d.match,' ').replace(DAY,' ').replace(/\b(due|by|at|on)\b:?/gi,' ').replace(/\d{1,2}:\d{2}\s*(am|pm)?|\b\d{1,2}\s*(am|pm)\b/gi,' ')
+      .replace(/\s+/g,' ').replace(/^[\s\-–—:|•*,.()]+|[\s\-–—:|•*,(]+$/g,'').trim();
+    if(name.length<3||!/[a-z]{2}/i.test(name))continue;
+    name=name.slice(0,70);
+    const key=name.toLowerCase()+d.iso;if(seen.has(key))continue;seen.add(key);
+    const c=guessCat(name,cats);
+    items.push({id:uid(),name,cat:c?c.id:'',due:d.iso,max:100,score:null});
+  }
+  const sum=cats.reduce((t,c)=>t+c.w,0);
+  if(cats.length&&Math.abs(sum-100)>0.5)notes.push(`The weights found add up to ${+sum.toFixed(2)}%. Fix them below so they total 100%.`);
+  const tl=lines.find(l=>/\b[A-Z]{2,4}\s?-?\d{3}[A-Z]?\b/.test(l)&&l.length<90);
+  return{cats,items,notes,rep,title:tl?tl.slice(0,70):''};
+}
+function parseGrades(text){
+  const lines=text.split(/\r?\n/).map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean);
+  const out=[];let cand='';
+  const junk=/^(submitted|graded|late|missing|due|not submitted|view|feedback|scores?|points|grades?|status|out of|excused|turned in|click|show|hide|what-if|name|assignments?|item|category)\b/i;
+  const tot=/^(total|overall|weighted|final grade|current grade|running total)/i;
+  const reS=/(\d+(?:\.\d+)?)\s*(?:\/|out of)\s*(\d+(?:\.\d+)?)(?!\d)(?!\s*\/\s*\d)/i;
+  for(const l of lines){
+    if(/^-+\s*(\/\s*\d+)?$/.test(l)||/^-\s*\/\s*\d/.test(l)){cand='';continue}
+    const m=l.match(reS);
+    if(m&&+m[2]>0){
+      let before=l.slice(0,m.index).replace(/\b(score|grade|points)\b:?\s*$/i,'').replace(/[\s:|\-–]+$/,'').trim();
+      const name=before&&/[a-z]{2}/i.test(before)&&!junk.test(before)?before:cand;
+      if(name&&!tot.test(name))out.push({name:name.slice(0,70),s:+m[1],m:+m[2]});
+      cand='';continue;
     }
-    var ticks = document.getElementById('dialTicks');
-    for (var m = 0; m < 15; m++) {
-      var major = m % 5 === 0, p0 = pt(major ? 178 : 181, m), p1 = pt(192, m);
-      var ln = document.createElementNS(NS, 'line');
-      ln.setAttribute('x1', p0[0]); ln.setAttribute('y1', p0[1]); ln.setAttribute('x2', p1[0]); ln.setAttribute('y2', p1[1]);
-      ln.setAttribute('class', major ? 'tick major' : 'tick');
-      ticks.appendChild(ln);
-      if (major) {
-        var tp = pt(210, m), tx = document.createElementNS(NS, 'text');
-        tx.setAttribute('x', tp[0]); tx.setAttribute('y', tp[1]); tx.setAttribute('class', 'mnum'); tx.textContent = m;
-        ticks.appendChild(tx);
+    const p=l.match(/^(.*[a-z].*?)\s+(\d{1,3}(?:\.\d+)?)\s*%$/i);
+    if(p&&!junk.test(p[1])&&!tot.test(p[1])){out.push({name:p[1].slice(0,70),s:+p[2],m:100});cand='';continue}
+    if(!cand&&/[a-z]{2}/i.test(l)&&!junk.test(l)&&!findDate(l)&&l.length<90)cand=l;
+  }
+  return out;
+}
+function matchItem(c,name){
+  const low=name.toLowerCase().trim();
+  if(c.cats.some(x=>x.name.toLowerCase()===low))return'skip';
+  const a=toks(name),na=a.filter(w=>/^\d+$/.test(w)).join();
+  let best=null,bs=0;
+  for(const it of c.items){
+    const b=toks(it.name),nb=b.filter(w=>/^\d+$/.test(w)).join();
+    if(na!==nb&&(na||nb))continue;
+    const s=a.filter(w=>b.includes(w)).length/(a.length||1)-b.length*0.01;
+    if(s>bs){bs=s;best=it}
+  }
+  return best&&bs>=0.6?best.id:'new';
+}
+const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+async function fileText(f){
+  const n=f.name.toLowerCase();
+  if(n.endsWith('.txt'))return f.text();
+  const buf=await f.arrayBuffer();
+  if(n.endsWith('.pdf')){
+    if(!window.pdfjsLib){await loadScript(PDFJS+'pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js'}
+    const doc=await pdfjsLib.getDocument({data:buf}).promise;let out='';
+    for(let p=1;p<=doc.numPages;p++){
+      const tc=await (await doc.getPage(p)).getTextContent();let ly=null,le=null;
+      for(const it of tc.items){
+        if(!it.str)continue;
+        const x=it.transform[4],y=it.transform[5];
+        if(ly!=null&&Math.abs(y-ly)>2)out+='\n';else if(le!=null&&x-le>1)out+=' ';
+        out+=it.str;ly=y;le=x+(it.width||0);
       }
+      out+='\n';
     }
-    // Scout: minutes 5 through 12 (ends at 13). Judge: minutes 10 through 14 (ends at 15).
-    document.getElementById('bandScout').setAttribute('d', arc(152, 5, 13));
-    document.getElementById('bandJudge').setAttribute('d', arc(134, 10, 15));
-    // The scout's label runs along the bottom of the ring, so its path goes
-    // counter-clockwise to keep the words upright.
-    var a = pt(133, 13), b = pt(133, 5);
-    document.getElementById('bandScoutTxt').setAttribute('d', 'M' + a[0] + ' ' + a[1] + ' A133 133 0 1 0 ' + b[0] + ' ' + b[1]);
-    document.getElementById('bandJudgeTxt').setAttribute('d', arc(116, 10, 15));
+    return out;
+  }
+  if(n.endsWith('.docx')){
+    if(!window.mammoth)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js');
+    return(await mammoth.extractRawText({arrayBuffer:buf})).value;
+  }
+  throw new Error('type');
+}
 
-    var circ = 2 * Math.PI * 172;
-    var elapsed = document.getElementById('dialElapsed');
-    elapsed.style.strokeDasharray = circ;
-    var hand = document.getElementById('dialHand');
-    var seal = document.getElementById('dialSeal');
-    var q = document.getElementById('wisdom');
-    var status = document.getElementById('dialStatus');
-    var bs = document.getElementById('bandScout'), bj = document.getElementById('bandJudge');
-    var ls = document.getElementById('lblScout'), lj = document.getElementById('lblJudge');
+/* ---------- views ---------- */
+const V={};
+function route(){
+  let v=(location.hash||'#week').slice(1);if(!V[v])v='week';
+  $$('.view').forEach(x=>x.hidden=x.id!=='v-'+v);
+  const nv=v==='class'?'classes':v;
+  $$('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+nv));
+  V[v]();
+}
+function go(h){if(location.hash==='#'+h)route();else location.hash=h;window.scrollTo(0,0)}
+addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
 
-    function setMinute(min) {
-      hand.setAttribute('transform', 'rotate(' + (min * 24) + ' 200 200)');
-      elapsed.style.strokeDashoffset = circ * (1 - min / 15);
-      var scoutOn = min >= 5 && min < 13, judgeOn = min >= 10 && min < 15;
-      bs.classList.toggle('on', scoutOn); ls.classList.toggle('on', scoutOn);
-      bj.classList.toggle('on', judgeOn); lj.classList.toggle('on', judgeOn);
-    }
-    function showVerdict(d) {
-      seal.className = 'seal ' + d.v;
-      seal.textContent = d.seal;
-      void seal.offsetWidth; // restart the stamp animation
-      seal.classList.add('show');
-      q.classList.remove('listening');
-      q.textContent = d.q;
-      status.textContent = 'Minute 14: the judge has spoken.';
-    }
-    function statusFor(min) {
-      var w = Math.floor(min);
-      if (w < 5) return 'Minute ' + w + ': Sam is watching. No one has spoken yet.';
-      if (w < 10) return 'Minute ' + w + ': the scout is making an early call.';
-      return 'Minute ' + w + ': the scout and the judge are both speaking.';
-    }
+const emptyHTML=()=>`<div class="card hero"><h2>Plan your whole semester in a few minutes</h2>
+<ol class="steps"><li><b>Add each class.</b> Upload or paste the syllabus, and Semester Zen pulls out the grade weights and due dates.</li><li><b>Pick your goal grade.</b> See exactly what you need on everything that's left.</li><li><b>Paste your grades as they come in.</b> Copy your whole grades page and everything updates.</li></ol>
+<div class="row"><a class="btn" href="#edit" data-act="new">Add your first class</a><button class="ghost" data-act="sample">Try a sample class</button></div></div>`;
+const cardHTML=c=>{const cur=finalPct(c,null),n=need(c);return `<button class="ccard" data-act="open" data-id="${c.id}"><span class="cn">${esc(c.name)}</span><span class="cg">${cur==null?'—':cur.toFixed(1)+'%'}<small>${cur==null?'no grades yet':letterOf(c,cur)+' now'}</small></span><span class="goal">Goal: ${esc(c.goal)}</span><span class="pill ${n.st}">${esc(n.t)}${LBL[n.st]&&!n.done?' · '+LBL[n.st]:''}</span></button>`};
+const gpaMini=()=>{const a=gpa('goal'),b=gpa('now');return `<div class="card mini"><span class="mut">If you hit every goal</span><b>${a==null?'—':a.toFixed(2)}</b><span class="mut">On your grades now</span><b>${b==null?'—':b.toFixed(2)}</b><a href="#gpa">GPA details</a></div>`};
 
-    // Visitors who turned on "reduce motion" see one finished window, standing still.
-    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (calm) { setMinute(14.5); showVerdict(demo[0]); return; }
+V.week=()=>{
+  const el=$('#v-week');
+  if(!S.classes.length){el.innerHTML=emptyHTML();return}
+  const t=today(),end=addDays(t,7),rows=[];let waiting=0;
+  S.classes.forEach(c=>c.items.forEach(it=>{
+    if(it.extra||graded(it)||!it.due)return;
+    if(it.due<t){waiting++;return}
+    if(it.due<=end)rows.push({c,it,imp:impact(c,it)});
+  }));
+  rows.sort((a,b)=>a.it.due.localeCompare(b.it.due)||b.imp-a.imp);
+  el.innerHTML=`<h2>This week</h2><p class="mut">${fmt(t,{month:'long',day:'numeric'})} to ${fmt(end,{month:'long',day:'numeric'})}</p>
+  <div class="card">${rows.length?`<ol class="wk">${rows.map(r=>`<li class="${r.imp>=10?'big':''}"><time datetime="${r.it.due}"><b>${r.it.due===t?'Today':fmt(r.it.due,{weekday:'short'})}</b><span>${fmt(r.it.due,{month:'short',day:'numeric'})}</span></time><div><strong>${esc(r.it.name)}</strong><span class="mut small">${esc(r.c.name)}</span></div><em>${r.imp.toFixed(r.imp<1?1:0)}% of grade${r.imp>=10?' · big one':''}</em></li>`).join('')}</ol>`:`<p class="calm">Nothing due in the next 7 days. Breathe.</p>`}
+  ${waiting?`<p class="mut small">${waiting} past assignment${waiting>1?'s are':' is'} still waiting for a grade. <a href="#grades">Paste grades</a></p>`:''}</div>
+  <h3>Your classes</h3><div class="grid">${S.classes.map(cardHTML).join('')}</div>${gpaMini()}`;
+};
+V.classes=()=>{
+  const el=$('#v-classes');
+  el.innerHTML=`<div class="row between"><h2 style="margin:0">Classes</h2><a class="btn" href="#edit" data-act="new">+ Add class</a></div>`+(S.classes.length?`<div class="grid" style="margin-top:16px">${S.classes.map(cardHTML).join('')}</div>${gpaMini()}`:emptyHTML());
+};
+V.class=()=>{
+  const el=$('#v-class'),c=cls(S.open);
+  if(!c){el.innerHTML='<p>Pick a class first. <a href="#classes">All classes</a></p>';return}
+  const cur=finalPct(c,null),n=need(c);
+  if(W.id!==c.id)W={id:c.id,avg:Math.round(Math.min(100,Math.max(0,isFinite(n.n)?n.n:85))),ov:{}};
+  const tw=c.cats.reduce((t,x)=>t+(+x.w||0),0),left=c.items.some(i=>!i.extra&&!graded(i));
+  const opts=scaleOf(c).filter(x=>x[0]!=='F').map(x=>`<option ${x[0]===c.goal?'selected':''}>${x[0]}</option>`).join('');
+  el.innerHTML=`<a href="#classes" class="small">← All classes</a>
+  <div class="row between"><div><h2 style="margin:6px 0 2px">${esc(c.name)}</h2><p class="mut" style="margin:0">${esc(c.credits)} credits</p></div><div style="width:150px"><label for="goalSel">Goal grade</label><select id="goalSel">${opts}</select></div></div>
+  <div class="grid stats" style="margin-top:16px">
+   <div class="card stat"><span class="lbl">Current grade</span><b>${cur==null?'—':cur.toFixed(1)+'%'}</b><span class="mut">${cur==null?'No grades yet':letterOf(c,cur)+' right now'}</span></div>
+   <div class="card stat ${n.st}"><span class="lbl">To get ${esc(c.goal)} (${goalPct(c)}%)</span><b>${n.done?'Done':isFinite(n.n)?Math.max(0,n.n).toFixed(0)+'%':'—'}</b><span>${esc(n.t)}${LBL[n.st]&&!n.done?' · '+LBL[n.st]:''}</span></div>
+   ${left?`<div class="card stat"><span class="lbl">What if</span><b id="proj">—</b><span class="mut" id="projL"></span></div>`:''}
+  </div>
+  ${tw&&Math.abs(tw-100)>0.5?`<p class="warn">The grade weights add up to ${+tw.toFixed(2)}%, not 100%. <button class="link" data-act="editc">Fix the weights</button></p>`:''}
+  ${left?`<div class="card"><label for="avg">If I average <output id="avgo">${W.avg}%</output> on everything left</label><input type="range" id="avg" min="0" max="100" value="${W.avg}"><p class="mut small" style="margin:4px 0 0">Or drag a single assignment below to try a specific score.</p></div>`:''}
+  ${c.cats.map(cat=>catBlock(c,cat)).join('')}${extraBlock(c)}
+  <div class="row" style="margin:20px 0"><button data-act="pasteFor">Paste grades</button><button class="ghost" data-act="editc">Edit syllabus</button><button class="danger" data-act="delc">Delete class</button></div>`;
+  if(left)updProj(c);
+};
+function catBlock(c,cat){
+  const its=c.items.filter(i=>i.cat===cat.id&&!i.extra).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')),p=catPct(c,cat,null);
+  return `<div class="card"><div class="row between"><h3 style="margin:0">${esc(cat.name)}</h3><span class="mut small">${esc(cat.w)}% of grade${cat.drop?` · lowest ${cat.drop} dropped`:''} · ${p==null?'no grades yet':(p*100).toFixed(1)+'% so far'}</span></div>
+  <table class="stack"><thead><tr><th>Assignment</th><th>Due</th><th class="num">Score</th><th>What if</th></tr></thead><tbody>${its.map(it=>{
+    const g=graded(it),v=W.ov[it.id]??W.avg;
+    return `<tr><td>${esc(it.name)}</td><td class="nowrap">${it.due?fmt(it.due,{month:'short',day:'numeric'}):''}</td><td class="num"><span class="sc"><input inputmode="decimal" data-sc="${it.id}" value="${g?esc(it.score):''}" placeholder="—" aria-label="Score for ${esc(it.name)}"> / ${esc(it.max)}</span></td><td>${g?`<span class="mut small">${(+it.max>0?it.score/it.max*100:0).toFixed(0)}%</span>`:`<span class="wi"><input type="range" min="0" max="100" value="${v}" data-wi="${it.id}" aria-label="What-if score for ${esc(it.name)}"><output>${v}%</output></span>`}</td></tr>`}).join('')}</tbody></table></div>`;
+}
+function extraBlock(c){
+  const ex=c.items.filter(i=>i.extra);if(!ex.length)return'';
+  return `<div class="card"><h3 style="margin:0 0 6px">Extra credit</h3><p class="mut small">Each score here adds that many percentage points to your final grade.</p><table class="stack"><thead><tr><th>Bonus</th><th class="num">Points added</th></tr></thead><tbody>${ex.map(it=>`<tr><td>${esc(it.name)}</td><td class="num"><span class="sc"><input inputmode="decimal" data-sc="${it.id}" value="${graded(it)?esc(it.score):''}" placeholder="—" aria-label="Bonus points for ${esc(it.name)}"></span></td></tr>`).join('')}</tbody></table></div>`;
+}
+function updProj(c){
+  const p=$('#proj');if(!p||!c)return;
+  const f=finalPct(c,W.avg/100,W.ov);
+  p.textContent=f==null?'—':f.toFixed(1)+'%';
+  $('#projL').textContent=f==null?'':`${letterOf(c,f)} final · ${f>=goalPct(c)-1e-9?'goal reached':'below your goal'}`;
+}
 
-    var SWEEP = 10500, HOLD = 3200, i = 0, start = null, stamped = false, lastW = -1;
-    function frame(ts) {
-      if (start === null) start = ts;
-      var t = ts - start;
-      if (t > SWEEP + HOLD) { start = ts; t = 0; stamped = false; i = (i + 1) % demo.length; }
-      var min = Math.min(15, (t / SWEEP) * 15);
-      setMinute(min);
-      if (min < 14) {
-        if (seal.classList.contains('show')) { seal.classList.remove('show'); q.classList.add('listening'); q.textContent = 'Sam is listening.'; }
-        var w = Math.floor(min);
-        if (w !== lastW) { status.textContent = statusFor(min); lastW = w; }
-      } else if (!stamped) { stamped = true; lastW = -1; showVerdict(demo[i]); }
-      if (onScreen) requestAnimationFrame(frame); else running = false;
-    }
-    // Only animate while the dial is on screen (saves battery on phones).
-    var onScreen = true, running = false;
-    function run() { if (running) return; running = true; start = null; stamped = false; requestAnimationFrame(frame); }
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (es) { onScreen = es[0].isIntersecting; if (onScreen && started) run(); }).observe(document.getElementById('dial'));
-    }
-    var started = false;
-    // Open on a finished window so the first thing visitors see is a verdict.
-    setMinute(14.5); showVerdict(demo[0]);
-    setTimeout(function () { i = 1; started = true; if (onScreen) run(); }, 3500);
-  })();
+function newDraft(){return{id:uid(),name:'',credits:3,scale:'plus',goal:'A',cats:[],items:[],rep:{on:false,final:'',cat:''},notes:[],text:'',isNew:true}}
+V.edit=()=>{
+  if(!D)D=newDraft();
+  const el=$('#v-edit'),sum=D.cats.reduce((t,x)=>t+(parseFloat(x.w)||0),0);
+  const sc=(D.scale==='simple'?SIMPLE:PLUS).filter(x=>x[0]!=='F');
+  const catOpts=sel=>`<option value="">Pick…</option>`+D.cats.map(c=>`<option value="${c.id}" ${c.id===sel?'selected':''}>${esc(c.name||'Untitled')}</option>`).join('');
+  const itemOpts=sel=>`<option value="">Pick…</option>`+D.items.map(i=>`<option value="${i.id}" ${i.id===sel?'selected':''}>${esc(i.name||'Untitled')}</option>`).join('');
+  el.innerHTML=`<h2>${D.isNew?'Add a class':'Edit class'}</h2>
+  <div class="card"><div class="grid">
+   <div><label for="dn">Class name</label><input id="dn" data-k="d|name" value="${esc(D.name)}" placeholder="PSYC 225 Social Psychology"></div>
+   <div><label for="dc">Credits</label><input id="dc" inputmode="decimal" data-k="d|credits" value="${esc(D.credits)}"></div>
+   <div><label for="ds">Grading scale</label><select id="ds" data-k="d|scale"><option value="plus" ${D.scale!=='simple'?'selected':''}>A 93, A- 90, B+ 87…</option><option value="simple" ${D.scale==='simple'?'selected':''}>A 90, B 80, C 70…</option></select></div>
+   <div><label for="dg">Goal grade</label><select id="dg" data-k="d|goal">${sc.map(x=>`<option ${x[0]===D.goal?'selected':''}>${x[0]}</option>`).join('')}</select></div>
+  </div></div>
+  <div class="card"><h3 style="margin-top:0">Syllabus</h3><p class="mut">Upload the syllabus or paste its text. Semester Zen pulls out the grade weights and due dates, then you check them below.</p>
+   <label class="drop" for="sylfile">Choose a file <span class="mut">(PDF, Word .docx, or .txt)</span><input type="file" id="sylfile" accept=".pdf,.docx,.txt"></label>
+   <label for="syltxt" style="margin-top:14px">Or paste the syllabus text</label><textarea id="syltxt" data-k="d|text" placeholder="Paste the whole syllabus here…">${esc(D.text)}</textarea>
+   <div class="row" style="margin-top:10px"><button data-act="readSyl">Read syllabus</button><span id="sylst" class="mut small" role="status"></span></div>
+   ${D.notes.length?`<ul class="notes">${D.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}</div>
+  <div class="card"><div class="row between"><h3 style="margin:0">Grade weights</h3><span id="wsum" class="${Math.abs(sum-100)>0.5?'bad':'okc'}">Total ${+sum.toFixed(2)}%</span></div>
+   <table class="stack"><thead><tr><th>Category</th><th class="num">Weight %</th><th class="num">Drop lowest</th><th></th></tr></thead><tbody>${D.cats.map(c=>`<tr><td><input data-k="c|${c.id}|name" value="${esc(c.name)}" placeholder="Exams" aria-label="Category name"></td><td class="num"><input class="n" inputmode="decimal" data-k="c|${c.id}|w" value="${esc(c.w)}" aria-label="Weight percent"></td><td class="num"><input class="n" inputmode="numeric" data-k="c|${c.id}|drop" value="${esc(c.drop||0)}" aria-label="How many lowest scores are dropped"></td><td><button class="ghost x" data-act="rmCat" data-id="${c.id}" aria-label="Remove category">✕</button></td></tr>`).join('')}</tbody></table>
+   <button class="ghost" data-act="addCat" style="margin-top:10px">+ Add category</button>
+   <div class="rule"><label class="chk"><input type="checkbox" data-k="r|on" ${D.rep.on?'checked':''}> The final exam replaces my lowest exam if it's higher</label>
+   ${D.rep.on?`<div class="grid" style="margin-top:10px"><div><label>Final exam</label><select data-k="r|final">${itemOpts(D.rep.final)}</select></div><div><label>Exam category</label><select data-k="r|cat">${catOpts(D.rep.cat)}</select></div></div>`:''}</div></div>
+  <div class="card"><h3 style="margin-top:0">Assignments</h3><p class="mut small">Leave points at 100 until real grades come in. Tick Bonus for extra credit. Its score counts as percentage points added to your final grade.</p>
+   <table class="stack"><thead><tr><th>Assignment</th><th>Category</th><th>Due</th><th class="num">Points</th><th>Bonus</th><th></th></tr></thead><tbody>${D.items.map(i=>`<tr><td><input data-k="i|${i.id}|name" value="${esc(i.name)}" aria-label="Assignment name"></td><td><select data-k="i|${i.id}|cat" aria-label="Category">${catOpts(i.cat)}</select></td><td><input type="date" data-k="i|${i.id}|due" value="${esc(i.due||'')}" aria-label="Due date"></td><td class="num"><input class="n" inputmode="decimal" data-k="i|${i.id}|max" value="${esc(i.max)}" aria-label="Points possible"></td><td><input type="checkbox" data-k="i|${i.id}|extra" ${i.extra?'checked':''} aria-label="Extra credit"></td><td><button class="ghost x" data-act="rmItem" data-id="${i.id}" aria-label="Remove assignment">✕</button></td></tr>`).join('')}</tbody></table>
+   <button class="ghost" data-act="addItem" style="margin-top:10px">+ Add assignment</button></div>
+  <div class="row" style="margin:20px 0"><button data-act="saveD">Save class</button><button class="ghost" data-act="cancelD">Cancel</button><span id="dErr" class="bad small" role="alert"></span></div>`;
+};
+function edIn(t){
+  if(!D)return;
+  const [k,a,b]=t.dataset.k.split('|'),v=t.type==='checkbox'?t.checked:t.value;
+  if(k==='d'){D[a]=v;if(a==='scale'){if(!(v==='simple'?SIMPLE:PLUS).some(x=>x[0]===D.goal))D.goal='A';V.edit()}}
+  else if(k==='r'){D.rep[a]=v;if(a==='on')V.edit()}
+  else if(k==='c'){
+    const c=D.cats.find(x=>x.id===a);if(!c)return;c[b]=v;
+    if(b==='name')$$(`#v-edit option[value="${a}"]`).forEach(o=>o.textContent=v||'Untitled');
+    if(b==='w'){const s=D.cats.reduce((t,x)=>t+(parseFloat(x.w)||0),0),e=$('#wsum');e.textContent=`Total ${+s.toFixed(2)}%`;e.className=Math.abs(s-100)>0.5?'bad':'okc'}
+  }else if(k==='i'){
+    const i=D.items.find(x=>x.id===a);if(!i)return;i[b]=v;
+    if(b==='name')$$(`#v-edit option[value="${a}"]`).forEach(o=>o.textContent=v||'Untitled');
+  }
+}
 
-  // Each copy button stays off until its code has actually loaded,
-  // so nobody copies "Loading code…" into TradingView by accident.
-  document.querySelectorAll('.ind').forEach(function (box) {
-    var ta = box.querySelector('textarea[data-src]');
-    var btn = box.querySelector('.copy');
-    if (!ta || !btn) return;
-    var original = btn.textContent;
-    btn.disabled = true;
+V.grades=()=>{
+  const el=$('#v-grades');
+  if(!S.classes.length){el.innerHTML=`<h2>Paste grades</h2><p>Add a class first. <a href="#edit" data-act="new">Add a class</a></p>`;return}
+  if(!cls(G.cid))G.cid=S.open&&cls(S.open)?S.open:S.classes[0].id;
+  el.innerHTML=`<h2>Paste your grades</h2><p class="mut" style="max-width:44em">Open your grades page on Blackboard, Canvas, or wherever your class lives. Select everything (Ctrl or ⌘ + A), copy, and paste it here. Semester Zen finds the scores and matches them to your assignments.</p>
+  <div class="card"><label for="gcls">Class</label><select id="gcls">${S.classes.map(c=>`<option value="${c.id}" ${c.id===G.cid?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+  <label for="gtxt" style="margin-top:14px">Grades page</label><textarea id="gtxt" placeholder="Exam 1    42 / 50&#10;Quiz 3    9/10&#10;Reflection paper    88%">${esc(G.text)}</textarea>
+  <div class="row" style="margin-top:10px"><button data-act="readG">Find my scores</button></div></div>${G.rows?reviewG():''}`;
+};
+function reviewG(){
+  const c=cls(G.cid);
+  if(!G.rows.length)return `<p class="warn">No scores found. Make sure the paste has numbers like 42/50, 42 out of 50, or 88%.</p>`;
+  const opts=sel=>c.items.map(i=>`<option value="${i.id}" ${i.id===sel?'selected':''}>${esc(i.name)}</option>`).join('')+`<option value="new" ${sel==='new'?'selected':''}>+ Add as a new assignment</option><option value="skip" ${sel==='skip'?'selected':''}>Skip</option>`;
+  return `<div class="card"><h3 style="margin-top:0">Check the matches</h3><table class="stack"><thead><tr><th>Found</th><th class="num">Score</th><th>Goes to</th></tr></thead><tbody>${G.rows.map((r,ix)=>`<tr><td>${esc(r.name)}</td><td class="num">${esc(r.s)} / ${esc(r.m)}</td><td><select data-gr="${ix}" aria-label="Which assignment this score belongs to">${opts(r.to)}</select></td></tr>`).join('')}</tbody></table><div class="row" style="margin-top:12px"><button data-act="applyG">Update my grades</button></div></div>`;
+}
 
-    fetch(ta.getAttribute('data-src'), { cache: 'no-cache' })
-      .then(function (r) { if (!r.ok) throw new Error(); return r.text(); })
-      .then(function (txt) {
-        ta.value = txt; btn.disabled = false;
-        // show the version written in the code, e.g. string VERSION = "v2.2"
-        var v = txt.match(/string\s+VERSION\s*=\s*"([^"]+)"/), tag = box.querySelector('.ver');
-        if (v && tag) tag.textContent = v[1];
-      })
-      .catch(function () { ta.value = '// Could not load this code. Refresh the page and try again.'; });
+V.gpa=()=>{
+  const el=$('#v-gpa');
+  if(!S.classes.length){el.innerHTML=`<h2>GPA projection</h2><p>Add your classes to see your projected GPA. <a href="#edit" data-act="new">Add a class</a></p>`;return}
+  const a=gpa('goal'),b=gpa('now');
+  el.innerHTML=`<h2>GPA projection</h2><div class="grid stats"><div class="card stat"><span class="lbl">If you hit every goal</span><b>${a==null?'—':a.toFixed(2)}</b><span class="mut">semester GPA</span></div><div class="card stat"><span class="lbl">On your grades right now</span><b>${b==null?'—':b.toFixed(2)}</b><span class="mut">${b==null?'No grades yet':'semester GPA'}</span></div></div>
+  <div class="card"><table class="stack"><thead><tr><th>Class</th><th class="num">Credits</th><th>Goal</th><th>Now</th><th>What it takes</th></tr></thead><tbody>${S.classes.map(c=>{const cur=finalPct(c,null),n=need(c);return `<tr><td><button class="link" data-act="open" data-id="${c.id}">${esc(c.name)}</button></td><td class="num">${esc(c.credits)}</td><td>${esc(c.goal)}</td><td>${cur==null?'—':`${letterOf(c,cur)} (${cur.toFixed(1)}%)`}</td><td><span class="pill ${n.st}">${esc(n.t)}</span></td></tr>`}).join('')}</tbody></table>
+  <p class="mut small">Uses a 4.0 scale: A 4.0, A- 3.7, B+ 3.3, B 3.0 and so on. Your school's scale may differ slightly.</p></div>`;
+};
 
-    btn.addEventListener('click', function () {
-      copyText(ta.value, ta).then(
-        function () { flash(btn, 'Copied! Hai!', original, 'done'); },
-        function () { ta.focus(); ta.select(); flash(btn, 'Press Ctrl+C (Cmd+C on Mac)', original); }
-      );
-    });
+const STYLES=['Quiet study','Talk it out','Flashcards','Practice problems','Group review'],TIMES=['Mornings','Afternoons','Evenings','Weekends'],MODES=['In person','Online','Either'];
+V.buddies=()=>{
+  const el=$('#v-buddies');
+  if(!B)B=JSON.parse(JSON.stringify(S.buddy||{name:'',email:'',classes:{},style:[],times:[],mode:'Either',bio:''}));
+  const chips=(k,arr)=>arr.map(x=>`<button type="button" class="chip${B[k].includes(x)?' on':''}" data-act="chip" data-ck="${k}" data-v="${esc(x)}" aria-pressed="${B[k].includes(x)}">${esc(x)}</button>`).join('');
+  el.innerHTML=`<h2>Study buddies</h2><p class="mut">Find classmates in your section who study the way you do.</p>
+  <div class="buddy"><div class="card"><h3 style="margin-top:0">${S.buddy?'Your profile':'Make your profile'}</h3>
+   <div class="grid"><div><label for="bn">First name</label><input id="bn" data-b="name" value="${esc(B.name)}" autocomplete="given-name"></div><div><label for="be">School email</label><input id="be" type="email" data-b="email" value="${esc(B.email)}" placeholder="you@school.edu"></div></div>
+   <label style="margin-top:16px">Classes</label>${S.classes.length?S.classes.map(c=>`<div class="row bc"><label class="chk"><input type="checkbox" data-bc="${c.id}" ${c.id in B.classes?'checked':''}> ${esc(c.name)}</label><input data-bs="${c.id}" value="${esc(B.classes[c.id]||'')}" placeholder="Section, e.g. 002" aria-label="Section for ${esc(c.name)}"></div>`).join(''):`<p class="mut small">Add your classes first so you can be matched by class and section.</p>`}
+   <label style="margin-top:16px">How you like to study</label><div class="chips">${chips('style',STYLES)}</div>
+   <label style="margin-top:16px">When you're free</label><div class="chips">${chips('times',TIMES)}</div>
+   <label style="margin-top:16px">Where</label><div class="chips">${MODES.map(x=>`<button type="button" class="chip${B.mode===x?' on':''}" data-act="mode" data-v="${x}" aria-pressed="${B.mode===x}">${x}</button>`).join('')}</div>
+   <label for="bb" style="margin-top:16px">Short intro <span class="mut">(optional)</span></label><textarea id="bb" data-b="bio" maxlength="240" style="min-height:90px" placeholder="Psych major. I like quizzing each other before exams.">${esc(B.bio)}</textarea>
+   <div class="row" style="margin-top:12px"><button data-act="saveB">Save profile</button><span id="bst" class="small" role="status"></span></div></div>
+  <div><div class="card"><h3 style="margin-top:0">Your matches</h3><p>Matching turns on when Semester Zen accounts launch. ${S.buddy?'Your profile is saved and ready, so you will be matched the day it opens.':'Save your profile now and you will be ready the day it opens.'}</p><p class="mut small">You'll be matched with people in the same class and section first, then by study style and free time.</p></div>
+  <div class="card safe"><h3 style="margin-top:0">Built for safety</h3><ul><li>Only verified school (.edu) emails can join.</li><li>Phone numbers and last names are never shown.</li><li>You chat inside Semester Zen before sharing anything else.</li><li>Every profile has Report and Block buttons.</li><li>Meet somewhere public on campus first, like the library.</li></ul></div></div></div>`;
+};
+
+function shareMsg(c){
+  const n=need(c),cur=finalPct(c,null),an=/^[AF]/.test(c.goal)?'an':'a';
+  if(n.done&&cur!=null)return{top:'I finished with',big:letterOf(c,cur),sub:`in ${c.name}`};
+  if(n.n===0)return{top:`My ${c.goal} is`,big:'locked',sub:`in ${c.name}`};
+  if(!isFinite(n.n))return{top:'Comeback mode',big:c.goal,sub:`in ${c.name}`};
+  return{top:'I need',big:Math.max(0,n.n).toFixed(0)+'%',sub:`on what's left in ${c.name} to get ${an} ${c.goal}`};
+}
+V.share=()=>{
+  const el=$('#v-share');
+  if(!S.classes.length){el.innerHTML=`<h2>Share your goal</h2><p>Add a class to make a share card. <a href="#edit" data-act="new">Add a class</a></p>`;return}
+  if(!cls(shareId))shareId=S.classes[0].id;
+  el.innerHTML=`<h2>Share your goal</h2><p class="mut">Make a clean card for your story and let your friends follow along.</p>
+  <div class="share"><div class="card"><label for="shc">Class</label><select id="shc">${S.classes.map(c=>`<option value="${c.id}" ${c.id===shareId?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+  <p id="shtxt" class="big-q"></p><div class="row"><a class="btn" id="shdl" download="semester-zen.png" href="#">Save image</a><button class="ghost" data-act="copyShare">Copy text</button></div>
+  <p class="mut small" id="shst" role="status">On a phone, you can also press and hold the image to save it.</p></div>
+  <div class="cvwrap"><img id="shimg" alt="Share card preview"></div></div>`;
+  drawShare();
+};
+function fitFont(x,txt,max,size,w){do{x.font=`900 ${size}px "Zen Maru Gothic",sans-serif`;size-=8}while(x.measureText(txt).width>max&&size>60)}
+function wrapText(x,txt,X,Y,max,lh,maxLines){
+  const words=txt.split(' ');let line='',n=0;
+  for(let i=0;i<words.length;i++){
+    const test=line?line+' '+words[i]:words[i];
+    if(x.measureText(test).width>max&&line){x.fillText(line,X,Y+n*lh);n++;line=words[i];if(n===maxLines-1){line=words.slice(i).join(' ');while(x.measureText(line+'…').width>max&&line.length)line=line.slice(0,-1);if(i<words.length-1||x.measureText(words.slice(i).join(' ')).width>max)line+='…';break}}
+    else line=test;
+  }
+  x.fillText(line,X,Y+n*lh);
+}
+async function drawShare(){
+  const c=cls(shareId);if(!c)return;
+  const m=shareMsg(c),cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const x=cv.getContext('2d');
+  try{await document.fonts.ready}catch(e){}
+  const g=x.createLinearGradient(0,0,0,1350);g.addColorStop(0,'#3e5e4d');g.addColorStop(1,'#1d2f26');x.fillStyle=g;x.fillRect(0,0,1080,1350);
+  x.strokeStyle='rgba(255,255,255,.09)';x.lineWidth=3;
+  for(let r=110;r<1300;r+=44){x.beginPath();x.ellipse(820,290,r,r*.6,0,0,Math.PI*2);x.stroke()}
+  x.fillStyle='rgba(0,0,0,.28)';x.beginPath();x.ellipse(830,330,96,38,0,0,Math.PI*2);x.fill();
+  x.fillStyle='#93ab9c';x.beginPath();x.ellipse(820,290,100,62,0,0,Math.PI*2);x.fill();
+  x.fillStyle='rgba(255,255,255,.32)';x.beginPath();x.ellipse(792,268,48,18,-.2,0,Math.PI*2);x.fill();
+  x.fillStyle='#eaf1ec';x.font='700 76px "Zen Maru Gothic",sans-serif';x.fillText(m.top,90,640);
+  fitFont(x,m.big,900,260);x.fillText(m.big,84,900);
+  x.font='700 54px "Nunito Sans",sans-serif';wrapText(x,m.sub,90,1010,900,68,3);
+  x.fillStyle='#b8ccbf';x.font='700 46px "Zen Maru Gothic",sans-serif';x.fillText('Semester Zen',90,1250);
+  x.font='600 34px "Nunito Sans",sans-serif';x.fillText('one calm week at a time',90,1298);
+  const url=cv.toDataURL('image/png'),img=$('#shimg');if(!img)return;
+  img.src=url;$('#shdl').href=url;$('#shtxt').textContent=`${m.top} ${m.big} ${m.sub}.`;
+}
+
+V.recap=()=>{
+  const el=$('#v-recap');
+  if(!S.classes.length){el.innerHTML=`<h2>Semester recap</h2><p>Your recap fills in as grades come in. <a href="#edit" data-act="new">Add a class</a></p>`;return}
+  let tot=0,gr=0,hit=0,track=0;
+  const rows=S.classes.map(c=>{
+    const its=c.items.filter(i=>!i.extra);tot+=its.length;gr+=its.filter(graded).length;
+    const cur=finalPct(c,null),n=need(c),g=goalPct(c);let st,cl;
+    if(n.done){st=cur!=null&&cur>=g-1e-9?'Goal hit':'Missed goal';cl=st==='Goal hit'?'ok':'hard'}
+    else{st=n.st==='hard'?'Needs a push':'On track';cl=n.st==='hard'?'hard':'ok'}
+    if(st==='Goal hit')hit++;if(st==='On track')track++;
+    return{c,cur,st,cl};
   });
+  const done=tot>0&&gr===tot,pct=tot?Math.round(gr/tot*100):0,now=gpa('now');
+  const best=rows.filter(r=>r.cur!=null).sort((a,b)=>b.cur-a.cur)[0];
+  el.innerHTML=`<h2>${done?`You hit ${hit} of ${rows.length} goal${rows.length>1?'s':''}`:'Your semester so far'}</h2>
+  <p class="mut">${done?'Every grade is in. Here is how your semester went.':`${gr} of ${tot} assignments graded. This becomes your final recap when every grade is in.`}</p>
+  <div class="card"><div class="bar"><span style="width:${pct}%"></span></div><p class="small mut" style="margin:8px 0 0">${pct}% of the semester graded</p></div>
+  <div class="grid stats"><div class="card stat"><span class="lbl">${done?'Goals hit':'Hit or on track'}</span><b>${done?hit:hit+track} / ${rows.length}</b><span class="mut">classes</span></div>
+  <div class="card stat"><span class="lbl">GPA ${done?'this semester':'right now'}</span><b>${now==null?'—':now.toFixed(2)}</b><span class="mut">4.0 scale</span></div>
+  <div class="card stat"><span class="lbl">Strongest class</span><b class="sm">${best?esc(best.c.name):'—'}</b><span class="mut">${best?best.cur.toFixed(1)+'%':''}</span></div></div>
+  <div class="card"><table class="stack"><thead><tr><th>Class</th><th>Goal</th><th>Grade</th><th>Status</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.c.name)}</td><td>${esc(r.c.goal)}</td><td>${r.cur==null?'—':`${letterOf(r.c,r.cur)} (${r.cur.toFixed(1)}%)`}</td><td><span class="pill ${r.cl}">${r.st}</span></td></tr>`).join('')}</tbody></table></div>`;
+};
+
+/* ---------- actions ---------- */
+const A={};
+A.new=()=>{D=newDraft();if(location.hash==='#edit')V.edit()};
+A.open=t=>{S.open=t.dataset.id;save();W={};go('class')};
+A.sample=()=>{
+  const t=today(),c={id:uid(),name:'Sample: PSYC 225 Social Psychology',credits:3,scale:'plus',goal:'A-',cats:[],items:[],rep:{on:false,final:'',cat:''}};
+  const E={id:uid(),name:'Exams',w:45,drop:0},Q={id:uid(),name:'Quizzes',w:20,drop:1},P={id:uid(),name:'Papers',w:20,drop:0},Pa={id:uid(),name:'Participation',w:15,drop:0};
+  c.cats=[E,Q,P,Pa];
+  const it=(name,cat,d,max,score=null)=>c.items.push({id:uid(),name,cat:cat.id,due:addDays(t,d),max,score});
+  it('Exam 1',E,-40,100,84);it('Exam 2',E,-12,100,79);it('Final exam',E,9,100);
+  it('Quiz 1',Q,-50,10,9);it('Quiz 2',Q,-35,10,7);it('Quiz 3',Q,-20,10,10);it('Quiz 4',Q,3,10);
+  it('Reflection paper',P,-25,50,46);it('Research paper',P,5,100);it('Participation',Pa,14,100);
+  S.classes.push(c);S.open=c.id;save();W={};go('class');
+};
+A.editc=()=>{const c=cls(S.open);if(!c)return;D={...JSON.parse(JSON.stringify(c)),notes:[],text:'',isNew:false};if(!D.rep)D.rep={on:false,final:'',cat:''};go('edit')};
+A.cancelD=()=>{const back=D&&!D.isNew?'class':'week';D=null;go(back)};
+A.delc=t=>{if(arm!=='c'+S.open){arm='c'+S.open;t.textContent='Tap again to delete';return}S.classes=S.classes.filter(c=>c.id!==S.open);arm=null;save();go('classes')};
+A.addCat=()=>{D.cats.push({id:uid(),name:'',w:'',drop:0});V.edit()};
+A.rmCat=t=>{const id=t.dataset.id;D.cats=D.cats.filter(c=>c.id!==id);D.items.forEach(i=>{if(i.cat===id)i.cat=''});V.edit()};
+A.addItem=()=>{D.items.push({id:uid(),name:'',cat:D.cats[0]?.id||'',due:'',max:100,score:null});V.edit()};
+A.rmItem=t=>{D.items=D.items.filter(i=>i.id!==t.dataset.id);V.edit()};
+A.readSyl=()=>{
+  const txt=(D.text||'').trim(),st=$('#sylst');
+  if(!txt){st.textContent='Upload a file or paste the syllabus text first.';return}
+  const r=parseSyllabus(txt),map={};
+  r.cats.forEach(c=>{const ex=D.cats.find(x=>x.name.toLowerCase()===c.name.toLowerCase());if(ex)map[c.id]=ex.id;else D.cats.push(c)});
+  r.items.forEach(i=>{if(map[i.cat])i.cat=map[i.cat];if(!D.items.some(x=>x.name.toLowerCase()===i.name.toLowerCase()&&x.due===i.due))D.items.push(i)});
+  if(r.rep&&!D.rep.on){D.rep.on=true;const ec=D.cats.find(c=>/exam|test|midterm/i.test(c.name));if(ec)D.rep.cat=ec.id;const fi=D.items.find(i=>/final/i.test(i.name));if(fi)D.rep.final=fi.id}
+  D.notes=r.notes;if(!D.name.trim()&&r.title)D.name=r.title;
+  V.edit();
+  $('#sylst').textContent=`Found ${r.cats.length} grade categor${r.cats.length===1?'y':'ies'} and ${r.items.length} dated assignment${r.items.length===1?'':'s'}. Check them below.`;
+};
+async function readFile(inp){
+  const f=inp.files&&inp.files[0],st=$('#sylst');if(!f)return;
+  st.textContent='Reading '+f.name+'…';
+  try{const t=await fileText(f);D.text=t;$('#syltxt').value=t;A.readSyl()}
+  catch(e){st.textContent=e.message==='type'?'Use a PDF, Word (.docx), or .txt file.':'Could not read that file. Try copying the text and pasting it instead.'}
+}
+A.saveD=()=>{
+  const err=$('#dErr');
+  if(!D.name.trim()){err.textContent='Give the class a name.';return}
+  const cats=D.cats.filter(c=>c.name.trim()||parseFloat(c.w));
+  if(!cats.length){err.textContent='Add at least one grade category with a weight.';return}
+  cats.forEach(c=>{c.name=c.name.trim()||'Category';c.w=parseFloat(c.w)||0;c.drop=Math.max(0,parseInt(c.drop)||0)});
+  const items=D.items.filter(i=>i.name.trim()).map(i=>({...i,name:i.name.trim(),max:parseFloat(i.max)||100,cat:cats.some(c=>c.id===i.cat)?i.cat:cats[0].id}));
+  cats.forEach(c=>{if(!items.some(i=>i.cat===c.id&&!i.extra))items.push({id:uid(),name:c.name,cat:c.id,due:'',max:100,score:null})});
+  const c={id:D.id,name:D.name.trim(),credits:parseFloat(D.credits)||0,scale:D.scale,goal:D.goal,cats,items,rep:D.rep};
+  const ix=S.classes.findIndex(x=>x.id===c.id);if(ix>=0)S.classes[ix]=c;else S.classes.push(c);
+  S.open=c.id;D=null;W={};save();go('class');
+};
+A.pasteFor=()=>{G={cid:S.open,rows:null,text:''};go('grades')};
+A.readG=()=>{const c=cls(G.cid);G.text=$('#gtxt').value;G.rows=parseGrades(G.text).map(r=>({...r,to:matchItem(c,r.name)}));V.grades()};
+A.applyG=()=>{
+  const c=cls(G.cid);
+  G.rows.forEach(r=>{
+    if(r.to==='skip')return;
+    let it=c.items.find(i=>i.id===r.to);
+    if(r.to==='new'){it={id:uid(),name:r.name,cat:(guessCat(r.name,c.cats)||c.cats[0]).id,due:'',max:r.m,score:null};c.items.push(it)}
+    if(!it)return;it.score=r.s;if(!it.extra)it.max=r.m;
+  });
+  save();G={cid:c.id,rows:null,text:''};S.open=c.id;W={};go('class');
+};
+A.chip=t=>{const a=B[t.dataset.ck],v=t.dataset.v,i=a.indexOf(v);if(i<0)a.push(v);else a.splice(i,1);t.classList.toggle('on',i<0);t.setAttribute('aria-pressed',String(i<0))};
+A.mode=t=>{B.mode=t.dataset.v;V.buddies()};
+A.saveB=()=>{
+  const st=$('#bst');
+  if(!B.name.trim()){st.className='small bad';st.textContent='Add your first name.';return}
+  if(!/^[^@\s]+@[^@\s]+\.edu$/i.test(B.email.trim())){st.className='small bad';st.textContent='Use your school email ending in .edu.';return}
+  if(!Object.keys(B.classes).length){st.className='small bad';st.textContent='Pick at least one class.';return}
+  const clean=B.bio.replace(/\+?\d[\d\s().-]{7,}\d/g,'').trim(),hadPhone=clean!==B.bio.trim();B.bio=clean;
+  S.buddy=JSON.parse(JSON.stringify(B));save();V.buddies();
+  const s2=$('#bst');s2.className='small okc';s2.textContent=hadPhone?'Saved. Phone numbers were removed for your safety.':'Saved.';
+};
+A.copyShare=async()=>{const st=$('#shst');try{await navigator.clipboard.writeText($('#shtxt').textContent+' Planning my semester with Semester Zen.');st.textContent='Copied.'}catch(e){st.textContent='Copy did not work here. Select the text above and copy it.'}};
+A.copyBk=async()=>{const st=$('#bkst');try{await navigator.clipboard.writeText(JSON.stringify(S));st.textContent='Backup copied. Paste it somewhere safe, like a note to yourself.'}catch(e){st.textContent='Copy did not work in this browser.'}};
+A.showRs=()=>{$('#rs').hidden=!$('#rs').hidden};
+A.restore=()=>{const st=$('#bkst');try{const s=JSON.parse($('#rstxt').value);if(!s||!Array.isArray(s.classes))throw 0;S=s;B=null;save();$('#rs').hidden=true;st.textContent='Backup restored.';go('week')}catch(e){st.textContent='That does not look like a Semester Zen backup.'}};
+A.reset=t=>{if(arm!=='reset'){arm='reset';t.textContent='Tap again to erase everything';return}S={classes:[],buddy:null,open:''};B=null;D=null;arm=null;save();t.textContent='Reset everything';go('week')};
+
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;if(t.tagName==='BUTTON')e.preventDefault();if(A[a])A[a](t,e)});
+document.addEventListener('input',e=>{
+  const t=e.target,d=t.dataset;
+  if(d.k)return edIn(t);
+  if(d.wi){W.ov[d.wi]=+t.value;t.nextElementSibling.textContent=t.value+'%';return updProj(cls(S.open))}
+  if(t.id==='avg'){W.avg=+t.value;$('#avgo').textContent=t.value+'%';$$('[data-wi]').forEach(s=>{if(W.ov[s.dataset.wi]==null){s.value=W.avg;s.nextElementSibling.textContent=W.avg+'%'}});return updProj(cls(S.open))}
+  if(t.id==='goalSel'){const c=cls(S.open);c.goal=t.value;save();W={};return V.class()}
+  if(t.id==='gcls'){G.cid=t.value;G.rows=null;return V.grades()}
+  if(t.id==='gtxt'){G.text=t.value;return}
+  if('gr' in d){G.rows[+d.gr].to=t.value;return}
+  if(t.id==='shc'){shareId=t.value;return drawShare()}
+  if(d.b){B[d.b]=t.value;return}
+  if(d.bc){if(t.checked)B.classes[d.bc]=B.classes[d.bc]||'';else delete B.classes[d.bc];return}
+  if(d.bs){B.classes[d.bs]=t.value;const cb=$(`[data-bc="${d.bs}"]`);if(cb)cb.checked=true;return}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.sc){const c=cls(S.open),it=c&&c.items.find(i=>i.id===t.dataset.sc);if(!it)return;const v=parseFloat(t.value);it.score=t.value.trim()===''||isNaN(v)?null:v;save();W={};V.class()}
+  else if(t.id==='sylfile')readFile(t);
+});
+route();
+}
 </script>
-
-<!-- ===================== SENSEI SAM CHAT + WINDOW READER ===================== -->
-<style>
-  #ss-btn { position: fixed; right: 20px; bottom: 20px; z-index: 200; display: flex; align-items: center; gap: 10px; background: var(--gold); color: var(--ink); border: none; border-radius: 999px; padding: 8px 18px 8px 8px; font: 700 0.95rem var(--sans); cursor: pointer; box-shadow: 0 8px 28px rgba(0,0,0,0.45); }
-  #ss-btn img { width: 40px; height: 40px; border-radius: 50%; background: var(--ink-2); }
-  #ss-btn:hover { filter: brightness(1.08); }
-  #ss-box { position: fixed; right: 20px; bottom: 86px; z-index: 200; width: 390px; max-width: calc(100vw - 24px); height: 600px; max-height: calc(100vh - 110px); display: none; flex-direction: column; background: var(--ink-2); border: 1px solid var(--gold); border-radius: 8px; overflow: hidden; box-shadow: 0 16px 50px rgba(0,0,0,0.6); }
-  #ss-box.open { display: flex; }
-  .ss-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--ink); border-bottom: 1px solid var(--rule); }
-  .ss-head img { width: 38px; height: 38px; }
-  .ss-head b { font-family: var(--serif); font-size: 1.1rem; display: block; line-height: 1.1; }
-  .ss-head small { color: var(--paper-dim); font-size: 0.78rem; }
-  .ss-x { margin-left: auto; background: none; border: none; color: var(--paper-dim); font-size: 1.6rem; line-height: 1; cursor: pointer; }
-  .ss-tabs { display: flex; border-bottom: 1px solid var(--rule); }
-  .ss-tabs button { flex: 1; background: none; border: none; border-bottom: 2px solid transparent; color: var(--paper-dim); padding: 10px 6px; font: 700 0.9rem var(--sans); cursor: pointer; }
-  .ss-tabs button.on { color: var(--gold); border-bottom-color: var(--gold); }
-  .ss-pane { flex: 1; display: none; flex-direction: column; min-height: 0; }
-  .ss-pane.on { display: flex; }
-  #ss-log { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-  .ss-m { max-width: 88%; padding: 10px 12px; border-radius: 10px; font-size: 0.92rem; line-height: 1.5; white-space: pre-line; }
-  .ss-sam { background: var(--paper); color: var(--ink); align-self: flex-start; border-bottom-left-radius: 2px; }
-  .ss-sam a { color: #8a3a22; font-weight: 700; }
-  .ss-sam b { color: var(--ink); }
-  .ss-you { background: var(--ink-3); color: var(--paper); border: 1px solid var(--rule); align-self: flex-end; border-bottom-right-radius: 2px; }
-  .ss-dots { opacity: 0.6; font-style: italic; }
-  .ss-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 10px; }
-  .ss-chip { background: none; border: 1px solid var(--rule); color: var(--paper-dim); border-radius: 999px; padding: 4px 11px; font: 500 0.8rem var(--sans); cursor: pointer; }
-  .ss-chip:hover { border-color: var(--gold); color: var(--paper); }
-  .ss-form { display: flex; border-top: 1px solid var(--rule); }
-  .ss-form input { flex: 1; min-width: 0; background: var(--ink); color: var(--paper); border: none; padding: 13px 12px; font: 400 0.95rem var(--sans); outline: none; }
-  .ss-form button { background: var(--gold); color: var(--ink); border: none; padding: 0 18px; font: 700 0.9rem var(--sans); cursor: pointer; }
-
-  /* window reader */
-  #ss-reader { overflow-y: auto; padding: 14px; }
-  .wr-clock { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 12px; }
-  .wr-clock .big { font-family: var(--serif); font-weight: 800; font-size: 2rem; color: var(--paper); line-height: 1; }
-  .wr-clock .sm { font-size: 0.8rem; color: var(--paper-dim); text-align: right; }
-  .wr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .wr-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 0.75rem; color: var(--paper-dim); }
-  .wr-grid label.full { grid-column: 1 / -1; }
-  .wr-grid input, .wr-grid select { background: var(--ink); color: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: 8px 9px; font: 500 0.92rem var(--sans); width: 100%; }
-  .wr-grid input:focus, .wr-grid select:focus { border-color: var(--gold); outline: none; }
-  .wr-grid .hint { font-size: 0.7rem; opacity: 0.8; }
-  .wr-seg { display: flex; gap: 6px; }
-  .wr-seg button { flex: 1; background: var(--ink); color: var(--paper-dim); border: 1px solid var(--rule); border-radius: 4px; padding: 8px 4px; font: 700 0.85rem var(--sans); cursor: pointer; }
-  .wr-seg button.on[data-v="UP"] { background: var(--matcha); color: var(--ink); border-color: var(--matcha); }
-  .wr-seg button.on[data-v="DOWN"] { background: var(--vermilion); color: var(--ink); border-color: var(--vermilion); }
-  .wr-seg button.on[data-v=""] { background: var(--ink-3); color: var(--paper); border-color: var(--paper-dim); }
-  .wr-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; margin: 14px 0; }
-  .wr-stats div { background: var(--ink); padding: 8px; text-align: center; }
-  .wr-stats small { display: block; font-size: 0.68rem; color: var(--paper-dim); }
-  .wr-stats b { font-size: 0.95rem; }
-  .wr-verdict { border-top: 1px solid var(--rule); padding-top: 16px; text-align: center; }
-  .wr-verdict .seal { font-size: 1.25rem; margin-bottom: 12px; background: var(--ink); }
-  .wr-verdict q { display: block; font-family: var(--serif); font-weight: 600; font-size: 1.05rem; line-height: 1.4; color: var(--paper); quotes: "\201C" "\201D"; }
-  .wr-why { font-size: 0.85rem; color: var(--paper-dim); margin: 8px 0 0; }
-  .wr-checks { list-style: none; margin: 14px 0 0; text-align: left; border-top: 1px solid var(--rule); }
-  .wr-checks li { display: grid; grid-template-columns: 26px 1fr; padding: 7px 0; border-bottom: 1px solid var(--rule); font-size: 0.85rem; color: var(--paper-dim); }
-  .wr-checks li b { font-weight: 500; }
-  .wr-checks .ok b { color: var(--paper); }
-  .wr-note { font-size: 0.72rem; color: var(--paper-dim); opacity: 0.85; margin: 12px 0 0; line-height: 1.45; }
-  .wr-reset { background: none; border: none; color: var(--gold); font: 500 0.8rem var(--sans); cursor: pointer; text-decoration: underline; padding: 0; }
-
-  @media (max-width: 640px) {
-    #ss-btn span { display: none; }
-    #ss-btn { padding: 6px; }
-    #ss-box { right: 12px; bottom: 76px; height: calc(100vh - 100px); }
-  }
-</style>
-
-<button id="ss-btn" type="button" aria-label="Ask Sensei Sam" aria-expanded="false"><img src="sam.svg" alt=""><span>Ask Sensei Sam</span></button>
-
-<div id="ss-box" role="dialog" aria-label="Sensei Sam">
-  <div class="ss-head">
-    <img src="logo.svg" alt="">
-    <div><b>Sensei Sam</b><small>Ask the master, or let him read your window.</small></div>
-    <button class="ss-x" id="ss-x" type="button" aria-label="Close">×</button>
-  </div>
-  <div class="ss-tabs" role="tablist">
-    <button type="button" class="on" data-tab="ask" role="tab" id="ss-tab-ask" aria-controls="ss-ask" aria-selected="true">Ask Sam</button>
-    <button type="button" data-tab="reader" role="tab" id="ss-tab-reader" aria-controls="ss-reader" aria-selected="false" tabindex="-1">Read My Window</button>
-  </div>
-
-  <!-- ASK -->
-  <div class="ss-pane on" id="ss-ask" role="tabpanel" aria-labelledby="ss-tab-ask">
-    <div id="ss-log" aria-live="polite"></div>
-    <div class="ss-chips" id="ss-chips"></div>
-    <form class="ss-form" id="ss-form"><input id="ss-in" placeholder="Ask your question, grasshopper…" autocomplete="off" aria-label="Your question"><button type="submit">Ask</button></form>
-  </div>
-
-  <!-- READ MY WINDOW -->
-  <div class="ss-pane" id="ss-reader" role="tabpanel" aria-labelledby="ss-tab-reader">
-    <div class="wr-clock">
-      <div><div class="big" id="wr-time">--:--</div><small style="color:var(--paper-dim);font-size:.78rem">left in this window</small></div>
-      <div class="sm" id="wr-minute">Minute –</div>
-    </div>
-
-    <div class="wr-grid">
-      <label>Coin
-        <select id="wr-coin"><option value="BTC">Bitcoin (BTC)</option><option value="ETH">Ethereum (ETH)</option></select>
-      </label>
-      <label>Price now ($)
-        <input id="wr-price" type="number" step="any" inputmode="decimal" placeholder="loading…">
-        <span class="hint" id="wr-price-hint">Live from Coinbase (approx)</span>
-      </label>
-      <label class="full">Target ($)
-        <input id="wr-target" type="number" step="any" inputmode="decimal" placeholder="Type the market's target">
-        <span class="hint" id="wr-target-hint">Type your market's exact target. <button type="button" class="wr-reset" id="wr-useopen">Use a Coinbase estimate instead</button></span>
-      </label>
-      <label class="full">Last Responder's call
-        <span class="wr-seg" id="wr-call"><button type="button" data-v="" class="on">Not yet</button><button type="button" data-v="UP">▲ UP</button><button type="button" data-v="DOWN">▼ DOWN</button></span>
-      </label>
-      <label>Time of Day hit rate (%)
-        <input id="wr-tod" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="e.g. 88">
-        <span class="hint">This block's rate on your chart</span>
-      </label>
-      <label>Your side's price (¢)
-        <input id="wr-cost" type="number" min="1" max="99" step="any" inputmode="decimal" placeholder="e.g. 78">
-        <span class="hint">What the called side costs</span>
-      </label>
-      <label class="full">Bitcoin's side, same direction (¢) <span class="hint">optional</span>
-        <input id="wr-btc" type="number" min="1" max="99" step="any" inputmode="decimal" placeholder="Gabe enters at 80+ (blank = skip)">
-      </label>
-    </div>
-
-    <div class="wr-stats">
-      <div><small>Distance</small><b id="wr-dist">—</b></div>
-      <div><small>Side ahead</small><b id="wr-side">—</b></div>
-      <div><small>Est. fair (call)</small><b id="wr-fair">—</b></div>
-    </div>
-
-    <div class="wr-verdict" aria-live="polite">
-      <span class="seal wait" id="wr-seal">WAIT</span>
-      <q id="wr-quote">Sam is listening.</q>
-      <p class="wr-why" id="wr-why"></p>
-      <ul class="wr-checks" id="wr-checks"></ul>
-      <p class="wr-note">Not financial advice. Sam reads only what you type plus a public price feed, so he can be wrong, and the Coinbase price and target estimate won't exactly match your market's settlement source. He doesn't see your chart. You decide, and you can lose money.</p>
-    </div>
-  </div>
-</div>
-
-<script>
-(function () {
-  /* ======================= SETTINGS YOU CAN EDIT ======================= */
-  var TIP_URL = "";   // put your Ko-fi link here, e.g. "https://ko-fi.com/yourname". Leave "" to hide it. Shows in the chat AND the Contact section.
-  if (TIP_URL) { var tl = document.getElementById("tipLink"); tl.href = TIP_URL; document.getElementById("tipLine").hidden = false; }
-  var RULES = { todMin: 85, btcMin: 80, maxCost: 99, overpay: 5 };  // same numbers as the go-to settings / Gabe's routine
-
-  function a(href, text) { return '<a href="' + href + '"' + (href.indexOf('http') === 0 ? ' target="_blank" rel="noopener"' : ' data-jump') + '>' + text + '</a>'; }
-  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
-
-  /* ============================ ASK SAM ============================ */
-  var KB = [
-    { k: ["hi","hello","hey","yo","sup","greetings","sensei"], need: ["hello","hi sam","hey sam"],
-      a: ["Welcome to the dojo, grasshopper. 🙏\nAsk me how I decide, how to set me up, or open <b>Read My Window</b> and I will read the window you're in."] },
-    { k: ["what","sensei sam","who are you","indicator","you"], need: ["who are you","what is sensei","what are you","what is sam","what does sam do","what do you do","what is this","what's this","what is it","what does this do","what does it do"],
-      a: ["I am Sensei Sam, a free TradingView indicator. Every 15-minute above/below window I listen to four voices and speak one of three words: <b>ENTER</b>, <b>WAIT</b>, or <b>DON'T ENTER</b>. Once I speak, the call is locked.\n" + a("#verdicts", "Meet me properly") + "."] },
-    { k: ["verdict","enter","wait","don't enter","dont enter","three"], need: ["verdict","three ways","what does wait mean","what does enter mean","dont enter mean"],
-      a: ["<b>ENTER</b>: the judge has spoken, this time of day has earned my trust, every check you switched on agrees, and the price is under your limit.\n<b>WAIT</b>: the window is too choppy, Bitcoin is about to turn, or the price is above your max.\n<b>DON'T ENTER</b>: this time of day has a bad record (or not enough of one), or a check disagrees. " + a("#verdicts", "More here") + "."] },
-    { k: ["how","decide","decides","voices","council","work","works"], need: ["how do you decide","how does sam decide","how does it work","how do you work","voices"],
-      a: ["I listen to four voices. Two always vote: the <b>Time of Day</b> scrolls and the <b>Last Responder</b>. The scout (First Responder) and the wind (Bitcoin) only vote if you switch them on — both are off in the go-to settings. If any voice that's on says no, I do not enter. " + a("#council", "See the timeline") + "."] },
-    { k: ["first responder","scout","first","early"], need: ["first responder","scout"],
-      a: ["First Responder is the scout. 🏃 He makes an early call in minutes 5–12, graded A–D. Early calls are cheaper but less certain, so he's only a vote if you switch on \"First Responder must agree\" (off in the go-to settings). " + a("#students-guide", "How to read him") + "."] },
-    { k: ["last responder","judge","final","last","trigger","lock"], need: ["last responder","judge"],
-      a: ["Last Responder is the final judge. ⚖️ He speaks in minutes 10–14 with a score of 6 or more on the go-to settings (10 / 14 / 6). I give no verdict until he has spoken. Gabe locks in the moment he calls."] },
-    { k: ["time of day","scrolls","tod","hour","hours","block","blocks","learning"], need: ["time of day","scrolls","learning","which hour","what time","best time","hours per block"],
-      a: ["Time of Day is the scrolls. 🕰️ It records how calls have gone in each time block — 4-hour blocks in New York time on the go-to settings. Under an <b>85%</b> hit rate, or fewer than <b>10</b> past calls, the dojo is closed.\nIf it says \"learning\" most of the day, load more history or use 6- or 8-hour blocks. " + a("#settings", "Go-to settings") + "."] },
-    { k: ["85","85%","percent","hit rate","minimum"], need: ["85","85%","eighty"],
-      a: ["The 85% rule, my child: if this time of day hits under 85%, I will not say ENTER. Ever. 🚫\nLowering it gets you more calls, not better ones."] },
-    { k: ["bitcoin","btc","wind","combo","15m combo","15 m combo","80","80-85"], need: ["bitcoin","btc","wind","combo"],
-      a: ["Bitcoin is the wind. 🌊 Switch on \"Bitcoin must agree\" and Bitcoin has to be on the same side of its target and moving the same way (off in the go-to settings).\n<b>15M Combo</b> is the dashboard: window lines, BTC's target and distance, estimated above/below prices, entry prices and flips. Gabe checks it by hand: Bitcoin's side has to be <b>80–85¢ or higher</b> in his direction before he enters."] },
-    { k: ["setup","set up","install","add","tradingview","paste","pine","steps"], need: ["setup","set up","set it up","install","add to chart","paste","how do i use","how to use","get started"],
-      a: ["Eight steps, about five minutes: open TradingView, set the chart to <b>1 minute</b>, open the Pine Editor, delete everything and paste my code, click Add to chart, <b>use the go-to settings</b>, turn on alerts, and be patient. " + a("#setup", "Full steps") + "."] },
-    { k: ["settings","inputs","tune","tuning","step 6","configure","go-to","goto"], need: ["setting","input","tune","tuning","step 6","configure","go-to","go to settings"],
-      a: ["Step 6 is sacred: set me to the go-to settings before you trust a single call. 🔧 The key ones: Last Responder <b>10 / 14 / 6</b>, max entry <b>99¢ (off)</b>, Time of Day <b>4-hour blocks, 85%, 10 calls</b>, timezone <b>America/New_York</b>, settlement model <b>Kalshi</b>. " + a("#settings", "Every setting") + "."] },
-    { k: ["edge","worth","value"], need: ["edge"],
-      a: ["Edge is win rate minus the average price you pay. Win 82% while paying 76¢ and the edge is +6. A negative edge means you pay more than my win rate is worth — even if the win rate looks pretty. Prices are estimates, so treat a small positive edge as roughly break-even."] },
-    { k: ["tuning lab","lab","21"], need: ["tuning lab","lab"],
-      a: ["The Tuning Lab tests 21 Last Responder settings on your chart at once (start minutes 8–14, min scores 5, 6, 7) and stars the best edge with at least 30 calls. It's off in the go-to settings — tick <b>Show Tuning Lab</b> every few days to check the judge's timing. " + a("#settings", "How to use it") + "."] },
-    { k: ["belt","black belt","rank","record","win rate","winrate","accuracy","how good"], need: ["belt","rank","win rate","winrate","accuracy","how good","how accurate","record"],
-      a: ["I earn my belt from my own win rate: white under 60%, then yellow, orange, green, blue, brown, and <b>black at 85%+ over 20 calls</b>. 🥋 My numbers are my own tracked calls on chart history, not real-money results, and they depend on how I'm tuned. " + a("#record", "The good days and the bad") + "."] },
-    { k: ["bullets","dodged","missed"], need: ["bullet","dodged"],
-      a: ["Bullets dodged 🛡️ — when I say no, I check whether that trade would have lost. You see how many losers I kept you out of, and how many winners I missed. If most skips are missed winners after you switch a voice on, switch it back off."] },
-    { k: ["sermon","summary","end of day","midnight"], need: ["sermon","summary","end of day"],
-      a: ["At midnight in your timezone I give the sermon 📿: the day's record, my belt, bullets dodged, and a parting word of wisdom."] },
-    { k: ["repaint","repaints","change","changes"], need: ["repaint"],
-      a: ["No, I do not repaint. I lock a call only when a 1-minute candle closes, and once I say ENTER the call stays for the window — even if price turns against me."] },
-    { k: ["1 minute","1-minute","timeframe","one minute","chart"], need: ["1 minute","1-minute","one minute","timeframe","5 minute","15 minute chart"],
-      a: ["Only the 1-minute chart. I track exactly which minute of the window you're in. On anything bigger I can't see inside the window, so I ask you to switch."] },
-    { k: ["eth","ethereum","sol","solana","coin","coins","other"], need: ["eth","ethereum","sol","other coins","altcoin"],
-      a: ["Yes, I work on ETH and other coins — I read whatever symbol is on your chart. My Bitcoin check always looks at Bitcoin. Each chart builds its own record, so tune me again on every coin."] },
-    { k: ["paid","plan","premium","free account"], need: ["paid","plan","premium"],
-      a: ["A free TradingView account works. Paid plans load more history, so my stats fill in faster. Free plans limit how many alerts you can set, so add ENTER UP and ENTER DOWN first."] },
-    { k: ["alert","alerts","notify","notification"], need: ["alert","notif"],
-      a: ["Add \"Sensei Sam: ENTER UP\" and \"ENTER DOWN\" alerts <b>after</b> tuning. An alert keeps the settings I had when you made it — if you re-tune, delete your alerts and add them again."] },
-    { k: ["often","always","so much","never","quiet","keep","keeps","saying"], need: ["so often","always say","never enter","too quiet","all day","keep saying","keeps saying","always saying","why does it say dont","why does it say don't","never says enter","only says"],
-      a: ["Most windows aren't worth trading. That is the point. If I say DON'T ENTER almost all day, check the reason next to my verdict. \"Still learning this hour\" means the block needs more calls — load more history or use bigger blocks. Do not lower the 85%."] },
-    { k: ["trade for me","place","auto","automatic","bot"], need: ["trade for me","place trades","automatic","auto trade"],
-      a: ["No. I only show signals and send alerts. You decide, and you place every trade yourself."] },
-    { k: ["free","cost","pay","price","money","subscription","catch"], need: ["free","cost","subscription","catch","how much"],
-      a: ["Free, grasshopper. 🙏 No sign-up, no paywall, no catch. " + a("#get-sam", "Copy my code here") + "."] },
-    { k: ["tip","donate","kofi","ko-fi","support","coffee"], need: ["tip","donate","kofi","ko-fi","support"],
-      a: [TIP_URL ? "If the dojo has helped you, you may leave an offering in the " + a(TIP_URL, "Tip the Dojo jar") + " ☕. Completely optional. The teaching stays free either way."
-                  : "The best support is sharing me with a friend, or " + a("#contact", "sending Gabe") + " my best call. The teaching stays free. 🙏"] },
-    { k: ["gabe","who made","creator","contact","email","bug","human"], need: ["gabe","who made","creator","contact","email","bug","who built"],
-      a: ["Gabe built me because he had too many indicators and not enough discipline. 📜 Bugs, ideas, setup help: " + a("#contact", "contact Gabe") + ". His own routine is " + a("#gabe", "here") + "."] },
-    { k: ["routine","gabe trade","gabe does","how does gabe"], need: ["routine","what gabe does","how does gabe","gabe trade"],
-      a: ["Gabe's routine: read the Time of Day scrolls first, watch the scout without trading, lock in the moment the Last Responder calls, enter only if Bitcoin's side is 80–85¢+ in the same direction, set a cash-out right away, then trust the indicators. " + a("#gabe", "The full routine") + "."] },
-    { k: ["above","below","market","kalshi","contract","window","15-minute","15 minute"], need: ["above below","above/below","what is a 15","kalshi","contract"],
-      a: ["A 15-minute above/below market is a yes/no contract on whether a price finishes the window above or below where it started. You buy a side in cents, and it pays if you're right at the close. My job: which side looks stronger, and whether the window is worth entering at all."] },
-    { k: ["read","my window","current window","right now","now","live","should i enter"], need: ["read my window","current window","right now","this window","should i enter"],
-      a: ["Open the <b>Read My Window</b> tab above. 🪟 Tell me the target, the Last Responder's call, the Time of Day hit rate and your price, and I will give you my reading. I fill in the clock and the live price myself."], tab: true },
-    { k: ["timezone","time zone","zone","new york","eastern","midnight"], need: ["timezone","time zone","change my time","different time"],
-      a: ["My clock is set to <b>America/New_York</b> on the go-to settings. Live somewhere else? Open my settings, group <b>2) Time of Day</b>, and type your own, for example <b>America/Chicago</b> or <b>Europe/London</b>. It also decides when the day's record resets and when the sermon arrives."] },
-    { k: ["score","grade","grades","vwap","rsi","momentum","ema","votes","points"], need: ["score","grade","vwap","rsi","momentum","how is it scored","what are the votes"],
-      a: ["Every tick, six votes add up to a score from <b>-7 to +7</b>: distance from the target (up to ±2), VWAP, momentum (5 vs 13 EMA), trend (60-minute EMA), RSI (above 55 / below 45) and the candles. Plus means up. The score becomes a grade: <b>A</b> for 6–7, <b>B</b> 5, <b>C</b> 4, <b>D</b> 3. " + a("#students-guide", "The full scoring") + "."] },
-    { k: ["error","compile","broken","bug","red","doesnt work","not working","won't","wont"], need: ["error","compile","not working","doesn't work","doesnt work","won't load","wont load","broken"],
-      a: ["Breathe, grasshopper. 🍃 Most problems are one of these:\n• Copy the <b>whole</b> code with the button, delete everything in the Pine Editor first, then paste.\n• Set the chart to <b>1 minute</b>. On bigger timeframes I won't run.\n• \"Start minute must be at or before end minute\": fix the window numbers in my settings.\nStill stuck? " + a("#contact", "Send Gabe") + " a screenshot of the error."] },
-    { k: ["copy","code","paste","button"], need: ["copy the code","copy code","where is the code","get the code","download"],
-      a: ["Press <b>Copy Sensei Sam</b> in the " + a("#get-sam", "Get Sam section") + ", then paste into TradingView's Pine Editor after deleting what's there. If the button won't copy, click inside the code box, select all (Ctrl+A / Cmd+A) and copy by hand."] },
-    { k: ["cash out","cashout","exit","sell","take profit","stop loss","close"], need: ["cash out","cashout","exit","take profit","stop loss","when do i sell","when to sell"],
-      a: ["I only tell you when to enter, grasshopper. Exits are yours. Gabe places a cash-out order as soon as his order fills, then mostly lets the window settle. He cashes out early only when price turns against him and something feels off. " + a("#gabe", "His routine") + "."] },
-    { k: ["max","maximum","limit","entry price","99"], need: ["max entry","maximum entry","max price","price limit","99"],
-      a: ["<b>Max entry price</b> is in group 4) Last Responder. The go-to is <b>99¢</b>, which means off. Want a limit? Set it a few cents above your Tuning Lab cell's average price. If a side costs more than your limit, I say WAIT in case the price comes back down."] },
-    { k: ["guarantee","guaranteed","always win","sure","lose","loss","safe","risk","rich"], need: ["guarantee","always win","sure thing","safe","risk","rich","can i lose","will i win","should i bet","all in"],
-      a: ["Listen closely, my child. 🙏 No master wins every fight. I will lose sometimes, past win rates guarantee nothing, and you can lose money. I am a character, not a financial advisor.\nNever trade money you cannot afford to lose."] },
-    { k: ["thanks","thank","ty","appreciate","cool","nice","awesome"], need: ["thank","appreciate"],
-      a: ["You are welcome, grasshopper. 🙏 May your windows close in your favor.", "Go in peace. Remember: the hour matters more than the hunger."] }
-  ];
-  var FALLBACK = [
-    "Hmm. The master meditates on this… and finds no answer. 🍃\nAsk me about setup, the go-to settings, the 85% rule, the judge, or my belt.",
-    "Even the wise do not know everything, grasshopper. Try the " + a("#faq", "FAQ") + ", or " + a("#contact", "ask Gabe") + ".",
-    "That question is a mountain I have not climbed. 🏔️ Ask me something about the dojo, or open <b>Read My Window</b>."
-  ];
-  var CHIPS = ["How do you decide?", "Go-to settings", "The 85% rule", "How do I set it up?", "What's edge?", "Read my window"];
-
-  function clean(s) { return " " + s.toLowerCase().replace(/[^a-z0-9%'\-\/ ]+/g, " ").replace(/\s+/g, " ") + " "; }
-  function has(t, w) { return t.indexOf(" " + w + " ") > -1 || (w.indexOf(" ") > -1 && t.indexOf(w) > -1) || (w.length > 4 && t.indexOf(w) > -1); }
-  function match(q) {
-    var t = clean(q), best = null, bestScore = 0;
-    KB.forEach(function (e) {
-      var s = 0;
-      e.k.forEach(function (w) { if (has(t, w)) s += w.indexOf(" ") > -1 ? 2 : 1; });
-      (e.need || []).forEach(function (w) { if (has(t, w)) s += 3; });
-      if (s > bestScore) { bestScore = s; best = e; }
-    });
-    return (bestScore >= 2 || (best === KB[0] && bestScore >= 1)) ? best : null;
-  }
-
-  var btn = document.getElementById("ss-btn"), box = document.getElementById("ss-box");
-  var log = document.getElementById("ss-log"), input = document.getElementById("ss-in");
-  var started = false;
-
-  function add(html, who) {
-    var d = document.createElement("div");
-    d.className = "ss-m " + (who === "you" ? "ss-you" : "ss-sam");
-    if (who === "you") d.textContent = html; else d.innerHTML = html;
-    log.appendChild(d); log.scrollTop = log.scrollHeight; return d;
-  }
-  function samSays(html, then) {
-    var d = add('<span class="ss-dots">Sensei Sam is meditating…</span>', "sam");
-    setTimeout(function () { d.innerHTML = html; log.scrollTop = log.scrollHeight; if (then) then(); }, 550 + Math.random() * 550);
-  }
-  function ask(q) {
-    if (!q.trim()) return;
-    add(q, "you");
-    var e = match(q);
-    samSays(e ? pick(e.a) : pick(FALLBACK), e && e.tab ? function () { setTimeout(function () { showTab("reader"); }, 900); } : null);
-  }
-  CHIPS.forEach(function (c) {
-    var b = document.createElement("button"); b.type = "button"; b.className = "ss-chip"; b.textContent = c;
-    b.addEventListener("click", function () { ask(c); });
-    document.getElementById("ss-chips").appendChild(b);
-  });
-  document.getElementById("ss-form").addEventListener("submit", function (e) { e.preventDefault(); var q = input.value; input.value = ""; ask(q); });
-
-  // links inside answers jump to the section; on phones the panel closes so you can read it
-  log.addEventListener("click", function (e) {
-    var l = e.target.closest("a[data-jump]");
-    if (l && window.innerWidth < 640) setOpen(false);
-  });
-
-  function setOpen(open) {
-    box.classList.toggle("open", open);
-    btn.setAttribute("aria-expanded", open ? "true" : "false");
-    if (open && !started) { started = true; samSays("Welcome, grasshopper. 🙏 I am Sensei Sam.\nAsk me anything about the dojo, or open <b>Read My Window</b> and I will read the window you're in."); }
-    if (open) { if (tab === "ask") input.focus(); tick(); if (tab === "reader") fetchPrices(); }
-    else if (box.contains(document.activeElement)) btn.focus();
-  }
-  btn.addEventListener("click", function () { setOpen(!box.classList.contains("open")); });
-  document.getElementById("ss-x").addEventListener("click", function () { setOpen(false); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && box.classList.contains("open")) setOpen(false); });
-
-  var tab = "ask";
-  function showTab(name) {
-    tab = name;
-    document.querySelectorAll(".ss-tabs button").forEach(function (b) {
-      var on = b.getAttribute("data-tab") === name;
-      b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); b.tabIndex = on ? 0 : -1;
-    });
-    document.getElementById("ss-ask").classList.toggle("on", name === "ask");
-    document.getElementById("ss-reader").classList.toggle("on", name === "reader");
-    if (name === "reader") { tick(); fetchPrices(); }
-  }
-  document.querySelectorAll(".ss-tabs button").forEach(function (b) {
-    b.addEventListener("click", function () { showTab(b.getAttribute("data-tab")); });
-    b.addEventListener("keydown", function (e) {   // arrow keys move between the two tabs
-      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-      var next = b.getAttribute("data-tab") === "ask" ? "reader" : "ask";
-      showTab(next); document.getElementById("ss-tab-" + next).focus(); e.preventDefault();
-    });
-  });
-
-  /* ========================= READ MY WINDOW ========================= */
-  var $ = function (id) { return document.getElementById(id); };
-  var el = { coin: $("wr-coin"), price: $("wr-price"), target: $("wr-target"), tod: $("wr-tod"), cost: $("wr-cost"), btc: $("wr-btc") };
-  var call = "";
-  var live = { price: null, open: null, sigma: null, coin: null, windowStart: null };   // from Coinbase
-  var typed = { price: false, target: false };
-  var lastWindow = null, quoteKey = "", quoteText = "";
-  var DEFAULT_SIGMA = { BTC: 0.0006, ETH: 0.0008 };   // typical 1-minute move, used if candles can't load
-
-  document.querySelectorAll("#wr-call button").forEach(function (b) {
-    b.addEventListener("click", function () {
-      call = b.getAttribute("data-v");
-      document.querySelectorAll("#wr-call button").forEach(function (x) { x.classList.toggle("on", x === b); });
-      render();
-    });
-  });
-  el.price.addEventListener("input", function () { typed.price = el.price.value !== ""; render(); });
-  el.target.addEventListener("input", function () { typed.target = el.target.value !== ""; render(); });
-  [el.tod, el.cost, el.btc].forEach(function (i) { i.addEventListener("input", render); });
-  el.coin.addEventListener("change", function () { typed.price = false; typed.target = false; el.price.value = ""; el.target.value = ""; live = { price: null, open: null, sigma: null, coin: null, windowStart: null }; fetchPrices(); render(); });
-  $("wr-useopen").addEventListener("click", function () {
-    if (live.open) { el.target.value = live.open; typed.target = false; render(); }
-    else $("wr-target-hint").firstChild.textContent = "The Coinbase estimate isn't loaded yet. Type the target. ";
-  });
-
-  function num(i) { var v = parseFloat(i.value); return isFinite(v) ? v : null; }
-  function windowInfo() {
-    var now = Date.now(), ms = 15 * 60 * 1000;
-    var start = Math.floor(now / ms) * ms, e = (now - start) / 1000;
-    return { start: start, elapsed: e, left: 900 - e, minute: Math.min(15, Math.floor(e / 60) + 1) };
-  }
-  function fmtClock(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
-  function money(v) { return "$" + v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-  function phi(z) { // normal CDF
-    var t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp(-z * z / 2);
-    var p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
-    return z > 0 ? 1 - p : p;
-  }
-
-  // ---- live data (Coinbase public API; if it fails, the boxes just stay manual) ----
-  var fetching = false;
-  function fetchPrices() {
-    if (fetching) return; fetching = true;
-    var coin = el.coin.value, w = windowInfo();
-    var spot = fetch("https://api.coinbase.com/v2/prices/" + coin + "-USD/spot", { cache: "no-store" })
-      .then(function (r) { return r.json(); })
-      .then(function (j) { var p = parseFloat(j.data.amount); if (isFinite(p)) live.price = p; })
-      .catch(function () {});
-    var candles = fetch("https://api.exchange.coinbase.com/products/" + coin + "-USD/candles?granularity=60", { cache: "no-store" })
-      .then(function (r) { return r.json(); })
-      .then(function (rows) {   // [time, low, high, open, close, volume], newest first
-        if (!Array.isArray(rows)) return;
-        var startSec = w.start / 1000, open = null, closes = [];
-        // Kalshi-style target, like Sam's default model: the average (OHLC4) of the last
-        // 1-minute candle before the window opened. Falls back to the first candle's open.
-        rows.forEach(function (c) {
-          if (c[0] === startSec - 60) open = (c[1] + c[2] + c[3] + c[4]) / 4;
-          else if (c[0] === startSec && open === null) open = c[3];
-        });
-        if (open !== null) open = Math.round(open * 100) / 100;
-        live.open = open; live.windowStart = w.start;
-        rows.filter(function (c) { return c[0] < Math.floor(Date.now() / 60000) * 60; }).slice(0, 31).forEach(function (c) { closes.push(c[4]); });
-        if (closes.length > 10) {
-          var rets = []; for (var i = 1; i < closes.length; i++) rets.push(Math.log(closes[i - 1] / closes[i]));
-          var m = rets.reduce(function (s, x) { return s + x; }, 0) / rets.length;
-          var v = rets.reduce(function (s, x) { return s + (x - m) * (x - m); }, 0) / (rets.length - 1);
-          live.sigma = Math.max(Math.sqrt(v), 0.00015);
-        }
-      })
-      .catch(function () {});
-    Promise.all([spot, candles]).then(function () {
-      fetching = false; live.coin = coin;
-      if (!typed.price && live.price) el.price.value = live.price;
-      $("wr-price-hint").textContent = live.price ? "Live from Coinbase (approx) · updates every 10s" : "Couldn't load a live price. Type it in.";
-      el.price.placeholder = live.price ? "" : "Type the price";
-      $("wr-useopen").style.display = live.open ? "" : "none";
-      render();
-    });
-  }
-
-  // ---- Sam's lines ----
-  var LINES = {   // the same lines Sam says on the chart
-    "enter-UP":   ["My son, the sun has risen. This window is most definitely UP.", "Young grasshopper, the bamboo bends upward. The signs point UP.", "As the dragon ascends, so does this candle. UP, my son.", "The lotus opens to the morning. UP, grasshopper."],
-    "enter-DOWN": ["The river flows downhill, young one, and so may this window. DOWN.", "The sun sets in the west, grasshopper. This window leans DOWN.", "The stone sinks. It does not argue. DOWN, my son.", "The waterfall does not climb back up. DOWN."],
-    "wait-judge": ["The judge has not spoken. A wise student does not answer for him.", "Patience, grasshopper. The tea is still steeping.", "The tiger waits in the tall grass. So shall you."],
-    "wait":       ["The water is muddy, my son. Let it settle before you drink.", "A wise man does not swing the sword in the storm. Patience, grasshopper.", "Haste is the enemy of the samurai. WAIT."],
-    "pricey":     ["The merchant asks too much for this rice. We wait for a better price.", "Even a good sword is not worth any price, grasshopper. WAIT."],
-    "dojo":       ["Today the dojo is closed. Return when the sun is kind.", "This hour has betrayed us before, my son. We do not trust it.", "The scrolls of this hour are not yet worthy. DO NOT ENTER."],
-    "dont":       ["He who chases every window catches only regret. DO NOT ENTER.", "The path is unclear, young one. Keep your coins in your gi.", "Not every battle must be fought, grasshopper. DO NOT ENTER."]
-  };
-  function quoteFor(key, pool) { if (key !== quoteKey) { quoteKey = key; quoteText = pick(pool); } return quoteText; }
-
-  function render() {
-    var w = windowInfo();
-    $("wr-time").textContent = fmtClock(w.left);
-    var mLabel = "Minute " + w.minute + " of 15";
-    if (w.minute >= 10 && w.minute <= 14) mLabel += " · judge's window";
-    else if (w.minute < 10) mLabel += " · judge speaks at 10";
-    else mLabel += " · final minute";
-    $("wr-minute").textContent = mLabel;
-
-    // new window: clear the things that belong to the old one
-    if (lastWindow !== null && w.start !== lastWindow) {
-      el.target.value = ""; typed.target = false; el.cost.value = ""; el.btc.value = "";
-      call = ""; document.querySelectorAll("#wr-call button").forEach(function (x) { x.classList.toggle("on", x.getAttribute("data-v") === ""); });
-      live.open = null; fetchPrices();
-    }
-    lastWindow = w.start;
-
-    var price = num(el.price), target = num(el.target), tod = num(el.tod), cost = num(el.cost), btcSide = num(el.btc);
-
-    // distance + fair value
-    var side = null, fairCall = null;
-    if (price && target) {
-      var diff = price - target, pct = diff / target * 100;
-      side = diff >= 0 ? "UP" : "DOWN";   // exactly on the target counts as ABOVE
-      $("wr-dist").textContent = (diff >= 0 ? "+" : "−") + money(Math.abs(diff)) + " (" + (pct >= 0 ? "+" : "") + pct.toFixed(3) + "%)";
-      $("wr-side").innerHTML = side === "UP" ? '<span class="t-enter">ABOVE ▲</span>' : '<span class="t-dont">BELOW ▼</span>';
-      var sigma = (live.coin === el.coin.value && live.sigma) ? live.sigma : DEFAULT_SIGMA[el.coin.value];
-      // Same as Sam's Kalshi model: the settle is a 1-minute average, which removes about 2/3 of a minute of noise.
-      var sdLeft = sigma * Math.sqrt(Math.max(w.left / 60 - 2 / 3, 1 / 3));
-      var pAbove = phi(Math.log(price / target) / sdLeft);
-      if (call) {
-        fairCall = Math.round((call === "UP" ? pAbove : 1 - pAbove) * 100);
-        fairCall = Math.min(99, Math.max(1, fairCall));
-        $("wr-fair").textContent = "~" + fairCall + "¢ " + (call === "UP" ? "UP" : "DOWN");
-      } else {
-        $("wr-fair").textContent = "~" + Math.min(99, Math.max(1, Math.round(pAbove * 100))) + "¢ ABOVE";
-      }
-    } else {
-      $("wr-dist").textContent = "—"; $("wr-side").textContent = "—"; $("wr-fair").textContent = "—";
-    }
-
-    // checklist
-    var checks = [];
-    function chk(state, text) { checks.push({ s: state, t: text }); }   // state: true / false / null (not given)
-    chk(call ? true : false, call ? "The judge has spoken: " + call : (w.minute < 10 ? "The judge speaks in minutes 10–14" : "Waiting for the Last Responder's call"));
-    chk(tod === null ? null : tod >= RULES.todMin, tod === null ? "Time of Day hit rate: not given (needs " + RULES.todMin + "%+)" : "Time of Day " + tod + "% (needs " + RULES.todMin + "%+)");
-    chk(!call || !side ? null : side === call, !call || !side ? "Price vs target: need the call, target and price" : (side === call ? "Price is on the called side of the target" : "Price has flipped against the call"));
-    var overpaid = cost !== null && fairCall !== null && cost > fairCall + RULES.overpay;
-    chk(cost === null ? null : (cost < RULES.maxCost && !overpaid), cost === null ? "Your price: not given" : (overpaid ? "Paying " + cost + "¢ for a side worth ~" + fairCall + "¢" : "Paying " + cost + "¢" + (fairCall !== null ? " (est. fair ~" + fairCall + "¢)" : "")));
-    chk(btcSide === null ? null : btcSide >= RULES.btcMin, btcSide === null ? "Bitcoin check: skipped (optional)" : "Bitcoin's side at " + btcSide + "¢ (Gabe wants " + RULES.btcMin + "¢+)");
-
-    // verdict
-    var v, why, key;
-    if (tod !== null && tod < RULES.todMin) { v = "dont"; key = "dojo"; why = "This time of day hits under " + RULES.todMin + "%. The dojo is closed."; }
-    else if (!call) {
-      if (w.minute >= 15) { v = "dont"; key = "dont"; why = "The judge didn't speak this window, and the last minute is never a call minute. Next window."; }
-      else { v = "wait"; key = "wait-judge"; why = w.minute < 10 ? "The judge speaks in minutes 10–14. Watch the scout, but don't trade him." : "We're in the judge's window. Tap UP or DOWN the moment the Last Responder calls."; }
-    }
-    else if (tod === null) { v = "wait"; key = "wait"; why = "Tell me this block's Time of Day hit rate. Without the scrolls, I can't say ENTER."; }
-    else if (btcSide !== null && btcSide < RULES.btcMin) { v = "dont"; key = "dont"; why = "Bitcoin isn't sure enough in your direction. Gabe stays out here."; }
-    else if (side && side !== call) { v = "wait"; key = "wait"; why = "Price is on the other side of the target from the call. The window is choppy. Let it settle."; }
-    else if (cost !== null && cost >= RULES.maxCost) { v = "dont"; key = "dont"; why = "At 99¢ there's nothing left to win."; }
-    else if (overpaid) { v = "wait"; key = "pricey"; why = "The price is above what this window looks worth right now. Wait for it to come back."; }
-    else {
-      v = "enter"; key = "enter-" + call;
-      var missing = [];
-      if (!price || !target) missing.push("price and target");
-      if (cost === null) missing.push("your price");
-      why = "The judge called " + call + ", the scrolls agree" + (btcSide !== null ? ", Bitcoin agrees" : "") + (side ? ", and price is on the right side." : ".")
-          + (missing.length ? " (Fill in " + missing.join(" and ") + " for a fuller reading.)" : "")
-          + (w.minute >= 15 ? " Less than a minute left — be quick or let it go." : "");
-    }
-    var seal = $("wr-seal");
-    seal.className = "seal " + v;
-    seal.textContent = v === "enter" ? "ENTER " + call : v === "wait" ? "WAIT" : "DON'T ENTER";
-    $("wr-quote").textContent = quoteFor(key + w.start, LINES[key]);
-    $("wr-why").textContent = why;
-    $("wr-checks").innerHTML = checks.map(function (c) {
-      var icon = c.s === true ? "✅" : c.s === false ? "❌" : "➖";
-      return '<li class="' + (c.s ? "ok" : "") + '"><span>' + icon + "</span><b>" + c.t + "</b></li>";
-    }).join("");
-  }
-
-  // keep the clock ticking and the price fresh while the reader is open
-  var lastFetch = 0;
-  function tick() {
-    if (!box.classList.contains("open") || tab !== "reader") return;
-    render();
-    if (Date.now() - lastFetch > 10000) { lastFetch = Date.now(); fetchPrices(); }
-  }
-  setInterval(tick, 1000);
-  render();
-})();
-</script>
-<!-- =================== END SENSEI SAM CHAT + WINDOW READER =================== -->
-
 </body>
 </html>

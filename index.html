@@ -54,7 +54,7 @@ nav a.on{background:#eef3ef;color:var(--deep)}
 <h1>Semester Zen</h1>
 <p class="tag">Your whole semester, one calm week at a time. Free for every student.</p>
 <nav aria-label="Main">
-<a href="#week">This week</a><a href="#classes">Classes</a><a href="#edit" data-act="new">Add class</a><a href="#grades">Paste grades</a><a href="#gpa">GPA</a><a href="#buddies">Study buddies</a><a href="#share">Share</a><a href="#recap">Recap</a>
+<a href="#week">This week</a><a href="#classes">Classes</a><a href="#add">Add classes</a><a href="#grades">Paste grades</a><a href="#gpa">GPA</a><a href="#buddies">Study buddies</a><a href="#share">Share</a><a href="#recap">Recap</a>
 </nav>
 </div>
 </header>
@@ -76,6 +76,8 @@ main{padding-top:26px;padding-bottom:40px;min-height:60vh}
 .wi{display:flex;gap:8px;align-items:center;min-width:150px}.wi output{font-weight:700;width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
 input.n{width:96px;text-align:right}.x{min-width:44px;padding:0;justify-content:center}
 .drop{border:2px dashed var(--line);border-radius:16px;padding:18px;cursor:pointer;font-size:16px}.drop input{margin-top:10px;border:0;padding:0;min-height:0}
+.drop.big{display:grid;gap:6px;justify-items:center;text-align:center;padding:clamp(28px,6vw,56px) 20px;border-color:var(--moss);background:color-mix(in srgb,var(--moss) 6%,var(--card))}.drop.big b{font:700 22px "Zen Maru Gothic",sans-serif;color:var(--moss)}.drop.big svg{width:56px;height:56px}.drop.over{background:color-mix(in srgb,var(--moss) 16%,var(--card))}.drop.busy{opacity:.6;pointer-events:none}
+.imp li{margin:8px 0}.imp .w{color:var(--mid);font-weight:700}
 .notes{margin:12px 0 0;padding-left:1.2em;color:var(--ok);font-weight:600}
 .rule{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.chk{display:flex;gap:10px;align-items:center;font-size:16px;font-weight:600;margin:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chip{background:transparent;color:var(--moss);font-weight:700}.chip.on{background:var(--moss);color:light-dark(#fff,#0f1512)}
@@ -92,6 +94,7 @@ button.link{background:none;border:0;color:var(--moss);padding:0;min-height:0;te
 <section class="view" id="v-classes" hidden></section>
 <section class="view" id="v-class" hidden></section>
 <section class="view" id="v-edit" hidden></section>
+<section class="view" id="v-add" hidden></section>
 <section class="view" id="v-grades" hidden></section>
 <section class="view" id="v-gpa" hidden></section>
 <section class="view" id="v-buddies" hidden></section>
@@ -117,14 +120,15 @@ const uid=()=>'k'+Math.random().toString(36).slice(2,9);
 const KEY='semesterZen.v1';
 const PLUS=[['A',93,4],['A-',90,3.7],['B+',87,3.3],['B',83,3],['B-',80,2.7],['C+',77,2.3],['C',73,2],['C-',70,1.7],['D+',67,1.3],['D',60,1],['F',0,0]];
 const SIMPLE=[['A',90,4],['B',80,3],['C',70,2],['D',60,1],['F',0,0]];
-const scaleOf=c=>c.scale==='simple'?SIMPLE:PLUS;
+const PTS={'A+':4,'A':4,'A-':3.7,'B+':3.3,'B':3,'B-':2.7,'C+':2.3,'C':2,'C-':1.7,'D+':1.3,'D':1,'D-':0.7,'F':0};
+const scaleOf=c=>c.scale==='custom'&&c.custom?c.custom:c.scale==='simple'?SIMPLE:PLUS;
 const letterOf=(c,p)=>(scaleOf(c).find(x=>p>=x[1]-1e-9)||['F'])[0];
 const ptsOf=(c,L)=>(scaleOf(c).find(x=>x[0]===L)||[0,0,0])[2];
 const goalPct=c=>(scaleOf(c).find(x=>x[0]===c.goal)||scaleOf(c)[0])[1];
 const LBL={ok:'Easy',mid:'Doable',hard:'Tough'};
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.classes))return s}catch(e){}return{classes:[],buddy:null,open:''}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-let S=load(),D=null,G={cid:'',rows:null,text:''},W={},B=null,shareId='',arm=null;
+let S=load(),D=null,G={cid:'',rows:null,text:''},W={},B=null,shareId='',arm=null,IMP=null,busy=false;
 const cls=id=>S.classes.find(c=>c.id===id);
 const graded=it=>it.score!==null&&it.score!==''&&it.score!==undefined&&!isNaN(it.score);
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -218,20 +222,71 @@ function guessCat(name,cats){
   }
   return best;
 }
-function parseSyllabus(text){
-  const lines=text.split(/\r?\n/).map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean);
-  const cats=[],items=[],notes=[];
-  const reW=/^[•*\-–\d.)\s]*([A-Za-z][A-Za-z0-9 &/,'()\-]{1,45}?)[\s.:\-–—(=|]*(\d{1,3}(?:\.\d+)?)\s*%/;
+function parseScale(lines){
+  const cut={};
   for(const l of lines){
-    const m=l.match(reW);if(!m)continue;
-    const name=m[1].replace(/[\s(,\-–—:|]+$/,'').trim(),w=+m[2];
-    if(w<=0||w>100||name.length<2)continue;
-    if(/^[A-DF][+-]?(\s|$)/.test(name))continue;
-    if(/^(grade|total|scale|points?|range)\b/i.test(name)&&!KW.test(name))continue;
-    if(/\b(late|deduct|penalt|reduc)/i.test(l))continue;
-    if(cats.some(c=>c.name.toLowerCase()===name.toLowerCase()))continue;
-    cats.push({id:uid(),name,w,drop:0});
+    for(const m of l.matchAll(/(?:^|[\s,;|(])([A-D][+-]?|F)\s*[:=(]?\s*(\d{2}(?:\.\d+)?)\s*%?\s*(?:[-–—]|to\b|and above|or (?:above|higher|more)|\+)/g)){const v=+m[2];if(v>=50&&v<=100&&!(m[1] in cut))cut[m[1]]=v}
+    for(const m of l.matchAll(/(\d{2}(?:\.\d+)?)\s*%?\s*(?:[-–—]|to)\s*\d{2,3}(?:\.\d+)?\s*%?\s*[:=]?\s*([A-D][+-]?|F)(?![a-z])/g)){const v=+m[1];if(v>=50&&v<=100&&!(m[2] in cut))cut[m[2]]=v}
   }
+  delete cut.F;
+  const ks=Object.keys(cut);
+  if(ks.length<3||!('A' in cut))return null;
+  const arr=ks.map(k=>[k,cut[k],PTS[k]]).sort((a,b)=>b[1]-a[1]);
+  for(let i=1;i<arr.length;i++)if(arr[i][1]>=arr[i-1][1])return null;
+  arr.push(['F',0,0]);return arr;
+}
+function bestSubset(cats){
+  if(cats.length<2||cats.length>14)return cats;
+  let best=null,bs=-1e9;
+  for(let mask=1;mask<1<<cats.length;mask++){
+    let sum=0,sc=0;const pick=[];
+    for(let i=0;i<cats.length;i++)if(mask&1<<i){pick.push(cats[i]);sum+=cats[i].w;sc+=(KW.test(cats[i].name)?3:0)-(/\d/.test(cats[i].name.replace(/\(\d+\)/,''))?10:0)+1}
+    if(Math.abs(sum-100)>0.5)continue;
+    if(sc>bs){bs=sc;best=pick}
+  }
+  return best||cats;
+}
+function parseSyllabus(text){
+  const raw=text.replace(/(\d)\s*percent\b/gi,'$1%').split(/\r?\n/).map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean);
+  const lines=[];
+  for(const l of raw){
+    if(lines.length&&/^[(\[]?\d{1,3}(?:\.\d+)?\s*(%|pts\.?|points)[)\]]?$/i.test(l)&&!/\d\s*(%|pts\.?|points)\s*[)\]]?$/i.test(lines[lines.length-1]))lines[lines.length-1]+=' '+l;
+    else lines.push(l);
+  }
+  let cats=[];const items=[],notes=[];
+  const add=(name,w)=>{
+    name=name.replace(/[\s(,\-–—:|]+$/,'').trim();
+    if(w<=0||w>100||name.length<2||name.split(' ').length>7)return;
+    if(/^[A-DF][+-]?(\s|$)/.test(name))return;
+    if(/^(grade|total|scale|points?|range|course|final grade)\b/i.test(name)&&!KW.test(name.replace(/^final grade/i,'')))return;
+    if(cats.some(c=>c.name.toLowerCase()===name.toLowerCase()))return;
+    cats.push({id:uid(),name,w,drop:0});
+  };
+  const reW=/^[•*\-–\d.)\s]*([A-Za-z][A-Za-z0-9 &/,'()\-]{1,45}?)[\s.:\-–—(=|]*(\d{1,3}(?:\.\d+)?)\s*%/;
+  const reW2=/^[•*\-–\s]*(\d{1,3}(?:\.\d+)?)\s*%\s*[-–—:|]?\s*([A-Za-z][A-Za-z0-9 &/,'()\-]{2,45})$/;
+  const reEnd=/^[•*\-–\d.)\s]*([A-Za-z].{1,60}?)[\s.:\-–—(=|]*(\d{1,3}(?:\.\d+)?)\s*%\s*[)\]]?\s*$/;
+  const tidy=n=>n.replace(/\((\d+)\s*[x×][^)]*\)?/i,'($1)').replace(/\([^)]*%[^)]*\)?/g,'').replace(/\s+/g,' ');
+  for(const l of lines){
+    if(/\b(late|deduct|penalt|reduc|absen|curve|need|pass|minimum|at least|lose|loses)\b/i.test(l))continue;
+    let m=l.match(reEnd);
+    if(m&&!/[.!?]\s/.test(m[1])){add(tidy(m[1]),+m[2]);continue}
+    m=l.match(reW);
+    if(m){add(m[1],+m[2]);continue}
+    m=l.match(reW2);
+    if(m&&KW.test(m[2]))add(m[2],+m[1]);
+  }
+  if(!cats.some(c=>KW.test(c.name)))cats=[];
+  if(Math.abs(cats.reduce((t,c)=>t+c.w,0)-100)>0.5){
+    const pts=[];
+    for(const l of lines){
+      const m=l.match(/^[•*\-–\d.)\s]*([A-Za-z][A-Za-z0-9 &/,'()\-]{1,45}?)[\s.:\-–—(=|]*(\d{1,4})\s*(?:pts\.?|points)\b/i);
+      if(m&&KW.test(m[1])&&!/total/i.test(m[1])&&!pts.some(p=>p.n.toLowerCase()===m[1].trim().toLowerCase()))pts.push({n:m[1].trim(),p:+m[2]});
+    }
+    const tot=pts.reduce((t,p)=>t+p.p,0);
+    if(pts.length>=2&&tot>0){cats=[];pts.forEach(p=>add(p.n,Math.round(p.p/tot*10000)/100));notes.push('Grade weights were worked out from the points in the syllabus.')}
+  }
+  const sum0=cats.reduce((t,c)=>t+c.w,0);
+  if(Math.abs(sum0-100)>0.5)cats=bestSubset(cats);
   for(const l of lines){
     if(!/drop/i.test(l)||!/lowest/i.test(l))continue;
     const c=guessCat(l,cats);if(!c||c.drop)continue;
@@ -239,25 +294,34 @@ function parseSyllabus(text){
     c.drop=n;notes.push(`Lowest ${n>1?n+' scores':'score'} in ${c.name} dropped (found in the syllabus).`);
   }
   const rep=lines.some(l=>/final/i.test(l)&&/replace/i.test(l)&&/lowest|exam/i.test(l));
-  if(rep)notes.push('The final exam can replace your lowest exam. This is turned on below.');
+  if(rep)notes.push('The final exam can replace your lowest exam.');
   if(lines.some(l=>/extra credit/i.test(l)))notes.push('Extra credit is mentioned. Add it as a Bonus assignment when you earn it.');
   const DAY=/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tues?|wed|thu(?:rs?)?|fri|sat|sun)\b\.?,?/gi;
+  const KWP=/(midterm exam|final exam|final paper|final project|exam|midterm|quiz|homework|hw|assignment|paper|essay|project|lab|presentation|reflection|journal|test|report|discussion post|discussion|response)\s*#?\s*\d*[a-z]?\b(\s*[:\-–]\s*[^,;|]{0,30})?/i;
   const seen=new Set();
   for(const l of lines){
     if(!KW.test(l))continue;
     const d=findDate(l);if(!d)continue;
     let name=l.replace(d.match,' ').replace(DAY,' ').replace(/\b(due|by|at|on)\b:?/gi,' ').replace(/\d{1,2}:\d{2}\s*(am|pm)?|\b\d{1,2}\s*(am|pm)\b/gi,' ')
       .replace(/\s+/g,' ').replace(/^[\s\-–—:|•*,.()]+|[\s\-–—:|•*,(]+$/g,'').trim();
+    if(/[|;]/.test(name))name=name.split(/[|;]/).map(s=>s.trim()).filter(s=>KW.test(s)).join(' ')||name.replace(/[|;]/g,' ');
+    name=name.replace(/^week \d+\s*/i,'').replace(/\s+/g,' ').trim();
+    if(name.length>40){const k=name.match(KWP);if(k)name=k[0].replace(/[\s\-–—:|,]+$/,'').trim()}
     if(name.length<3||!/[a-z]{2}/i.test(name))continue;
-    name=name.slice(0,70);
+    name=name.charAt(0).toUpperCase()+name.slice(1,70);
     const key=name.toLowerCase()+d.iso;if(seen.has(key))continue;seen.add(key);
     const c=guessCat(name,cats);
     items.push({id:uid(),name,cat:c?c.id:'',due:d.iso,max:100,score:null});
   }
   const sum=cats.reduce((t,c)=>t+c.w,0);
-  if(cats.length&&Math.abs(sum-100)>0.5)notes.push(`The weights found add up to ${+sum.toFixed(2)}%. Fix them below so they total 100%.`);
-  const tl=lines.find(l=>/\b[A-Z]{2,4}\s?-?\d{3}[A-Z]?\b/.test(l)&&l.length<90);
-  return{cats,items,notes,rep,title:tl?tl.slice(0,70):''};
+  if(cats.length&&Math.abs(sum-100)>0.5)notes.push(`The weights found add up to ${+sum.toFixed(2)}%, not 100%.`);
+  const head=lines.slice(0,40);
+  const tl=head.find(l=>/\b[A-Z]{2,4}\s?-?\d{3}[A-Z]?\b/.test(l)&&l.length<90);
+  const title=tl?tl.replace(/\bsyllabus\b:?/i,'').replace(/\s+/g,' ').replace(/^[\s\-–—:|]+|[\s\-–—:|]+$/g,'').slice(0,60):'';
+  const cm=head.join(' ').match(/\b(\d(?:\.\d)?)\s*(?:credit hours?|credits?|cr\.?\b|units?|semester hours)/i);
+  const credits=cm&&+cm[1]>=1&&+cm[1]<=6?+cm[1]:null;
+  const custom=parseScale(lines);
+  return{cats,items,notes,rep,title,credits,custom};
 }
 function parseGrades(text){
   const lines=text.split(/\r?\n/).map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean);
@@ -334,8 +398,9 @@ function go(h){if(location.hash==='#'+h)route();else location.hash=h;window.scro
 addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
 
 const emptyHTML=()=>`<div class="card hero"><h2>Plan your whole semester in a few minutes</h2>
-<ol class="steps"><li><b>Add each class.</b> Upload or paste the syllabus, and Semester Zen pulls out the grade weights and due dates.</li><li><b>Pick your goal grade.</b> See exactly what you need on everything that's left.</li><li><b>Paste your grades as they come in.</b> Copy your whole grades page and everything updates.</li></ol>
-<div class="row"><a class="btn" href="#edit" data-act="new">Add your first class</a><button class="ghost" data-act="sample">Try a sample class</button></div></div>`;
+<ol class="steps"><li><b>Upload your syllabi.</b> Semester Zen reads each one and sets up the class: grade weights, due dates, dropped scores and the grading scale.</li><li><b>Pick your goal grade.</b> See exactly what you need on everything that's left.</li><li><b>Paste your grades as they come in.</b> Copy your whole grades page and everything updates.</li></ol>
+${uploadHTML()}<div class="row" style="margin-top:14px"><button class="ghost" data-act="sample">Try a sample class</button><a href="#edit" data-act="new" class="small">Set up a class by hand</a></div></div>`;
+const uploadHTML=()=>`<label class="drop big"><svg viewBox="0 0 56 56" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="color:var(--moss)"><path d="M16 6h16l10 10v30a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4z"/><path d="M32 6v10h10M28 40V24M21 31l7-7 7 7"/></svg><b>Upload your syllabi</b><span class="mut">PDF, Word (.docx) or text. Pick all of your classes at once.</span><input type="file" class="upl" multiple accept=".pdf,.docx,.txt" style="max-width:260px"></label><p class="upst small" role="status"></p>`;
 const cardHTML=c=>{const cur=finalPct(c,null),n=need(c);return `<button class="ccard" data-act="open" data-id="${c.id}"><span class="cn">${esc(c.name)}</span><span class="cg">${cur==null?'—':cur.toFixed(1)+'%'}<small>${cur==null?'no grades yet':letterOf(c,cur)+' now'}</small></span><span class="goal">Goal: ${esc(c.goal)}</span><span class="pill ${n.st}">${esc(n.t)}${LBL[n.st]&&!n.done?' · '+LBL[n.st]:''}</span></button>`};
 const gpaMini=()=>{const a=gpa('goal'),b=gpa('now');return `<div class="card mini"><span class="mut">If you hit every goal</span><b>${a==null?'—':a.toFixed(2)}</b><span class="mut">On your grades now</span><b>${b==null?'—':b.toFixed(2)}</b><a href="#gpa">GPA details</a></div>`};
 
@@ -356,7 +421,7 @@ V.week=()=>{
 };
 V.classes=()=>{
   const el=$('#v-classes');
-  el.innerHTML=`<div class="row between"><h2 style="margin:0">Classes</h2><a class="btn" href="#edit" data-act="new">+ Add class</a></div>`+(S.classes.length?`<div class="grid" style="margin-top:16px">${S.classes.map(cardHTML).join('')}</div>${gpaMini()}`:emptyHTML());
+  el.innerHTML=`<div class="row between"><h2 style="margin:0">Classes</h2><a class="btn" href="#add">+ Add classes</a></div>`+impHTML()+(S.classes.length?`<div class="grid" style="margin-top:16px">${S.classes.map(cardHTML).join('')}</div>${gpaMini()}`:emptyHTML());
 };
 V.class=()=>{
   const el=$('#v-class'),c=cls(S.open);
@@ -372,6 +437,7 @@ V.class=()=>{
    <div class="card stat ${n.st}"><span class="lbl">To get ${esc(c.goal)} (${goalPct(c)}%)</span><b>${n.done?'Done':isFinite(n.n)?Math.max(0,n.n).toFixed(0)+'%':'—'}</b><span>${esc(n.t)}${LBL[n.st]&&!n.done?' · '+LBL[n.st]:''}</span></div>
    ${left?`<div class="card stat"><span class="lbl">What if</span><b id="proj">—</b><span class="mut" id="projL"></span></div>`:''}
   </div>
+  ${!c.cats.length?`<p class="warn">No grade weights were found in this syllabus. <button class="link" data-act="editc">Add them</button> and everything else fills in.</p>`:''}
   ${tw&&Math.abs(tw-100)>0.5?`<p class="warn">The grade weights add up to ${+tw.toFixed(2)}%, not 100%. <button class="link" data-act="editc">Fix the weights</button></p>`:''}
   ${left?`<div class="card"><label for="avg">If I average <output id="avgo">${W.avg}%</output> on everything left</label><input type="range" id="avg" min="0" max="100" value="${W.avg}"><p class="mut small" style="margin:4px 0 0">Or drag a single assignment below to try a specific score.</p></div>`:''}
   ${c.cats.map(cat=>catBlock(c,cat)).join('')}${extraBlock(c)}
@@ -396,21 +462,67 @@ function updProj(c){
   $('#projL').textContent=f==null?'':`${letterOf(c,f)} final · ${f>=goalPct(c)-1e-9?'goal reached':'below your goal'}`;
 }
 
+V.add=()=>{
+  $('#v-add').innerHTML=`<h2>Add your classes</h2><p class="mut" style="max-width:40em">Upload every syllabus at once. Semester Zen reads each one and sets up the class for you, including grade weights, due dates, dropped scores and the grading scale. Your goal starts at A, and you can change it on each class.</p>${uploadHTML()}<p class="small mut">No syllabus file? <a href="#edit" data-act="new">Set up a class by hand</a></p>`;
+};
+function impHTML(){
+  if(!IMP)return'';
+  const ok=IMP.filter(r=>!r.err);
+  return `<div class="card imp"><div class="row between"><h3 style="margin:0">Added ${ok.length} class${ok.length===1?'':'es'} from your syllabi</h3><button class="ghost" data-act="closeImp">Done</button></div><ul>${IMP.map(r=>r.err?`<li><span class="bad">Could not read ${esc(r.name)}.</span> Try saving it as a PDF and uploading again.</li>`:`<li><button class="link" data-act="open" data-id="${r.id}">${esc(r.name)}</button> · ${r.cats} grade categor${r.cats===1?'y':'ies'}, ${r.items} due date${r.items===1?'':'s'}${r.warn?` · <span class="w">${esc(r.warn)}</span> <button class="link" data-act="editId" data-id="${r.id}">Fix it</button>`:''}</li>`).join('')}</ul><p class="mut small" style="margin:6px 0 0">Every goal starts at A. Open a class to change it.</p></div>`;
+}
+function applyRep(d,r){
+  if(!r.rep)return;
+  d.rep={on:true,final:'',cat:''};
+  const ec=d.cats.find(c=>/exam|test|midterm/i.test(c.name));if(ec)d.rep.cat=ec.id;
+  const fi=d.items.find(i=>/final/i.test(i.name));if(fi)d.rep.final=fi.id;
+  if(!ec||!fi)d.rep.on=false;
+}
+function finalize(d){
+  const cats=d.cats.filter(c=>String(c.name).trim()||parseFloat(c.w));
+  cats.forEach(c=>{c.name=String(c.name).trim()||'Category';c.w=parseFloat(c.w)||0;c.drop=Math.max(0,parseInt(c.drop)||0)});
+  const items=d.items.filter(i=>String(i.name).trim()).map(i=>({...i,name:String(i.name).trim(),max:parseFloat(i.max)||100,cat:cats.some(c=>c.id===i.cat)?i.cat:(cats[0]?cats[0].id:'')}));
+  cats.forEach(c=>{
+    const have=items.filter(i=>i.cat===c.id&&!i.extra).length;
+    const m=c.name.match(/\((\d{1,2})\b|\b(\d{1,2})\s*(?:x|×)/i),n=m?+(m[1]||m[2]):0;
+    if(n>have&&n<=30){const w=stem(c.name.replace(/\(.*$/,'').trim().split(' ')[0]||'Item'),nm=w.charAt(0).toUpperCase()+w.slice(1);for(let k=have+1;k<=n;k++)items.push({id:uid(),name:`${nm} ${k}`,cat:c.id,due:'',max:100,score:null})}
+    else if(!have)items.push({id:uid(),name:c.name.replace(/\s*\(\d+\)\s*$/,''),cat:c.id,due:'',max:100,score:null});
+    c.name=c.name.replace(/\s*\(\d+\)\s*$/,'')||c.name;
+  });
+  return{id:d.id,name:String(d.name).trim()||'Untitled class',credits:parseFloat(d.credits)||0,scale:d.scale,custom:d.custom||null,goal:d.goal,cats,items,rep:d.rep||{on:false,final:'',cat:''}};
+}
+async function autoImport(files){
+  if(busy||!files||!files.length)return;busy=true;
+  const list=[...files],res=[];
+  const say=t=>$$('.upst').forEach(e=>e.textContent=t);
+  $$('.drop.big').forEach(e=>e.classList.add('busy'));
+  for(let i=0;i<list.length;i++){
+    const f=list[i];say(`Reading ${f.name} (${i+1} of ${list.length})…`);
+    try{
+      const r=parseSyllabus(await fileText(f));
+      const d={id:uid(),name:r.title||f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' '),credits:r.credits||3,scale:r.custom?'custom':'plus',custom:r.custom,goal:'A',cats:r.cats,items:r.items,rep:{on:false,final:'',cat:''}};
+      applyRep(d,r);
+      const c=finalize(d);S.classes.push(c);
+      const tw=c.cats.reduce((t,x)=>t+x.w,0);
+      res.push({id:c.id,name:c.name,cats:c.cats.length,items:c.items.filter(x=>x.due).length,warn:!c.cats.length?'No grade weights found':Math.abs(tw-100)>0.5?`Weights add up to ${+tw.toFixed(2)}%`:''});
+    }catch(e){res.push({name:f.name,err:true})}
+  }
+  save();busy=false;IMP=res;go('classes');
+}
 function newDraft(){return{id:uid(),name:'',credits:3,scale:'plus',goal:'A',cats:[],items:[],rep:{on:false,final:'',cat:''},notes:[],text:'',isNew:true}}
 V.edit=()=>{
   if(!D)D=newDraft();
   const el=$('#v-edit'),sum=D.cats.reduce((t,x)=>t+(parseFloat(x.w)||0),0);
-  const sc=(D.scale==='simple'?SIMPLE:PLUS).filter(x=>x[0]!=='F');
+  const sc=scaleOf(D).filter(x=>x[0]!=='F');
   const catOpts=sel=>`<option value="">Pick…</option>`+D.cats.map(c=>`<option value="${c.id}" ${c.id===sel?'selected':''}>${esc(c.name||'Untitled')}</option>`).join('');
   const itemOpts=sel=>`<option value="">Pick…</option>`+D.items.map(i=>`<option value="${i.id}" ${i.id===sel?'selected':''}>${esc(i.name||'Untitled')}</option>`).join('');
   el.innerHTML=`<h2>${D.isNew?'Add a class':'Edit class'}</h2>
   <div class="card"><div class="grid">
    <div><label for="dn">Class name</label><input id="dn" data-k="d|name" value="${esc(D.name)}" placeholder="PSYC 225 Social Psychology"></div>
    <div><label for="dc">Credits</label><input id="dc" inputmode="decimal" data-k="d|credits" value="${esc(D.credits)}"></div>
-   <div><label for="ds">Grading scale</label><select id="ds" data-k="d|scale"><option value="plus" ${D.scale!=='simple'?'selected':''}>A 93, A- 90, B+ 87…</option><option value="simple" ${D.scale==='simple'?'selected':''}>A 90, B 80, C 70…</option></select></div>
+   <div><label for="ds">Grading scale</label><select id="ds" data-k="d|scale"><option value="plus" ${D.scale!=='simple'?'selected':''}>A 93, A- 90, B+ 87…</option><option value="simple" ${D.scale==='simple'?'selected':''}>A 90, B 80, C 70…</option>${D.custom?`<option value="custom" ${D.scale==='custom'?'selected':''}>From syllabus: ${esc(D.custom.filter(x=>x[0]!=='F').slice(0,3).map(x=>x[0]+' '+x[1]).join(', '))}…</option>`:''}</select></div>
    <div><label for="dg">Goal grade</label><select id="dg" data-k="d|goal">${sc.map(x=>`<option ${x[0]===D.goal?'selected':''}>${x[0]}</option>`).join('')}</select></div>
   </div></div>
-  <div class="card"><h3 style="margin-top:0">Syllabus</h3><p class="mut">Upload the syllabus or paste its text. Semester Zen pulls out the grade weights and due dates, then you check them below.</p>
+  <div class="card"><h3 style="margin-top:0">Syllabus</h3><p class="mut">Upload the syllabus or paste its text, and everything below fills in.</p>
    <label class="drop" for="sylfile">Choose a file <span class="mut">(PDF, Word .docx, or .txt)</span><input type="file" id="sylfile" accept=".pdf,.docx,.txt"></label>
    <label for="syltxt" style="margin-top:14px">Or paste the syllabus text</label><textarea id="syltxt" data-k="d|text" placeholder="Paste the whole syllabus here…">${esc(D.text)}</textarea>
    <div class="row" style="margin-top:10px"><button data-act="readSyl">Read syllabus</button><span id="sylst" class="mut small" role="status"></span></div>
@@ -428,7 +540,7 @@ V.edit=()=>{
 function edIn(t){
   if(!D)return;
   const [k,a,b]=t.dataset.k.split('|'),v=t.type==='checkbox'?t.checked:t.value;
-  if(k==='d'){D[a]=v;if(a==='scale'){if(!(v==='simple'?SIMPLE:PLUS).some(x=>x[0]===D.goal))D.goal='A';V.edit()}}
+  if(k==='d'){D[a]=v;if(a==='scale'){if(!scaleOf(D).some(x=>x[0]===D.goal))D.goal='A';V.edit()}}
   else if(k==='r'){D.rep[a]=v;if(a==='on')V.edit()}
   else if(k==='c'){
     const c=D.cats.find(x=>x.id===a);if(!c)return;c[b]=v;
@@ -442,7 +554,7 @@ function edIn(t){
 
 V.grades=()=>{
   const el=$('#v-grades');
-  if(!S.classes.length){el.innerHTML=`<h2>Paste grades</h2><p>Add a class first. <a href="#edit" data-act="new">Add a class</a></p>`;return}
+  if(!S.classes.length){el.innerHTML=`<h2>Paste grades</h2><p>Add a class first. <a href="#add">Add classes</a></p>`;return}
   if(!cls(G.cid))G.cid=S.open&&cls(S.open)?S.open:S.classes[0].id;
   el.innerHTML=`<h2>Paste your grades</h2><p class="mut" style="max-width:44em">Open your grades page on Blackboard, Canvas, or wherever your class lives. Select everything (Ctrl or ⌘ + A), copy, and paste it here. Semester Zen finds the scores and matches them to your assignments.</p>
   <div class="card"><label for="gcls">Class</label><select id="gcls">${S.classes.map(c=>`<option value="${c.id}" ${c.id===G.cid?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
@@ -458,7 +570,7 @@ function reviewG(){
 
 V.gpa=()=>{
   const el=$('#v-gpa');
-  if(!S.classes.length){el.innerHTML=`<h2>GPA projection</h2><p>Add your classes to see your projected GPA. <a href="#edit" data-act="new">Add a class</a></p>`;return}
+  if(!S.classes.length){el.innerHTML=`<h2>GPA projection</h2><p>Add your classes to see your projected GPA. <a href="#add">Add classes</a></p>`;return}
   const a=gpa('goal'),b=gpa('now');
   el.innerHTML=`<h2>GPA projection</h2><div class="grid stats"><div class="card stat"><span class="lbl">If you hit every goal</span><b>${a==null?'—':a.toFixed(2)}</b><span class="mut">semester GPA</span></div><div class="card stat"><span class="lbl">On your grades right now</span><b>${b==null?'—':b.toFixed(2)}</b><span class="mut">${b==null?'No grades yet':'semester GPA'}</span></div></div>
   <div class="card"><table class="stack"><thead><tr><th>Class</th><th class="num">Credits</th><th>Goal</th><th>Now</th><th>What it takes</th></tr></thead><tbody>${S.classes.map(c=>{const cur=finalPct(c,null),n=need(c);return `<tr><td><button class="link" data-act="open" data-id="${c.id}">${esc(c.name)}</button></td><td class="num">${esc(c.credits)}</td><td>${esc(c.goal)}</td><td>${cur==null?'—':`${letterOf(c,cur)} (${cur.toFixed(1)}%)`}</td><td><span class="pill ${n.st}">${esc(n.t)}</span></td></tr>`}).join('')}</tbody></table>
@@ -492,7 +604,7 @@ function shareMsg(c){
 }
 V.share=()=>{
   const el=$('#v-share');
-  if(!S.classes.length){el.innerHTML=`<h2>Share your goal</h2><p>Add a class to make a share card. <a href="#edit" data-act="new">Add a class</a></p>`;return}
+  if(!S.classes.length){el.innerHTML=`<h2>Share your goal</h2><p>Add a class to make a share card. <a href="#add">Add classes</a></p>`;return}
   if(!cls(shareId))shareId=S.classes[0].id;
   el.innerHTML=`<h2>Share your goal</h2><p class="mut">Make a clean card for your story and let your friends follow along.</p>
   <div class="share"><div class="card"><label for="shc">Class</label><select id="shc">${S.classes.map(c=>`<option value="${c.id}" ${c.id===shareId?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
@@ -532,7 +644,7 @@ async function drawShare(){
 
 V.recap=()=>{
   const el=$('#v-recap');
-  if(!S.classes.length){el.innerHTML=`<h2>Semester recap</h2><p>Your recap fills in as grades come in. <a href="#edit" data-act="new">Add a class</a></p>`;return}
+  if(!S.classes.length){el.innerHTML=`<h2>Semester recap</h2><p>Your recap fills in as grades come in. <a href="#add">Add classes</a></p>`;return}
   let tot=0,gr=0,hit=0,track=0;
   const rows=S.classes.map(c=>{
     const its=c.items.filter(i=>!i.extra);tot+=its.length;gr+=its.filter(graded).length;
@@ -568,6 +680,8 @@ A.sample=()=>{
   S.classes.push(c);S.open=c.id;save();W={};go('class');
 };
 A.editc=()=>{const c=cls(S.open);if(!c)return;D={...JSON.parse(JSON.stringify(c)),notes:[],text:'',isNew:false};if(!D.rep)D.rep={on:false,final:'',cat:''};go('edit')};
+A.editId=t=>{S.open=t.dataset.id;A.editc()};
+A.closeImp=()=>{IMP=null;V.classes()};
 A.cancelD=()=>{const back=D&&!D.isNew?'class':'week';D=null;go(back)};
 A.delc=t=>{if(arm!=='c'+S.open){arm='c'+S.open;t.textContent='Tap again to delete';return}S.classes=S.classes.filter(c=>c.id!==S.open);arm=null;save();go('classes')};
 A.addCat=()=>{D.cats.push({id:uid(),name:'',w:'',drop:0});V.edit()};
@@ -580,8 +694,9 @@ A.readSyl=()=>{
   const r=parseSyllabus(txt),map={};
   r.cats.forEach(c=>{const ex=D.cats.find(x=>x.name.toLowerCase()===c.name.toLowerCase());if(ex)map[c.id]=ex.id;else D.cats.push(c)});
   r.items.forEach(i=>{if(map[i.cat])i.cat=map[i.cat];if(!D.items.some(x=>x.name.toLowerCase()===i.name.toLowerCase()&&x.due===i.due))D.items.push(i)});
-  if(r.rep&&!D.rep.on){D.rep.on=true;const ec=D.cats.find(c=>/exam|test|midterm/i.test(c.name));if(ec)D.rep.cat=ec.id;const fi=D.items.find(i=>/final/i.test(i.name));if(fi)D.rep.final=fi.id}
-  D.notes=r.notes;if(!D.name.trim()&&r.title)D.name=r.title;
+  if(!D.rep.on)applyRep(D,r);
+  if(r.custom){D.custom=r.custom;D.scale='custom'}if(r.credits)D.credits=r.credits;
+  D.notes=r.notes;if(!String(D.name).trim()&&r.title)D.name=r.title;
   V.edit();
   $('#sylst').textContent=`Found ${r.cats.length} grade categor${r.cats.length===1?'y':'ies'} and ${r.items.length} dated assignment${r.items.length===1?'':'s'}. Check them below.`;
 };
@@ -593,13 +708,9 @@ async function readFile(inp){
 }
 A.saveD=()=>{
   const err=$('#dErr');
-  if(!D.name.trim()){err.textContent='Give the class a name.';return}
-  const cats=D.cats.filter(c=>c.name.trim()||parseFloat(c.w));
-  if(!cats.length){err.textContent='Add at least one grade category with a weight.';return}
-  cats.forEach(c=>{c.name=c.name.trim()||'Category';c.w=parseFloat(c.w)||0;c.drop=Math.max(0,parseInt(c.drop)||0)});
-  const items=D.items.filter(i=>i.name.trim()).map(i=>({...i,name:i.name.trim(),max:parseFloat(i.max)||100,cat:cats.some(c=>c.id===i.cat)?i.cat:cats[0].id}));
-  cats.forEach(c=>{if(!items.some(i=>i.cat===c.id&&!i.extra))items.push({id:uid(),name:c.name,cat:c.id,due:'',max:100,score:null})});
-  const c={id:D.id,name:D.name.trim(),credits:parseFloat(D.credits)||0,scale:D.scale,goal:D.goal,cats,items,rep:D.rep};
+  if(!String(D.name).trim()){err.textContent='Give the class a name.';return}
+  if(!D.cats.some(c=>String(c.name).trim()||parseFloat(c.w))){err.textContent='Add at least one grade category with a weight.';return}
+  const c=finalize(D);
   const ix=S.classes.findIndex(x=>x.id===c.id);if(ix>=0)S.classes[ix]=c;else S.classes.push(c);
   S.open=c.id;D=null;W={};save();go('class');
 };
@@ -610,7 +721,7 @@ A.applyG=()=>{
   G.rows.forEach(r=>{
     if(r.to==='skip')return;
     let it=c.items.find(i=>i.id===r.to);
-    if(r.to==='new'){it={id:uid(),name:r.name,cat:(guessCat(r.name,c.cats)||c.cats[0]).id,due:'',max:r.m,score:null};c.items.push(it)}
+    if(r.to==='new'){it={id:uid(),name:r.name,cat:(guessCat(r.name,c.cats)||c.cats[0]||{id:''}).id,due:'',max:r.m,score:null};c.items.push(it)}
     if(!it)return;it.score=r.s;if(!it.extra)it.max=r.m;
   });
   save();G={cid:c.id,rows:null,text:''};S.open=c.id;W={};go('class');
@@ -651,7 +762,11 @@ document.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.sc){const c=cls(S.open),it=c&&c.items.find(i=>i.id===t.dataset.sc);if(!it)return;const v=parseFloat(t.value);it.score=t.value.trim()===''||isNaN(v)?null:v;save();W={};V.class()}
   else if(t.id==='sylfile')readFile(t);
+  else if(t.classList.contains('upl'))autoImport(t.files);
 });
+document.addEventListener('dragover',e=>{const z=e.target.closest&&e.target.closest('.drop.big');if(!z)return;e.preventDefault();z.classList.add('over')});
+document.addEventListener('dragleave',e=>{const z=e.target.closest&&e.target.closest('.drop.big');if(z)z.classList.remove('over')});
+document.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('.drop.big');if(!z)return;e.preventDefault();z.classList.remove('over');autoImport(e.dataTransfer.files)});
 route();
 }
 </script>

@@ -144,7 +144,10 @@
   .says q { display: block; font-family: var(--serif); font-weight: 600; font-size: 1.22rem; line-height: 1.4; color: var(--paper); quotes: "\201C" "\201D"; transition: opacity 0.3s; }
   .says q.listening { color: var(--paper-dim); }
   .says .status { font-size: 0.85rem; color: var(--paper-dim); margin: 8px 0 0; }
-  .demo-note { font-size: 0.8rem; color: var(--paper-dim); opacity: 0.75; margin: 4px 0 0; }
+  .demo-note { font-size: 0.8rem; color: var(--paper-dim); opacity: 0.9; margin: 4px 0 0; }
+  .dial-pause { background: none; border: 1px solid var(--rule); border-radius: 4px; color: var(--paper-dim); font: 500 0.78rem var(--sans); padding: 3px 10px; margin-top: 8px; cursor: pointer; }
+  .dial-pause:hover { color: var(--paper); border-color: var(--paper-dim); }
+  .nojs-note { font-size: 0.9rem; margin: 10px 0 0; }
 
   .chart-box { margin-top: 80px; border: 1px solid var(--rule); border-radius: 6px; background: var(--ink-2); padding: 12px; }
   .chart-box img { width: 100%; height: auto; border-radius: 3px; display: block; }
@@ -281,7 +284,7 @@
   .guide li { margin-bottom: 6px; }
   .guide .set-table { margin: 10px 0 18px; }
   .guide .set-table td:not(:first-child):not(.val) { color: var(--paper-dim); }
-  .guide code { font-family: Menlo, Consolas, monospace; font-size: 0.85em; background: #100d09; border: 1px solid var(--rule); border-radius: 3px; padding: 1px 5px; color: var(--paper); white-space: pre-wrap; }
+  .guide code { display: inline-block; max-width: 100%; font-family: Menlo, Consolas, monospace; font-size: 0.85em; line-height: 1.5; background: #100d09; border: 1px solid var(--rule); border-radius: 3px; padding: 0 5px; color: var(--paper); white-space: pre-wrap; vertical-align: baseline; }
 
   /* ---------- faq ---------- */
   .faq-grid { display: grid; grid-template-columns: 300px 1fr; gap: 56px; }
@@ -417,19 +420,20 @@
             <path class="band s2" id="bandS2"/>
             <path id="bandS1Txt" fill="none"/>
             <path id="bandS2Txt" fill="none"/>
-            <text class="blabel" id="lblS1"><textPath href="#bandS1Txt" startOffset="50%" text-anchor="middle">S1 · minutes 10-14</textPath></text>
-            <text class="blabel" id="lblS2"><textPath href="#bandS2Txt" startOffset="50%" text-anchor="middle">S2 · 12-14</textPath></text>
+            <text class="blabel" id="lblS1"><textPath href="#bandS1Txt" startOffset="50%" text-anchor="middle">S1 · 9:00-14:00</textPath></text>
+            <text class="blabel" id="lblS2"><textPath href="#bandS2Txt" startOffset="50%" text-anchor="middle">S2 · 11:00-14:00</textPath></text>
             <g id="dialHand"><line class="hand" x1="200" y1="200" x2="200" y2="34"/></g>
             <circle class="hub" cx="200" cy="200" r="6"/>
           </svg>
           <div class="face"><img src="sam.svg" alt=""></div>
           <div class="seal up" id="dialSeal" style="--r:-7deg">UP</div>
         </div>
-        <figcaption class="says" aria-live="polite">
+        <figcaption class="says">
           <div class="who">Sensei Sam says</div>
           <q id="wisdom">My son, the sun has risen. This window is most definitely UP.</q>
-          <p class="status" id="dialStatus">10:24 on the stopwatch: S1 called UP. Locked until the window closes.</p>
-          <p class="demo-note">A sped-up example window. Not a live call.</p>
+          <p class="status" id="dialStatus">9:24 on the stopwatch: S1 called UP. Locked until the window closes.</p>
+          <p class="demo-note">A sped-up example window, timed on the stopwatch (S1's minutes 10-14 run from 9:00 to 14:00). Not a live call.</p>
+          <button type="button" class="dial-pause" id="dialPause" aria-pressed="false" hidden>Pause the demo</button>
         </figcaption>
       </figure>
     </div>
@@ -671,6 +675,7 @@
       <span class="seal">FREE</span>
       <div class="ind-head"><h3>Sensei Sam <span class="sub ver" id="samVer"></span></h3><button class="copy">Copy Sensei Sam</button></div>
       <textarea class="code" readonly data-src="code/sensei-sam.txt" aria-label="Sensei Sam Pine Script code">Loading code…</textarea>
+      <noscript><p class="nojs-note">JavaScript is off, so the code can't load here. Open <a href="code/sensei-sam.txt">Sensei Sam's code</a> directly and copy it from there.</p></noscript>
     </div>
 
     <div class="students-head narrow">
@@ -703,6 +708,7 @@
         <textarea class="code" readonly data-src="code/first-responder.txt" aria-label="First Responder code">Loading code…</textarea>
       </div>
     </div>
+    <noscript><p class="nojs-note">JavaScript is off. Open the code files directly: <a href="code/last-responder.txt">Last Responder</a>, <a href="code/time-of-day.txt">Time of Day</a>, <a href="code/15m-combo.txt">15M Combo</a>, <a href="code/first-responder.txt">First Responder</a>.</p></noscript>
   </div>
 </section>
 
@@ -935,7 +941,7 @@
             <tr><td>Status</td><td><b class="t-up">ABOVE ▲</b> or <b class="t-down">BELOW ▼</b> the target right now. Exactly on the target counts as ABOVE.</td></tr>
             <tr><td>Distance</td><td>How far from the target, in dollars and percent.</td></tr>
             <tr><td>Time left</td><td>A countdown to the window's close.</td></tr>
-            <tr><td>Est ABOVE / Est BELOW</td><td>What each side is roughly worth in cents, from the distance, normal movement and the time left. The two always add up to 100¢.</td></tr>
+            <tr><td>Est ABOVE / Est BELOW</td><td>What each side is roughly worth in cents, from the distance, normal movement and the time left. The two add up to 100¢, give or take a cent of rounding.</td></tr>
             <tr><td>Same side as ETH</td><td>Out of the last 100 finished windows, how often this coin finished in the same direction as Ethereum. A high number means they move together, so one can confirm the other.</td></tr>
             <tr><td>Entry UP / Entry DOWN</td><td>What you can expect to pay for each side of <b>your chart's coin</b>: fair value plus a 2¢ cushion, rounded. The side that's ahead is highlighted.</td></tr>
             <tr><td>Flips</td><td>How many times your chart's price has crossed the window's open so far. Lots of flips means a choppy window.</td></tr>
@@ -1026,7 +1032,7 @@
       <details>
         <summary>Why only the 1-minute chart?</summary>
         <div class="ans">
-          <p>Sam tracks exactly which minute of the 15-minute window you're in, and the judges only speak in certain minutes. On any other timeframe he stops and tells you: "I only train on the 1-minute chart. Switch your chart to 1m, grasshopper."</p>
+          <p>Sam tracks exactly which minute of the 15-minute window you're in, and the judges only speak in certain minutes. On any other timeframe he stops with this message: "SENSEI SAM: I only train on the 1-minute chart. Switch your chart to 1m, grasshopper."</p>
         </div>
       </details>
       <details>
@@ -1103,6 +1109,20 @@
 
 <script>
   document.getElementById('yr').textContent = new Date().getFullYear();
+
+  // FAQ structured data for search engines, built from the FAQ on this page,
+  // so editing a question or answer above updates it automatically.
+  (function () {
+    var items = [].map.call(document.querySelectorAll('#faq details'), function (d) {
+      var q = d.querySelector('summary'), a = d.querySelector('.ans');
+      return { '@type': 'Question', name: q.textContent.trim(), acceptedAnswer: { '@type': 'Answer', text: a.textContent.replace(/\s+/g, ' ').trim() } };
+    });
+    if (!items.length) return;
+    var ld = document.createElement('script');
+    ld.type = 'application/ld+json';
+    ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items });
+    document.head.appendChild(ld);
+  })();
 
   // Copies text. Uses the modern clipboard API when it's there, and falls back to
   // the older "select and copy" method (needed on plain http or older browsers).
@@ -1220,6 +1240,7 @@
       b1.classList.toggle('on', on1); l1.classList.toggle('on', on1);
       b2.classList.toggle('on', on2); l2.classList.toggle('on', on2);
     }
+    function setStatus(t) { if (status.textContent !== t) status.textContent = t; }
     var shown = '';
     function stamp(v, text) {
       if (shown === v + text) return;
@@ -1243,16 +1264,16 @@
       setMinute(min);
       if (d.at !== undefined && min >= d.at) {
         stamp(d.v, d.q);
-        status.textContent = clock(d.at) + ' on the stopwatch: ' + d.who + ' called ' + SEAL[d.v] + '. Locked until the window closes.';
+        setStatus(clock(d.at) + ' on the stopwatch: ' + d.who + ' called ' + SEAL[d.v] + '. Locked until the window closes.');
       } else if (min < 9) {
         meditate();
-        status.textContent = clock(min) + ' on the stopwatch: no judge is listening yet.';
+        setStatus(clock(Math.floor(min)) + ' on the stopwatch: no judge is listening yet.');
       } else if (min < 14) {
         stamp('wait', WAITQ[idx % WAITQ.length]);
-        status.textContent = clock(min) + (min < 11 ? ' on the stopwatch: S1 is listening. Score not at 6 yet.' : ' on the stopwatch: S1 and S2 are both listening.');
+        setStatus(clock(Math.floor(min)) + (min < 11 ? ' on the stopwatch: S1 is listening. Score not at 6 yet.' : ' on the stopwatch: S1 and S2 are both listening.'));
       } else {
         stamp('dont', d.q);
-        status.textContent = '14:00 on the stopwatch: neither judge reached a score of 6. The windows are closed.';
+        setStatus('14:00 on the stopwatch: neither judge reached a score of 6. The windows are closed.');
       }
     }
 
@@ -1262,22 +1283,32 @@
 
     var SWEEP = 10500, HOLD = 3200, i = 0, start = null;
     function frame(ts) {
-      if (start === null) start = ts;
+      if (start === null) start = ts - pausedAt;
       var t = ts - start;
       if (t > SWEEP + HOLD) { start = ts; t = 0; i = (i + 1) % demo.length; }
+      pausedAt = t;
       var min = Math.min(14.99, (t / SWEEP) * 15);
       render(demo[i], min, i);
-      if (onScreen) requestAnimationFrame(frame); else running = false;
+      if (onScreen && !paused) requestAnimationFrame(frame); else running = false;
     }
-    // Only animate while the dial is on screen (saves battery on phones).
-    var onScreen = true, running = false, started = false;
-    function run() { if (running) return; running = true; start = null; requestAnimationFrame(frame); }
+    // Only animate while the dial is on screen (saves battery on phones),
+    // and let visitors pause it (anything that moves on its own needs a pause control).
+    var onScreen = true, running = false, started = false, paused = false, pausedAt = 0;
+    function run() { if (running || paused) return; running = true; start = null; requestAnimationFrame(frame); }   // picks up at pausedAt
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (es) { onScreen = es[0].isIntersecting; if (onScreen && started) run(); }).observe(document.getElementById('dial'));
     }
+    var pauseBtn = document.getElementById('dialPause');
+    pauseBtn.hidden = false;
+    pauseBtn.addEventListener('click', function () {
+      paused = !paused;
+      pauseBtn.textContent = paused ? 'Play the demo' : 'Pause the demo';
+      pauseBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+      if (!paused && started) run();
+    });
     // Open on a finished window so the first thing visitors see is a call.
     render(demo[0], 14.5, 0);
-    setTimeout(function () { i = 1; started = true; if (onScreen) run(); }, 3500);
+    setTimeout(function () { i = 1; pausedAt = 0; started = true; if (onScreen) run(); }, 3500);
   })();
 
   // Each copy button stays off until its code has actually loaded,
@@ -1712,7 +1743,11 @@
     update();
   }
 
+  var lastRender = '';
   function render(cls, text, quote, why, checks) {
+    var sig = JSON.stringify([cls, text, quote, why, checks || []]);
+    if (sig === lastRender) return;   // nothing changed: don't re-announce to screen readers
+    lastRender = sig;
     var seal = $('wr-seal');
     seal.className = 'seal ' + cls;
     seal.textContent = text;

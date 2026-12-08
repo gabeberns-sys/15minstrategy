@@ -1,666 +1,159 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>K15 Odds Caller</title>
-<meta name="claude:search" content="A one-page website for K15 Odds Caller, a free TradingView Pine Script indicator that calls Kalshi 15-minute Bitcoin above/below markets. Visitors read how it turns distance to target, time left and volatility into a probability and fair price, see the grades and simulation test results, and copy the full script. Dark trading-terminal look with a mint accent and a clock-quarter logo.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>K15 Odds Caller — Free 15-Minute Odds Indicator | 15 Min Strategy</title>
+<meta name="description" content="K15 Odds Caller estimates the odds that price finishes above or below the 15-minute target and makes the call. Free TradingView indicator.">
+<link rel="stylesheet" href="/style.css">
 <style>
-/* VOICE: plain-spoken, a trader talking straight, no hype
-   IDEA: a trading terminal readout; the page behaves like the indicator's own panel
-   PICTURE: one 15-minute window drawn large: price vs target, the lock at minute 10, the call label
-   COLOUR and TYPE: near-black terminal ground, mint for ABOVE, coral for BELOW; Space Grotesk + Inter, mono for numbers
-   LAYOUT: centred hero over a full-width chart, then bands: how, what you see, grades, tests, setup, script, FAQ */
-:root{color-scheme:dark;--bg:#0B0F14;--panel:#121821;--line:#243040;--ink:#E6EDF3;--mute:#9AA4AE;--up:#2EE59D;--down:#FF7A6B;--amber:#FFB020}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:'Space Grotesk',sans-serif;line-height:1.08;text-wrap:balance;margin:0}
-h2{font-size:clamp(30px,4vw,44px);margin-bottom:14px}
-.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
-.lede{color:var(--mute);max-width:64ch;font-size:17px;margin:0}
-.mono{font-family:'JetBrains Mono',monospace}
-pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:80px;scroll-behavior:smooth}
-a{color:var(--up)}:focus-visible{outline:2px solid var(--up);outline-offset:3px;border-radius:6px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:12px;font-weight:600;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:var(--panel);font:600 16px Inter,sans-serif;cursor:pointer}
-.btn.go{background:var(--up);color:#06140D;border-color:var(--up)}
-.btn{transition:transform .2s,box-shadow .2s,background .2s}.btn:hover{transform:translateY(-2px)}.btn.go:hover{box-shadow:0 10px 30px -8px rgba(46,229,157,.6)}
-.rv{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}.rv.in{opacity:1;transform:none}
-#prog{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--up),#4DD7FF);z-index:9;box-shadow:0 0 12px var(--up)}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-@keyframes floaty{0%,100%{transform:translate(0,0)}50%{transform:translate(30px,-24px)}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}.rv{opacity:1;transform:none}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+  .odds{margin-top:24px;max-width:560px}
+  .odds-row{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-bottom:6px}
+  .odds-row .u{color:var(--up)} .odds-row .d{color:var(--down)}
+  .bar{height:16px;border-radius:999px;background:rgba(255,92,92,.25);overflow:hidden;border:1px solid var(--line)}
+  .bar i{display:block;height:100%;width:50%;background:linear-gradient(90deg,#1f9d57,var(--up));border-radius:999px;transition:width 1.1s cubic-bezier(.3,1.3,.5,1)}
+  .odds-call{margin-top:10px;font-size:14px;color:var(--muted)}
+  .odds-call b{color:var(--text)}
+  .ladder{display:grid;gap:8px}
+  .rung{display:grid;grid-template-columns:90px 1fr;gap:12px;align-items:center;font-size:14px}
+  .rung b{font-family:var(--mono)}
+  .rung span{color:var(--muted)}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<div id="prog" aria-hidden="true"></div>
 
-<style>
-nav{position:sticky;top:0;z-index:5;background:rgba(11,15,20,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:12px max(5vw,16px)}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font:700 22px 'Space Grotesk',sans-serif}
-.brand span{color:var(--up)}
-.links{display:flex;gap:4px;flex-wrap:wrap}
-.links a{color:var(--mute);text-decoration:none;padding:10px 12px;border-radius:8px;font-size:15px}
-.links a:hover{color:var(--ink);background:var(--panel)}
-@media(max-width:720px){.links a:not(.keep){display:none}}
-</style>
-<nav aria-label="Main"><div class="wrap">
-<a class="brand" href="#top"><svg width="30" height="30" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="#E6EDF3" stroke-width="10"/><path d="M60 60 L60 10 A50 50 0 0 1 110 60 Z" fill="#2EE59D"/><circle cx="60" cy="60" r="8" fill="#E6EDF3"/></svg>K15<span>.</span></a>
-<div class="links"><a class="keep" href="#script">Get the script</a><a href="#how">How it works</a><a href="#grades">Grades</a><a href="#tested">Testing</a><a href="#setup">Setup</a></div>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="/">15min<span>strategy</span></a>
+  <div class="nav-links">
+    <a href="/#library">All indicators</a>
+    <a href="/#install">How to install</a>
+    <a href="/#support">Support</a>
+  </div>
 </div></nav>
 
-<style>
-.hero{text-align:center;padding-bottom:0}
-.hero h1{font-size:clamp(38px,6vw,68px);letter-spacing:-1.5px;max-width:15ch;margin:0 auto 18px}
-.hero h1 em{font-style:normal;color:var(--up)}
-.hero .lede{margin:0 auto 28px}
-.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:44px}
-.chart{background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;padding:20px 20px 0;max-width:1180px;margin:0 auto}
-.chart svg{display:block;width:100%;height:auto}
-.note{font-size:13px;color:var(--mute);text-align:start;padding:10px 4px 16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
-.hero{position:relative;overflow:hidden}
-.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#1a222d 1px,transparent 1px),linear-gradient(90deg,#1a222d 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(ellipse at 50% 30%,#000 20%,transparent 70%);-webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 20%,transparent 70%);pointer-events:none}
-.orb{position:absolute;border-radius:50%;filter:blur(70px);pointer-events:none;animation:floaty 14s ease-in-out infinite}
-.hero .wrap{position:relative}
-.live{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:rgba(18,24,33,.8);font-size:14px;color:var(--mute);margin-bottom:22px}
-.live i{width:8px;height:8px;border-radius:50%;background:var(--up);box-shadow:0 0 10px var(--up);animation:pulse 1.6s infinite}
-.hero h1 em{background:linear-gradient(90deg,#2EE59D,#4DD7FF,#2EE59D);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
-@keyframes shine{to{background-position:200% center}}
-.chart{transition:transform .3s}
-#pl{stroke-dasharray:1400;stroke-dashoffset:1400}#pa,#lk,#lkc,#lb,#win{opacity:0}
-.play #pl{animation:draw 2.6s cubic-bezier(.4,0,.2,1) forwards}
-.play #pa{animation:fade 1s 1.6s forwards}
-.play #lk{animation:fade .4s 1.7s forwards}.play #lkc{animation:fade .4s 1.7s forwards,pulse 1.4s 2.2s infinite}
-.play #lb{transform-box:fill-box;transform-origin:center;animation:pop .5s 2s cubic-bezier(.3,1.6,.5,1) forwards}
-.play #win{animation:fade .6s 2.7s forwards}
-@keyframes draw{to{stroke-dashoffset:0}}@keyframes fade{to{opacity:1}}@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
-.replay{background:none;border:1px solid var(--line);color:var(--mute);border-radius:8px;min-height:36px;padding:0 12px;font:500 13px Inter,sans-serif;cursor:pointer}.replay:hover{color:var(--ink)}
-@media (prefers-reduced-motion:reduce){#pl{stroke-dashoffset:0}#pa,#lk,#lkc,#lb,#win{opacity:1}}
-</style>
-<header class="band hero" id="top">
-<div class="orb" style="width:420px;height:420px;background:rgba(46,229,157,.16);top:-120px;left:-80px"></div>
-<div class="orb" style="width:380px;height:380px;background:rgba(77,215,255,.12);top:60px;right:-100px;animation-delay:-7s"></div>
-<div class="wrap">
-<div class="live"><i></i>Free indicator for Kalshi 15-minute markets</div>
-<h1>See what a 15-minute call is <em>actually worth</em></h1>
-<p class="lede">K15 Odds Caller is a free TradingView indicator for Kalshi's 15-minute Bitcoin above/below markets. It works out the real chance price finishes above the target, which is also the fair Kalshi price. You stop guessing whether 88¢ is a good entry.</p>
-<div class="cta"><a class="btn go" href="#script">Get the free script</a><a class="btn" href="#how">How it works</a></div>
-<div class="chart" id="hchart">
-<svg viewBox="0 0 1100 420" role="img" aria-label="Illustration of one 15-minute window: price climbs above the target line, the call locks after minute 10 as ABOVE grade A with a fair price of 91 cents, and the window finishes above.">
-<defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2EE59D" stop-opacity=".22"/><stop offset="1" stop-color="#2EE59D" stop-opacity="0"/></linearGradient></defs>
-<g stroke="#243040" stroke-width="1"><line x1="60" x2="1040" y1="60" y2="60"/><line x1="60" x2="1040" y1="140" y2="140"/><line x1="60" x2="1040" y1="300" y2="300"/><line x1="60" x2="1040" y1="380" y2="380"/></g>
-<rect x="713" y="30" width="327" height="350" fill="#2EE59D" opacity=".07"/>
-<line x1="60" x2="1040" y1="220" y2="220" stroke="#9AA4AE" stroke-width="2" stroke-dasharray="8 7"/>
-<text x="66" y="210" fill="#9AA4AE" font-family="JetBrains Mono" font-size="15">target = window open</text>
-<path id="pa" d="M60 220 L125 236 L190 214 L255 248 L320 226 L385 196 L450 204 L515 170 L580 182 L645 150 L710 138 L775 150 L840 124 L905 134 L970 112 L1040 118 L1040 380 L60 380 Z" fill="url(#ga)"/>
-<path id="pl" d="M60 220 L125 236 L190 214 L255 248 L320 226 L385 196 L450 204 L515 170 L580 182 L645 150 L710 138 L775 150 L840 124 L905 134 L970 112 L1040 118" fill="none" stroke="#2EE59D" stroke-width="4" stroke-linejoin="round"/>
-<line id="lk" x1="710" x2="710" y1="30" y2="380" stroke="#E6EDF3" stroke-width="2"/>
-<circle id="lkc" cx="710" cy="138" r="9" fill="#0B0F14" stroke="#E6EDF3" stroke-width="4"/>
-<g id="lb"><rect x="736" y="262" width="244" height="94" rx="12" fill="#0E9F6E"/>
-<text x="756" y="300" fill="#fff" font-family="Space Grotesk" font-weight="700" font-size="26">▲ ABOVE · A</text>
-<text x="756" y="334" fill="#fff" font-family="JetBrains Mono" font-size="17">fair 91¢ · max 86¢</text></g>
-<text x="700" y="410" fill="#E6EDF3" font-family="Inter" font-size="15" text-anchor="end">call locks after minute 10</text>
-<text id="win" x="1040" y="100" fill="#2EE59D" font-family="Inter" font-weight="600" font-size="15" text-anchor="end">✔ WIN</text>
-<g fill="#9AA4AE" font-family="JetBrains Mono" font-size="14"><text x="60" y="410">:00</text><text x="385" y="410" text-anchor="middle">:05</text><text x="1040" y="410" text-anchor="end">:15</text></g>
-</svg>
-<p class="note"><span>Illustration of one window, not a real trade.</span><button class="replay" id="replay" type="button">↻ Replay</button></p>
-</div>
-</div></header>
+<main class="wrap">
+  <header class="page-hero">
+    <a class="crumb" href="/">← All indicators</a>
+    <div class="eyebrow">🎯 Caller · Free</div>
+    <h1>K15 Odds Caller</h1>
+    <p class="lead">Instead of a plain yes or no, K15 gives you a number: the odds that price finishes above or below the 15-minute target. When the odds get strong enough, it makes the call.</p>
+    <div class="btn-row">
+      <button class="btn primary" data-copy>Copy code</button>
+      <a class="btn" href="#strategy">Read the strategy</a>
+    </div>
+    <div class="odds" aria-label="Live odds demo">
+      <div class="odds-row"><span class="u" id="upPct">▲ ABOVE 50%</span><span class="d" id="dnPct">50% BELOW ▼</span></div>
+      <div class="bar"><i id="barFill"></i></div>
+      <div class="odds-call" id="oddsCall">Call: <b>Waiting…</b></div>
+    </div>
+  </header>
 
-<style>
-.codebox{margin-top:28px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#080B0F}
-.codebar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px 10px 18px;border-bottom:1px solid var(--line);background:var(--panel)}
-.codebar span{color:var(--mute);font-size:14px}
-.codebox pre{margin:0;padding:20px;font:13px/1.55 'JetBrains Mono',monospace;color:#C9D4DE}
-</style>
-<section class="band" id="script" style="padding-top:48px"><div class="wrap">
-<h2 class="rv">The script</h2>
-<p class="lede">Free. Pine Script v6, about 250 lines, no external data. Copy it, open the Pine Editor in TradingView, paste, and click "Add to chart". Full setup steps are further down.</p>
-<div class="codebox rv">
-<div class="codebar"><span class="mono">K15_Odds_Caller.pine · v1.0</span><button class="btn go" id="copy" type="button">Copy script</button></div>
-<pre id="code" tabindex="0" aria-label="K15 Odds Caller Pine Script source"><code>//@version=6
-// K15 Odds Caller v1.0 — Kalshi 15-minute above/below caller (use on a 1-minute chart)
-//
-// The idea: instead of voting with signals, estimate the actual probability
-// that price finishes the 15-minute window above the target (the window's
-// opening price), using how far price is from target, how many minutes are
-// left, and how much price has been moving per minute lately.
-// That probability is also the "fair" Kalshi price in cents, so you can
-// compare it with what Kalshi is asking.
-//
-// It locks one call per window (default after minute 10), grades it A/B/C,
-// scores it when the window ends, and keeps a calibration table: when the
-// model said "80%", did it actually win about 80% of the time?
+  <div class="layout">
+    <div>
+      <section class="block" id="strategy">
+        <h2>The strategy</h2>
+        <p>Kalshi's 15-minute markets are really a question about odds. The contract price is the market's guess at the chance of finishing above the target. K15 makes its own estimate of those odds from where price is, how much time is left, and how much it's been moving.</p>
+        <p>That gives you two uses. First, K15 makes the call when its odds are strong. Second, you can compare its odds to the contract price. If K15 says 85% and the contract costs 70¢, that's a better entry than one that already costs 92¢.</p>
+      </section>
 
-indicator("K15 Odds Caller", shorttitle = "K15 Odds", overlay = true, max_labels_count = 500)
+      <section class="block">
+        <h2>How to read it</h2>
+        <div class="signal">
+          <div class="sig up">▲ ABOVE<small>K15's odds favor finishing above the target.</small></div>
+          <div class="sig down">▼ BELOW<small>K15's odds favor finishing below the target.</small></div>
+          <div class="sig wait">⏸ NO CALL<small>Too close to 50/50. Skip it.</small></div>
+        </div>
+        <p style="margin-top:16px">A rough guide to what the odds mean:</p>
+        <div class="ladder" style="margin-top:8px">
+          <div class="rung"><b style="color:var(--up)">85%+</b><span>Strong. This is where calls usually fire.</span></div>
+          <div class="rung"><b style="color:#8fae6b">70–85%</b><span>Leaning. Worth watching.</span></div>
+          <div class="rung"><b style="color:var(--accent)">55–70%</b><span>Weak edge. Easy to flip.</span></div>
+          <div class="rung"><b style="color:var(--muted)">50–55%</b><span>Coin flip. Stay out.</span></div>
+        </div>
+      </section>
 
-// ───────────────────────── Inputs ─────────────────────────
-string G1 = "Call"
-int   lockMin = input.int(10, "Lock the call after minute", minval = 1, maxval = 14, group = G1,
-     tooltip = "The call is locked when this many minutes of the window have closed. Later = more accurate but pricier on Kalshi.")
-float thrC = input.float(0.65, "Grade C (minimum to make a call)", minval = 0.50, maxval = 0.99, step = 0.01, group = G1)
-float thrB = input.float(0.75, "Grade B at or above", minval = 0.50, maxval = 0.99, step = 0.01, group = G1)
-float thrA = input.float(0.85, "Grade A at or above", minval = 0.50, maxval = 0.99, step = 0.01, group = G1)
-float capP = input.float(0.97, "Max confidence", minval = 0.80, maxval = 1.00, step = 0.01, group = G1,
-     tooltip = "The model is never more sure than this. Real BTC jumps more than a smooth random walk, so raw 99% readings tend to win closer to 97-98%.")
-int   edgeC = input.int(5, "Edge you want (cents)", minval = 0, maxval = 30, group = G1,
-     tooltip = "Max entry = fair price minus this. Paying more than fair loses money over time even when you win most bets.")
+      <section class="block">
+        <h2>Recommended settings</h2>
+        <ul>
+          <li>Chart: <b>1-minute</b></li>
+          <li>Window: <b>15 minutes</b>, lined up with the Kalshi market</li>
+          <li>Start with the defaults, then watch its win rate for a few sessions before trusting it</li>
+          <li>If calls fire too often, raise the minimum odds. If they almost never fire, lower it.</li>
+        </ul>
+      </section>
 
-string G2 = "Volatility"
-int   volLen     = input.int(60, "Lookback (1-minute bars)", minval = 10, maxval = 500, group = G2)
-float volFloorBp = input.float(2.0, "Floor (basis points per minute)", minval = 0.1, step = 0.1, group = G2,
-     tooltip = "Stops the model from getting overconfident in a dead-quiet market.")
+      <section class="block">
+        <h2>How to use it</h2>
+        <ol>
+          <li>Open the Kalshi 15-minute market next to your chart.</li>
+          <li>Wait for K15 to make a call.</li>
+          <li>Compare K15's odds to the contract price. The bigger the gap in your favor, the better the entry.</li>
+          <li>Skip the window if the contract already costs more than K15's odds say it's worth.</li>
+        </ol>
+        <p style="margin-top:12px">Want a second opinion? Check the call against <a href="/15m-combo/" style="color:var(--accent)">15M Combo</a> to make sure Bitcoin is heading the same way.</p>
+      </section>
 
-string G3 = "Display"
-bool   showTarget = input.bool(true, "Target line", group = G3)
-bool   showLabels = input.bool(true, "Call labels", group = G3)
-bool   showBg     = input.bool(true, "Tint the window after a call", group = G3)
-bool   showStats  = input.bool(true, "Stats + calibration table", group = G3)
-string posLiveS   = input.string("Top right", "Live table position", options = ["Top right", "Top left", "Bottom right", "Bottom left"], group = G3)
-string posStatS   = input.string("Bottom right", "Stats table position", options = ["Top right", "Top left", "Bottom right", "Bottom left"], group = G3)
+      <section class="block" id="code-block">
+        <div class="code-head">
+          <h2>The code</h2>
+          <div><small id="lineCount"></small> <button class="btn primary" data-copy>Copy code</button></div>
+        </div>
+<textarea class="code" id="code" readonly spellcheck="false">
+// PASTE K15 ODDS CALLER PINE CODE HERE (replace this line)
+</textarea>
+      </section>
 
-// ───────────────────────── Helpers ─────────────────────────
-f_pos(string s) =&gt;
-    switch s
-        "Top right"   =&gt; position.top_right
-        "Top left"    =&gt; position.top_left
-        "Bottom left" =&gt; position.bottom_left
-        =&gt; position.bottom_right
+      <div class="note">⚠️ Free tool, not financial advice. The odds are estimates, not guarantees, and an 85% call still loses about 1 in 7 times. Never trade money you can't afford to lose.</div>
+    </div>
 
-// Standard normal CDF (Abramowitz-Stegun 7.1.26, error &lt; 1.5e-7)
-f_ncdf(float z) =&gt;
-    float x = math.abs(z) / math.sqrt(2.0)
-    float t = 1.0 / (1.0 + 0.3275911 * x)
-    float y = 1.0 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * math.exp(-x * x)
-    z &gt;= 0 ? 0.5 * (1.0 + y) : 0.5 * (1.0 - y)
+    <aside class="side">
+      <div class="block">
+        <h2>Quick facts</h2>
+        <div class="kv"><span>Chart</span><b>1 minute</b></div>
+        <div class="kv"><span>Market</span><b>Kalshi 15m</b></div>
+        <div class="kv"><span>Type</span><b>Odds caller</b></div>
+        <div class="kv"><span>Output</span><b>% + call</b></div>
+        <div class="kv"><span>Language</span><b>Pine v6</b></div>
+        <div class="kv"><span>Price</span><b style="color:var(--up)">Free</b></div>
+      </div>
+      <button class="btn primary" data-copy style="width:100%;justify-content:center">Copy code</button>
+      <div class="btn-row"><a class="btn" href="/15m-combo/" style="width:100%;justify-content:center">🧭 Pair with 15M Combo</a></div>
+      <div class="btn-row"><a class="btn" href="/" style="width:100%;justify-content:center">Browse all indicators</a></div>
+    </aside>
+  </div>
+</main>
 
-// Probability of finishing above target, capped on both sides
-f_pAbove(float px, float tgt, float sig, float minsLeft, float cap) =&gt;
-    float raw = 0.0
-    if minsLeft &lt;= 0
-        raw := px &gt; tgt ? 1.0 : 0.0
-    else
-        raw := f_ncdf(math.log(px / tgt) / (sig * math.sqrt(minsLeft)))
-    math.min(math.max(raw, 1.0 - cap), cap)
-
-f_pct(float x) =&gt;
-    na(x) ? "—" : str.tostring(x * 100, "0.0") + "%"
-
-// ───────────────────────── Core math ─────────────────────────
-bool  is1m   = timeframe.isminutes and timeframe.multiplier == 1
-float logRet = math.log(close / close[1])
-float sigma  = math.max(nz(ta.stdev(logRet, volLen)), volFloorBp / 10000.0)
-
-int  wStart    = time("15")
-bool newWin    = na(wStart[1]) or wStart != wStart[1]
-int  minuteIn  = int(math.round((time - wStart) / 60000.0))   // 0..14
-int  elapsed   = minuteIn + 1                                  // minutes closed at this bar's close
-int  remaining = 15 - elapsed                                  // minutes left after this bar's close
-
-// ───────────────────────── State ─────────────────────────
-var float  target    = na
-var bool   validWin  = false
-var bool   locked    = false
-var int    callDir   = 0       // 1 = ABOVE, -1 = BELOW, 0 = no call
-var string callGrade = ""
-var float  lockP     = na      // P(above) at lock
-var float  lockConf  = na      // confidence of the favoured side at lock
-var label  lastLbl   = na
-
-// stats: index 0 = A, 1 = B, 2 = C
-var array&lt;int&gt; gN = array.new&lt;int&gt;(3, 0)
-var array&lt;int&gt; gW = array.new&lt;int&gt;(3, 0)
-var int    noCalls = 0
-var string recent  = ""
-var int    streak  = 0         // +n = n wins in a row, -n = n losses in a row
-// calibration buckets: 50-60, 60-70, 70-80, 80-90, 90-100 (every locked window, called or not)
-var array&lt;int&gt;   cN = array.new&lt;int&gt;(5, 0)
-var array&lt;int&gt;   cW = array.new&lt;int&gt;(5, 0)
-var array&lt;float&gt; cS = array.new&lt;float&gt;(5, 0.0)
-
-// ───────────────────────── New window: score the last one, reset ─────────────────────────
-if newWin
-    if validWin and locked and not na(target)
-        float finalPx   = close[1]
-        bool  wentAbove = finalPx &gt; target
-        bool  favWon    = (lockP &gt;= 0.5) == wentAbove
-        int   b = math.max(0, math.min(4, int(math.floor((lockConf - 0.5) * 10))))
-        cN.set(b, cN.get(b) + 1)
-        cS.set(b, cS.get(b) + lockConf)
-        if favWon
-            cW.set(b, cW.get(b) + 1)
-        if callDir != 0
-            bool won = (callDir == 1) == wentAbove
-            int  gi  = callGrade == "A" ? 0 : callGrade == "B" ? 1 : 2
-            gN.set(gi, gN.get(gi) + 1)
-            if won
-                gW.set(gi, gW.get(gi) + 1)
-            recent := recent + (won ? "W" : "L")
-            if str.length(recent) &gt; 10
-                recent := str.substring(recent, str.length(recent) - 10)
-            streak := won ? (streak &gt; 0 ? streak + 1 : 1) : (streak &lt; 0 ? streak - 1 : -1)
-            if not na(lastLbl)
-                label.set_text(lastLbl, label.get_text(lastLbl) + (won ? "\n✔ WIN" : "\n✘ LOSS"))
-        else
-            noCalls += 1
-    target    := open
-    validWin  := is1m and minuteIn == 0      // skip windows the chart joined part-way
-    locked    := false
-    callDir   := 0
-    callGrade := ""
-    lockP     := na
-    lockConf  := na
-    lastLbl   := na
-
-// ───────────────────────── Live probability ─────────────────────────
-float wEndMs  = wStart + 15 * 60000
-float remLive = barstate.isrealtime ? math.max(0.0, (wEndMs - timenow) / 60000.0) : remaining
-float pNow    = validWin and not na(target) ? f_pAbove(close, target, sigma, remLive, capP) : na
-
-// ───────────────────────── Lock the call ─────────────────────────
-bool lockNow = false
-if validWin and not locked and elapsed &gt;= lockMin and remaining &gt;= 1 and barstate.isconfirmed
-    float pLock = f_pAbove(close, target, sigma, remaining, capP)
-    locked    := true
-    lockNow   := true
-    lockP     := pLock
-    lockConf  := math.max(pLock, 1.0 - pLock)
-    callGrade := lockConf &gt;= thrA ? "A" : lockConf &gt;= thrB ? "B" : lockConf &gt;= thrC ? "C" : ""
-    callDir   := callGrade == "" ? 0 : (pLock &gt;= 0.5 ? 1 : -1)
-    if showLabels
-        string txt = callDir == 1 ? "▲ ABOVE · " + callGrade : callDir == -1 ? "▼ BELOW · " + callGrade : "NO CALL"
-        txt += callDir != 0 ? "\nfair " + str.tostring(math.round(lockConf * 100)) + "¢" : "\n" + str.tostring(math.round(lockP * 100)) + "% above"
-        color lc = callDir == 1 ? color.new(color.green, 0) : callDir == -1 ? color.new(color.red, 0) : color.new(color.gray, 0)
-        lastLbl := label.new(bar_index, callDir == -1 ? high : low, txt,
-             style = callDir == -1 ? label.style_label_down : label.style_label_up,
-             color = lc, textcolor = color.white, size = size.small)
-
-// ───────────────────────── Plots ─────────────────────────
-color tgtCol = na(pNow) ? color.gray : pNow &gt;= 0.5 ? color.green : color.red
-plot(showTarget and validWin and not newWin ? target : na, "Window target", color = tgtCol, style = plot.style_linebr, linewidth = 2)
-bgcolor(showBg and locked and callDir != 0 ? (callDir == 1 ? color.new(color.green, 90) : color.new(color.red, 90)) : na)
-
-// ───────────────────────── Alerts ─────────────────────────
-alertcondition(lockNow and callDir == 1,  "K15 ABOVE call", "K15 Odds: ABOVE call locked")
-alertcondition(lockNow and callDir == -1, "K15 BELOW call", "K15 Odds: BELOW call locked")
-if lockNow and callDir != 0
-    int fairC = int(math.round(lockConf * 100))
-    alert("K15 Odds: " + (callDir == 1 ? "ABOVE" : "BELOW") + " · grade " + callGrade + " · fair " + str.tostring(fairC) + "¢ · max entry " + str.tostring(fairC - edgeC) + "¢", alert.freq_once_per_bar_close)
-
-// ───────────────────────── Tables ─────────────────────────
-var table tLive = table.new(f_pos(posLiveS), 2, 9, bgcolor = color.new(#131722, 0), border_width = 1, border_color = color.new(color.gray, 70))
-var table tStat = table.new(f_pos(posStatS), 3, 14, bgcolor = color.new(#131722, 0), border_width = 1, border_color = color.new(color.gray, 70))
-
-f_cell(table t, int c, int r, string s, color tc = color.white, color bg = na) =&gt;
-    table.cell(t, c, r, s, text_color = tc, text_size = size.small, bgcolor = bg, text_halign = text.align_left)
-
-if barstate.islast
-    color hdr = color.new(color.blue, 40)
-    f_cell(tLive, 0, 0, "K15 ODDS", color.white, hdr)
-    if not is1m
-        f_cell(tLive, 1, 0, "Use a 1-minute chart", color.yellow, hdr)
-    else
-        // status
-        string st  = ""
-        color  stc = color.white
-        if not validWin
-            st := "Waiting for a full window"
-            stc := color.gray
-        else if not locked
-            st := "Watching · locks after min " + str.tostring(lockMin)
-            stc := color.yellow
-        else if callDir == 0
-            st := "NO CALL this window"
-            stc := color.gray
-        else
-            st := (callDir == 1 ? "▲ ABOVE" : "▼ BELOW") + " · grade " + callGrade
-            stc := callDir == 1 ? color.lime : color.red
-        f_cell(tLive, 1, 0, st, stc, hdr)
-
-        float diff = close - target
-        int   secsLeft = int(math.max(0.0, (wEndMs - timenow) / 1000.0))
-        f_cell(tLive, 0, 1, "Target")
-        f_cell(tLive, 1, 1, na(target) ? "—" : str.tostring(target, format.mintick))
-        f_cell(tLive, 0, 2, "Price vs target")
-        f_cell(tLive, 1, 2, na(target) ? "—" : (diff &gt;= 0 ? "+" : "") + str.tostring(diff, format.mintick), diff &gt;= 0 ? color.lime : color.red)
-        f_cell(tLive, 0, 3, "Time left")
-        f_cell(tLive, 1, 3, str.format("{0}:{1,number,00}", int(math.floor(secsLeft / 60.0)), secsLeft % 60))
-        f_cell(tLive, 0, 4, "Chance above (now)")
-        f_cell(tLive, 1, 4, f_pct(pNow), na(pNow) ? color.white : pNow &gt;= 0.5 ? color.lime : color.red)
-        f_cell(tLive, 0, 5, "Fair YES / NO")
-        f_cell(tLive, 1, 5, na(pNow) ? "—" : str.tostring(math.round(pNow * 100)) + "¢ / " + str.tostring(100 - math.round(pNow * 100)) + "¢")
-        f_cell(tLive, 0, 6, "Locked at")
-        f_cell(tLive, 1, 6, locked ? f_pct(lockConf) + " for " + (lockP &gt;= 0.5 ? "ABOVE" : "BELOW") : "—")
-        f_cell(tLive, 0, 7, "Max entry")
-        f_cell(tLive, 1, 7, locked and callDir != 0 ? "≤ " + str.tostring(int(math.round(lockConf * 100)) - edgeC) + "¢ on " + (callDir == 1 ? "YES" : "NO") : "—", color.aqua)
-        f_cell(tLive, 0, 8, "Volatility")
-        f_cell(tLive, 1, 8, str.tostring(sigma * 10000, "0.0") + " bp/min")
-
-    if showStats
-        f_cell(tStat, 0, 0, "RECORD", color.white, hdr)
-        f_cell(tStat, 1, 0, "calls", color.white, hdr)
-        f_cell(tStat, 2, 0, "win %", color.white, hdr)
-        int totN = 0
-        int totW = 0
-        for i = 0 to 2
-            int n = gN.get(i)
-            int w = gW.get(i)
-            totN += n
-            totW += w
-            f_cell(tStat, 0, 1 + i, "Grade " + (i == 0 ? "A" : i == 1 ? "B" : "C"))
-            f_cell(tStat, 1, 1 + i, str.tostring(n))
-            f_cell(tStat, 2, 1 + i, n &gt; 0 ? str.tostring(100.0 * w / n, "0.0") + "%" : "—")
-        f_cell(tStat, 0, 4, "All calls")
-        f_cell(tStat, 1, 4, str.tostring(totN))
-        f_cell(tStat, 2, 4, totN &gt; 0 ? str.tostring(100.0 * totW / totN, "0.0") + "%" : "—", color.aqua)
-        f_cell(tStat, 0, 5, "No-call windows")
-        f_cell(tStat, 1, 5, str.tostring(noCalls))
-        f_cell(tStat, 2, 5, "")
-        f_cell(tStat, 0, 6, "Last 10")
-        f_cell(tStat, 1, 6, recent == "" ? "—" : recent)
-        f_cell(tStat, 2, 6, streak == 0 ? "" : (streak &gt; 0 ? str.tostring(streak) + "W" : str.tostring(-streak) + "L"), streak &gt;= 0 ? color.lime : color.red)
-        f_cell(tStat, 0, 7, "CALIBRATION", color.white, hdr)
-        f_cell(tStat, 1, 7, "said", color.white, hdr)
-        f_cell(tStat, 2, 7, "actual", color.white, hdr)
-        for b = 0 to 4
-            int   n    = cN.get(b)
-            float said = n &gt; 0 ? cS.get(b) / n : na
-            float act  = n &gt; 0 ? float(cW.get(b)) / n : na
-            color ac   = na(act) ? color.white : act &gt;= said - 0.03 ? color.lime : color.orange
-            f_cell(tStat, 0, 8 + b, str.tostring(50 + 10 * b) + "-" + str.tostring(60 + 10 * b) + "%  (n=" + str.tostring(n) + ")")
-            f_cell(tStat, 1, 8 + b, f_pct(said))
-            f_cell(tStat, 2, 8 + b, f_pct(act), ac)</code></pre>
-</div>
-</div></section>
-
-<style>
-.alt{background:var(--panel);border-block:1px solid var(--line)}
-.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:36px}
-.card{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:24px;transition:transform .25s,border-color .25s,box-shadow .25s}.card:hover{transform:translateY(-6px);border-color:#2EE59D66;box-shadow:0 18px 40px -20px rgba(46,229,157,.45)}
-.card h3{font-size:22px;margin-bottom:8px}.card p{margin:0;color:var(--mute)}
-.ico{width:44px;height:44px;margin-bottom:14px}
-.eq{margin-top:28px;padding:20px 24px;border-radius:16px;background:var(--bg);border:1px dashed var(--line);font-size:15px;color:var(--mute)}
-.eq b{color:var(--ink);font-weight:500}
-</style>
-<section class="band alt" id="how"><div class="wrap">
-<h2 class="rv">Three numbers, one probability</h2>
-<p class="lede">Most 15-minute indicators vote with signals and hand you a direction. This one answers a different question: if price keeps moving the way it has been, how often does it finish above the target from here?</p>
-<div class="three rv">
-<div class="card"><svg class="ico" viewBox="0 0 44 44" fill="none" stroke="#2EE59D" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="30" x2="38" y2="30" stroke-dasharray="4 4"/><path d="M6 34 L16 24 L24 28 L38 10"/><circle cx="38" cy="10" r="3"/></svg><h3>Distance to target</h3><p>How far price is above or below the window's opening price right now. Further away means harder to cross back.</p></div>
-<div class="card"><svg class="ico" viewBox="0 0 44 44" fill="none" stroke="#2EE59D" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="22" cy="22" r="16"/><path d="M22 22 V10 M22 22 L30 26"/></svg><h3>Time left</h3><p>Fewer minutes means less room for a reversal. A $40 lead with 2 minutes left is worth far more than with 12.</p></div>
-<div class="card"><svg class="ico" viewBox="0 0 44 44" fill="none" stroke="#2EE59D" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 22 L10 12 L14 32 L20 6 L26 36 L30 16 L34 26 L40 22"/></svg><h3>Recent volatility</h3><p>How much Bitcoin has moved per minute over the last hour. In a wild hour the same lead is worth less.</p></div>
-</div>
-<p class="eq mono"><b>chance above</b> = normal curve of ( distance ÷ ( volatility × √minutes left ) ), capped at 97%. That chance in cents is the <b>fair price</b>.</p>
-</div></section>
-
-
-<style>
-.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;margin-top:32px;align-items:center}
-.ctl{display:grid;gap:22px}
-.ctl label{display:flex;justify-content:space-between;gap:12px;font-weight:600;margin-bottom:8px}
-.ctl label output{font-family:'JetBrains Mono',monospace;color:var(--up);font-weight:500}
-input[type=range]{width:100%;height:44px;background:none;accent-color:#2EE59D;cursor:pointer}
-.gauge{position:relative;max-width:340px;margin:0 auto;aspect-ratio:1}
-.gauge svg{width:100%;height:100%;transform:rotate(-90deg)}
-.gauge circle{fill:none;stroke-width:16}
-#garc{transition:stroke-dashoffset .5s cubic-bezier(.2,.7,.2,1),stroke .3s;stroke-linecap:round}
-.gin{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:4px}
-.gin b{font:700 clamp(44px,7vw,64px)/1 'Space Grotesk',sans-serif}
-.gin span{color:var(--mute);font-size:15px}
-.gout{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
-.chip{padding:8px 14px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:14px;white-space:nowrap}
-</style>
-<section class="band" id="try"><div class="wrap">
-<h2 class="rv">Try the math yourself</h2>
-<p class="lede rv">Drag the sliders and watch the chance move. This is the same formula the indicator runs every minute, with Bitcoin at about $97,000.</p>
-<div class="calc rv">
-<div class="ctl">
-<div><label for="sLead">Price vs target <output id="oLead">+$60</output></label><input id="sLead" type="range" min="-300" max="300" step="5" value="60"></div>
-<div><label for="sMin">Minutes left <output id="oMin">5</output></label><input id="sMin" type="range" min="1" max="14" step="1" value="5"></div>
-<div><label for="sVol">Volatility (bp per minute) <output id="oVol">4.5</output></label><input id="sVol" type="range" min="1" max="15" step="0.5" value="4.5"></div>
-</div>
-<div>
-<div class="gauge"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="84" stroke="#1d2633"/><circle id="garc" cx="100" cy="100" r="84" stroke="#2EE59D" stroke-dasharray="527.8" stroke-dashoffset="527.8"/></svg>
-<div class="gin" aria-live="polite"><b id="gPct">—</b><span id="gSide">chance above</span></div></div>
-<div class="gout"><span class="chip" id="gFair">fair —</span><span class="chip" id="gGrade">grade —</span><span class="chip" id="gMax">max entry —</span></div>
-</div>
-</div>
-</div></section>
-
-<style>
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;align-items:start;margin-top:36px}
-.tbl{background:#131722;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14px}
-.tbl .row{display:flex;justify-content:space-between;gap:12px;padding:9px 14px;border-top:1px solid #1d2633}
-.tbl .row:first-child{border-top:0;background:#1d3b66;font-weight:600}
-.tbl .v{font-family:'JetBrains Mono',monospace;white-space:nowrap;transition:color .3s}.tbl{box-shadow:0 30px 60px -30px rgba(46,229,157,.35)}.flash{animation:fl .5s}@keyframes fl{from{background:#2EE59D33}}
-.up{color:var(--up)}.dn{color:var(--down)}.am{color:var(--amber)}
-.feat{margin:0;padding:0;list-style:none;display:grid;gap:14px}
-.feat li{padding-left:28px;position:relative;color:var(--mute)}.feat li b{color:var(--ink);font-weight:600}
-.feat li::before{content:"";position:absolute;left:0;top:8px;width:12px;height:12px;border-radius:3px;background:var(--up)}
-.cap{font-size:13px;color:var(--mute);margin:8px 2px 0}
-</style>
-<section class="band" id="see"><div class="wrap">
-<h2 class="rv">What you see on the chart</h2>
-<p class="lede">Everything lives on a 1-minute chart. Calls lock on a closed bar, so they never repaint.</p>
-<div class="two rv">
-<div>
-<div class="tbl" role="table" aria-label="Example live table">
-<div class="row"><span>K15 ODDS</span><span id="tSt" class="up">▲ ABOVE · grade A</span></div>
-<div class="row"><span>Target</span><span class="v" id="tTg">97,412.50</span></div>
-<div class="row"><span>Price vs target</span><span class="v up" id="tDf">+86.00</span></div>
-<div class="row"><span>Time left</span><span class="v" id="tTl">4:12</span></div>
-<div class="row"><span>Chance above (now)</span><span class="v up" id="tCh">91.4%</span></div>
-<div class="row"><span>Fair YES / NO</span><span class="v" id="tFr">91¢ / 9¢</span></div>
-<div class="row"><span>Locked at</span><span class="v" id="tLk">90.8% for ABOVE</span></div>
-<div class="row"><span>Max entry</span><span class="v" style="color:#4DD7FF" id="tMx">≤ 86¢ on YES</span></div>
-<div class="row"><span>Volatility</span><span class="v" id="tVo">4.8 bp/min</span></div>
-</div>
-<p class="cap"><span class="live" style="margin:0;padding:3px 10px;font-size:12px"><i></i>simulated</span> A made-up window, sped up 10×, to show how the table moves. Not market data.</p>
-</div>
-<ul class="feat">
-<li><b>One locked call per window.</b> After minute 10 by default (you can change it): ABOVE, BELOW, or NO CALL when it's too close.</li>
-<li><b>Fair price and max entry.</b> Fair = the probability in cents. Max entry = fair minus the edge you want (5¢ by default). If Kalshi asks more, skip.</li>
-<li><b>Labels that score themselves.</b> Each call gets ✔ WIN or ✘ LOSS when the window closes.</li>
-<li><b>Record by grade.</b> Calls and win % for A, B and C, the last 10 results and your current streak.</li>
-<li><b>Calibration table.</b> When it said 80–90%, how often did it actually win? This is the honesty check: it tells you whether to trust the numbers on your chart.</li>
-<li><b>Alerts.</b> ABOVE and BELOW alerts, with grade, fair price and max entry in the message.</li>
-</ul>
-</div>
-</div></section>
-
-<style>
-table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left}
-th{color:var(--mute);font-weight:500;font-size:14px}
-td.n,th.n{text-align:right;font-family:'JetBrains Mono',monospace;white-space:nowrap}
-.pill{display:inline-block;min-width:34px;text-align:center;padding:2px 10px;border-radius:8px;font:700 15px 'Space Grotesk',sans-serif;color:#06140D}
-</style>
-<section class="band alt" id="grades"><div class="wrap">
-<h2 class="rv">Grades are just probability ranges</h2>
-<p class="lede">No secret sauce in the letters. A grade says how sure the model is at the moment the call locks. All three thresholds are inputs you can move.</p>
-<div style="margin-top:28px">
-<table class="stack">
-<thead><tr><th>Grade</th><th>Model confidence</th><th class="n">Fair price</th><th>What it means</th></tr></thead>
-<tbody>
-<tr><td><span class="pill" style="background:var(--up)">A</span></td><td>85% or more</td><td class="n">85–97¢</td><td>Price has a solid lead for the time left.</td></tr>
-<tr><td><span class="pill" style="background:#7FE3BC">B</span></td><td>75–85%</td><td class="n">75–85¢</td><td>Leaning one way, still real room to flip.</td></tr>
-<tr><td><span class="pill" style="background:var(--amber)">C</span></td><td>65–75%</td><td class="n">65–75¢</td><td>Slight edge. Only worth it if Kalshi is cheap.</td></tr>
-<tr><td><span class="pill" style="background:#9AA4AE">—</span></td><td>under 65%</td><td class="n">—</td><td>No call. Close to a coin flip.</td></tr>
-</tbody></table>
-</div>
-</div></section>
-
-<style>
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:32px 0}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
-.stat .big{font:700 clamp(32px,4vw,42px) 'Space Grotesk',sans-serif;color:var(--up)}
-.stat p{margin:4px 0 0;color:var(--mute);font-size:15px}
-.honest{border:1px solid #5a4316;background:#1c1609;border-radius:16px;padding:18px 22px;color:#F3D9A4;margin-top:24px}
-.honest b{color:var(--amber)}
-</style>
-<section class="band" id="tested"><div class="wrap">
-<h2 class="rv">How it was tested</h2>
-<p class="lede">Before writing the TradingView code, the same model was built in Python and run on 40,000 simulated 15-minute windows. First on a smooth random walk, then on jumpy, Bitcoin-like price action with calm hours and wild hours.</p>
-<div class="stats rv">
-<div class="stat"><div class="big" data-n="0.6" data-d="1" data-s=" pts">0.6 pts</div><p>Biggest gap between predicted and actual win rate on the smooth random walk</p></div>
-<div class="stat"><div class="big" data-n="93.7" data-d="1" data-s="%">93.7%</div><p>Grade A win rate on jumpy data. The model predicted 93.8%.</p></div>
-<div class="stat"><div class="big" data-n="77" data-d="0" data-s="%">77%</div><p>Share of windows that get a call (A, B or C) when locking after minute 10</p></div>
-</div>
-<div class="scroll">
-<table class="stack">
-<thead><tr><th>Jumpy simulation</th><th class="n">Calls</th><th class="n">Model said</th><th class="n">Actually won</th></tr></thead>
-<tbody>
-<tr><td>Grade A</td><td class="n">17,724</td><td class="n">93.8%</td><td class="n up">93.7%</td></tr>
-<tr><td>Grade B</td><td class="n">6,756</td><td class="n">80.1%</td><td class="n up">82.2%</td></tr>
-<tr><td>Grade C</td><td class="n">6,266</td><td class="n">70.0%</td><td class="n up">72.0%</td></tr>
-</tbody></table>
-</div>
-<p class="honest"><b>Be clear on what this means.</b> These are simulated prices, not real Bitcoin, and not real Kalshi fills. They prove the math does what it says. Whether it holds on the live market is what the Calibration table on your chart is for. Watch it for a few days before you trust it.</p>
-</div></section>
-
-<style>
-.steps{counter-reset:s;list-style:none;padding:0;margin:32px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
-.steps li{transition:transform .25s,border-color .25s;counter-increment:s;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:22px 22px 22px 70px;position:relative;color:var(--mute)}
-.steps li::before{content:counter(s);position:absolute;left:20px;top:20px;width:36px;height:36px;border-radius:50%;background:var(--up);color:#06140D;font:700 18px 'Space Grotesk',sans-serif;display:grid;place-items:center}
-.steps li:hover{transform:translateY(-4px);border-color:#2EE59D66}.steps b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
-</style>
-<section class="band alt" id="setup"><div class="wrap">
-<h2 class="rv">Set it up in two minutes</h2>
-<ol class="steps rv">
-<li><b>Open a 1-minute chart</b>BTCUSD (or the coin you trade) on TradingView, set to 1 minute.</li>
-<li><b>Paste the script</b>Open the Pine Editor, delete what's there, paste the code from the top of this page, then click "Add to chart".</li>
-<li><b>Compare with Kalshi</b>When a call locks, check the Kalshi ask against "Max entry". Above it means skip.</li>
-<li><b>Watch calibration</b>After a few days, check the "said" vs "actual" columns. Adjust the grades if they drift apart.</li>
-</ol>
-</div></section>
-
-
-<style>
-.faq{margin-top:28px;display:grid;gap:12px}
-details{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:0 20px;transition:border-color .25s}details[open]{border-color:#2EE59D66}details[open] p{animation:fade .4s}
-summary{cursor:pointer;min-height:56px;display:flex;align-items:center;font-weight:600;font-size:17px;list-style:none}
-summary::after{content:"+";margin-left:auto;color:var(--up);font-size:24px;transition:transform .3s}details[open] summary::after{transform:rotate(180deg)}
-details[open] summary::after{content:"–"}
-details p{margin:0 0 18px;color:var(--mute)}
-</style>
-<section class="band alt" id="faq"><div class="wrap">
-<h2 class="rv">Questions</h2>
-<div class="faq rv">
-<details><summary>Does it tell me which side will win?</summary><p>No indicator can. It tells you how likely each side is and what that's worth in cents. An A call at 92% still loses about 1 time in 12.</p></details>
-<details><summary>Why is the max confidence 97%?</summary><p>Bitcoin jumps more than a smooth model expects. In testing, readings above 97% won less often than they claimed, so the cap keeps the fair price honest.</p></details>
-<details><summary>Why do I need the max entry number?</summary><p>If you pay 92¢ for a 90% chance, you lose money over time even though you win most bets. Buying below fair is where an edge comes from.</p></details>
-<details><summary>Can I change when the call locks?</summary><p>Yes. Earlier locks catch cheaper prices but are less sure. In testing, locking after minute 5 called 59% of windows at a 78% win rate; after minute 10, 79% of windows at 87%.</p></details>
-<details><summary>Why doesn't my result always match Kalshi's?</summary><p>Kalshi settles on an averaged index price near expiry, not your chart's last 1-minute close. Very close finishes can settle differently. Ties count as BELOW in the script; check Kalshi's rules for the exact tie rule.</p></details>
-<details><summary>Does it work on other coins?</summary><p>The math works on any market with a 15-minute above/below window. It was tested with Bitcoin-like volatility in mind.</p></details>
-</div>
-</div></section>
-
-<style>
-footer{padding:40px max(5vw,16px);color:var(--mute);font-size:14px}
-footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
-footer p{margin:0;max-width:70ch}
-</style>
 <footer><div class="wrap">
-<p><b style="color:var(--ink)">Not financial advice.</b> K15 Odds Caller is an educational tool. Prediction markets carry real risk of loss, and past or simulated results don't guarantee future results. Only trade what you can afford to lose.</p>
-<p>More free strategies at <a href="https://15minstrategy.com">15minstrategy.com</a></p>
+  <span>© 2026 15minstrategy.com · Built by Gabe</span>
+  <span>Not financial advice.</span>
 </div></footer>
 
 <script>
-{
-  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // normal CDF, same approximation as the Pine script
-  const ncdf = (z) => { const x = Math.abs(z) / Math.SQRT2, t = 1 / (1 + 0.3275911 * x);
-    const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
-    return z >= 0 ? 0.5 * (1 + y) : 0.5 * (1 - y); };
-  const pAbove = (px, tg, sig, mins) => { const raw = mins <= 0 ? (px > tg ? 1 : 0) : ncdf(Math.log(px / tg) / (sig * Math.sqrt(mins))); return Math.min(Math.max(raw, 0.03), 0.97); };
-  const grade = (c) => c >= 0.85 ? 'A' : c >= 0.75 ? 'B' : c >= 0.65 ? 'C' : '';
-  const $ = (id) => document.getElementById(id);
+const code = document.getElementById("code");
+document.getElementById("lineCount").textContent = code.value.trim().split("\n").length + " lines";
+document.querySelectorAll("[data-copy]").forEach(btn => btn.onclick = async () => {
+  try { await navigator.clipboard.writeText(code.value); }
+  catch (e) { code.select(); document.execCommand("copy"); }
+  const old = btn.textContent;
+  btn.textContent = "Copied ✓";
+  setTimeout(() => btn.textContent = old, 1800);
+});
 
-  // scroll progress
-  const prog = $('prog');
-  const onScroll = () => { const h = document.documentElement; prog.style.width = (100 * h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) + '%'; };
-  addEventListener('scroll', onScroll, { passive: true }); onScroll();
-
-  // hero chart draw-in + replay
-  const hc = $('hchart');
-  const play = () => { hc.classList.remove('play'); void hc.getBoundingClientRect(); hc.classList.add('play'); };
-  play();
-  $('replay').addEventListener('click', play);
-  if (!RM) {
-    hc.addEventListener('pointermove', (e) => { const r = hc.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-      hc.style.transform = 'perspective(1400px) rotateY(' + (x * 4) + 'deg) rotateX(' + (-y * 4) + 'deg)'; });
-    hc.addEventListener('pointerleave', () => { hc.style.transform = ''; });
-  }
-
-  // reveal on scroll + count-up
-  const countUp = (el) => { const n = +el.dataset.n, d = +el.dataset.d, sfx = el.dataset.s; if (RM) return;
-    const t0 = performance.now(); const step = (t) => { const k = Math.min(1, (t - t0) / 1400), e = 1 - Math.pow(1 - k, 3);
-      el.textContent = (n * e).toFixed(d) + sfx; if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
-  const io = new IntersectionObserver((es) => { for (const en of es) { if (!en.isIntersecting) continue; en.target.classList.add('in');
-    en.target.querySelectorAll('[data-n]').forEach(countUp); io.unobserve(en.target); } }, { threshold: 0.15 });
-  document.querySelectorAll('.rv').forEach((el) => io.observe(el));
-
-  // calculator
-  const sL = $('sLead'), sM = $('sMin'), sV = $('sVol'), arc = $('garc'), C = 527.8;
-  const calc = () => { const lead = +sL.value, mins = +sM.value, vol = +sV.value, T = 97000;
-    const p = pAbove(T + lead, T, vol / 10000, mins), up = p >= 0.5, conf = up ? p : 1 - p, g = grade(conf), fair = Math.round(conf * 100);
-    $('oLead').textContent = (lead >= 0 ? '+$' : '−$') + Math.abs(lead); $('oMin').textContent = mins; $('oVol').textContent = vol.toFixed(1);
-    $('gPct').textContent = (conf * 100).toFixed(1) + '%'; $('gSide').textContent = up ? 'chance ABOVE' : 'chance BELOW';
-    $('gPct').style.color = up ? '#2EE59D' : '#FF7A6B'; arc.style.stroke = up ? '#2EE59D' : '#FF7A6B';
-    arc.style.strokeDashoffset = C * (1 - conf);
-    $('gFair').textContent = 'fair ' + fair + '¢ on ' + (up ? 'YES' : 'NO');
-    $('gGrade').textContent = g ? 'grade ' + g : 'no call';
-    $('gMax').textContent = g ? 'max entry ' + (fair - 5) + '¢' : 'max entry —'; };
-  [sL, sM, sV].forEach((el) => el.addEventListener('input', calc)); calc();
-
-  // simulated live table: one made-up 15-minute window, sped up 10x
-  const fmt = (x) => x.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  let px = 97412.5, tg = px, secs = 900, vol = 4.8, locked = null;
-  const setTxt = (id, txt, col) => { const el = $(id); if (el.textContent !== txt) { el.textContent = txt; if (!RM) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } } if (col) el.style.color = col; };
-  const tick = () => {
-    if (secs <= 0) { tg = px; secs = 900; locked = null; vol = 3 + Math.random() * 4; }
-    const sig = vol / 10000;
-    px *= Math.exp(sig * Math.sqrt(10 / 60) * (Math.random() + Math.random() + Math.random() - 1.5) * 2 + sig * 0.06);
-    secs -= 10;
-    const mins = secs / 60, p = pAbove(px, tg, sig, mins), diff = px - tg;
-    if (!locked && secs <= 300) { const conf = Math.max(p, 1 - p); locked = { p, conf, g: grade(conf) }; }
-    setTxt('tTg', fmt(tg));
-    setTxt('tDf', (diff >= 0 ? '+' : '−') + fmt(Math.abs(diff)), diff >= 0 ? '#2EE59D' : '#FF7A6B');
-    setTxt('tTl', Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0'));
-    setTxt('tCh', (p * 100).toFixed(1) + '%', p >= 0.5 ? '#2EE59D' : '#FF7A6B');
-    setTxt('tFr', Math.round(p * 100) + '¢ / ' + (100 - Math.round(p * 100)) + '¢');
-    setTxt('tVo', vol.toFixed(1) + ' bp/min');
-    if (!locked) { setTxt('tSt', 'Watching · locks after min 10', '#FFB020'); setTxt('tLk', '—'); setTxt('tMx', '—'); }
-    else { const side = locked.p >= 0.5 ? 'ABOVE' : 'BELOW';
-      setTxt('tLk', (locked.conf * 100).toFixed(1) + '% for ' + side);
-      if (locked.g) { setTxt('tSt', (side === 'ABOVE' ? '▲ ' : '▼ ') + side + ' · grade ' + locked.g, side === 'ABOVE' ? '#2EE59D' : '#FF7A6B');
-        setTxt('tMx', '≤ ' + (Math.round(locked.conf * 100) - 5) + '¢ on ' + (side === 'ABOVE' ? 'YES' : 'NO')); }
-      else { setTxt('tSt', 'NO CALL this window', '#9AA4AE'); setTxt('tMx', '—'); } }
-  };
-  if (!RM) setInterval(tick, 1000); else tick();
-
-  const btn = document.getElementById('copy');
-  const code = document.getElementById('code');
-  btn.addEventListener('click', async () => {
-    const text = code.textContent;
-    try {
-      await navigator.clipboard.writeText(text);
-      btn.textContent = 'Copied ✔';
-    } catch (e) {
-      const r = document.createRange();
-      r.selectNodeContents(code);
-      const s = window.getSelection();
-      s.removeAllRanges();
-      s.addRange(r);
-      btn.textContent = 'Selected: press Ctrl/Cmd+C';
-    }
-    setTimeout(() => { btn.textContent = 'Copy script'; }, 2500);
-  });
-}
+// animated odds demo
+const DEMO = [50, 58, 64, 61, 72, 79, 88, 50, 43, 35, 22, 14];
+let di = 0;
+const fill = document.getElementById("barFill"), up = document.getElementById("upPct"),
+      dn = document.getElementById("dnPct"), call = document.getElementById("oddsCall");
+setInterval(() => {
+  di = (di + 1) % DEMO.length;
+  const p = DEMO[di];
+  fill.style.width = p + "%";
+  up.textContent = "▲ ABOVE " + p + "%";
+  dn.textContent = (100 - p) + "% BELOW ▼";
+  call.innerHTML = p >= 85 ? 'Call: <b style="color:var(--up)">ABOVE ▲</b>'
+                : p <= 15 ? 'Call: <b style="color:var(--down)">BELOW ▼</b>'
+                : 'Call: <b>Waiting…</b>';
+}, 1400);
 </script>
 </body>
 </html>

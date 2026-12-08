@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sensei Sam | Free 15-Minute Trading Indicator</title>
 <link rel="icon" type="image/svg+xml" href="logo.svg">
-<meta name="description" content="Meet Sensei Sam: a free TradingView indicator that tells you when to enter, wait, or sit out every 15-minute above/below window.">
+<meta name="description" content="Meet Sensei Sam: a free TradingView indicator with two late-window judges, a time-of-day scoreboard and a live Bitcoin dashboard for 15-minute above/below windows.">
 <meta property="og:title" content="Sensei Sam | Free 15-Minute Trading Indicator">
-<meta property="og:description" content="He knows when to strike. A free TradingView indicator for 15-minute above/below windows.">
+<meta property="og:description" content="He knows when to strike. Two judges, one scoreboard and a live Bitcoin dashboard for 15-minute above/below windows. Free on TradingView.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sensei Sam">
 <meta property="og:url" content="https://15minstrategy.com/">
@@ -17,7 +17,7 @@
 <link rel="canonical" href="https://15minstrategy.com/">
 <meta name="theme-color" content="#17130e">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Sensei Sam","applicationCategory":"FinanceApplication","operatingSystem":"TradingView (web)","description":"A free TradingView indicator that says ENTER, WAIT, or DON'T ENTER for each 15-minute above/below window.","url":"https://15minstrategy.com/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Gabe"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Sensei Sam","softwareVersion":"3.0","applicationCategory":"FinanceApplication","operatingSystem":"TradingView (web)","description":"A free TradingView indicator for 15-minute above/below windows: two Last Responder judges that call UP or DOWN, a Time of Day scoreboard, and a live Bitcoin target dashboard.","url":"https://15minstrategy.com/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Gabe"}}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -72,9 +72,10 @@
   p { color: var(--paper-dim); margin-bottom: 14px; }
   .lead { font-size: 1.15rem; max-width: 60ch; }
   b, strong { color: var(--paper); font-weight: 700; }
-  .t-enter { color: var(--matcha) !important; }
+  .t-up { color: var(--matcha) !important; }
+  .t-down { color: var(--vermilion) !important; }
   .t-wait { color: var(--gold) !important; }
-  .t-dont { color: var(--vermilion) !important; }
+  .t-dont { color: var(--paper) !important; }
 
   /* ---------- nav ---------- */
   nav { position: sticky; top: 0; z-index: 50; background: rgba(23,19,14,0.92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule); }
@@ -99,14 +100,16 @@
 
   section { padding: 110px 0; border-bottom: 1px solid var(--rule); }
   .sec-head { margin-bottom: 48px; }
+  .sec-head .tag { color: var(--gold); font-weight: 500; margin-bottom: 8px; }
 
   /* ---------- hanko seal ---------- */
   .seal { display: inline-flex; align-items: center; justify-content: center; text-align: center; font-family: var(--serif); font-weight: 800; letter-spacing: 0.04em; line-height: 1.05;
     color: var(--c, var(--vermilion)); border: 3px solid currentColor; border-radius: 7px; padding: 10px 14px;
     box-shadow: inset 0 0 0 3px var(--ink), inset 0 0 0 5px currentColor; transform: rotate(var(--r, -5deg)); filter: url(#ink); }
-  .seal.enter { --c: var(--matcha); }
+  .seal.up { --c: var(--matcha); }
+  .seal.down { --c: var(--vermilion); }
   .seal.wait { --c: var(--gold); }
-  .seal.dont { --c: var(--vermilion); }
+  .seal.dont { --c: var(--paper); }
 
   /* ---------- hero ---------- */
   .hero { padding: 72px 0 90px; }
@@ -123,10 +126,10 @@
   .dial .track { fill: none; stroke: var(--ink-3); stroke-width: 6; }
   .dial .elapsed { fill: none; stroke: var(--paper); stroke-width: 6; stroke-linecap: round; opacity: 0.85; }
   .dial .band { fill: none; stroke-linecap: butt; stroke-width: 12; opacity: 0.28; transition: opacity 0.3s; }
-  .dial .band.scout { stroke: var(--paper); }
-  .dial .band.judge { stroke: var(--gold); }
+  .dial .band.s1 { stroke: var(--gold); }
+  .dial .band.s2 { stroke: var(--paper); }
   .dial .band.on { opacity: 0.95; }
-  .dial .blabel { font: 700 12px var(--sans); fill: var(--paper-dim); transition: fill 0.3s; }
+  .dial .blabel { font: 700 11px var(--sans); fill: var(--paper-dim); transition: fill 0.3s; }
   .dial .blabel.on { fill: var(--paper); }
   .dial .hand { stroke: var(--gold); stroke-width: 3; stroke-linecap: round; }
   .dial .hub { fill: var(--gold); }
@@ -136,7 +139,7 @@
   .dial .seal.show { opacity: 1; animation: stamp 0.28s cubic-bezier(.3,1.6,.6,1); }
   @keyframes stamp { from { opacity: 0; transform: rotate(var(--r)) scale(1.6); } to { opacity: 1; transform: rotate(var(--r)) scale(1); } }
 
-  .says { margin: 18px auto 0; max-width: 440px; border-top: 1px solid var(--rule); padding-top: 16px; min-height: 108px; }
+  .says { margin: 18px auto 0; max-width: 440px; border-top: 1px solid var(--rule); padding-top: 16px; min-height: 120px; }
   .says .who { font-size: 0.85rem; color: var(--gold); font-weight: 500; margin-bottom: 4px; }
   .says q { display: block; font-family: var(--serif); font-weight: 600; font-size: 1.22rem; line-height: 1.4; color: var(--paper); quotes: "\201C" "\201D"; transition: opacity 0.3s; }
   .says q.listening { color: var(--paper-dim); }
@@ -154,31 +157,35 @@
   .verdict .seal { font-size: 1.35rem; justify-self: start; min-width: 150px; }
   .verdict:nth-child(2) .seal { --r: 3deg; }
   .verdict:nth-child(3) .seal { --r: -2deg; }
+  .verdict:nth-child(4) .seal { --r: 4deg; }
   .verdict blockquote { font-family: var(--serif); font-weight: 600; font-size: 1.35rem; line-height: 1.4; color: var(--paper); }
   .verdict p { margin: 0; }
+  .after-verdicts { margin-top: 28px; }
 
-  /* ---------- council: the window as a ruler ---------- */
+  /* ---------- how sam works: the window as a ruler ---------- */
   .ruler { margin-top: 10px; display: grid; grid-template-columns: 150px repeat(15, 1fr); row-gap: 10px; column-gap: 3px; align-items: center; }
   .ruler .min { font-size: 0.78rem; color: var(--paper-dim); text-align: center; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
   .ruler .min.key { color: var(--paper); font-weight: 700; }
-  .ruler .rl { font-family: var(--serif); font-weight: 600; color: var(--paper); font-size: 0.98rem; padding-right: 10px; }
+  .ruler .rl { font-family: var(--serif); font-weight: 600; color: var(--paper); font-size: 0.98rem; padding-right: 10px; line-height: 1.2; }
+  .ruler .rl small { display: block; font-family: var(--sans); font-weight: 400; font-size: 0.72rem; color: var(--paper-dim); }
   .ruler .bar { height: 22px; border-radius: 3px; }
-  .ruler .bar.scout { background: var(--paper); opacity: 0.85; }
-  .ruler .bar.judge { background: var(--gold); }
+  .ruler .bar.s1 { background: var(--gold); }
+  .ruler .bar.s2 { background: var(--paper); opacity: 0.85; }
+  .ruler .bar.tod { background: transparent; border: 1px dashed var(--paper-dim); }
+  .ruler .bar.live { height: 6px; background: var(--matcha); opacity: 0.7; }
   .ruler .chk { height: 22px; display: flex; align-items: center; justify-content: center; }
   .ruler .chk i { width: 12px; height: 12px; background: var(--matcha); transform: rotate(45deg); display: block; }
   .ruler .lane { height: 22px; border-bottom: 1px dashed var(--rule); }
   .ruler-key { font-size: 0.85rem; color: var(--paper-dim); margin-top: 16px; }
   .ruler-key i { display: inline-block; width: 9px; height: 9px; background: var(--matcha); transform: rotate(45deg); margin: 0 6px 1px 0; }
-  .ruler .bar.judge.range { background: transparent; border: 1px dashed var(--gold); opacity: 0.7; }
-  .ruler-key .rk-range { display: inline-block; width: 22px; height: 10px; border: 1px dashed var(--gold); border-radius: 2px; margin: 0 6px -1px 14px; }
+  .ruler-key .rk-tod { display: inline-block; width: 22px; height: 10px; border: 1px dashed var(--paper-dim); border-radius: 2px; margin: 0 6px -1px 14px; }
 
   .voices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 54px; border-top: 1px solid var(--rule); }
   .voice { padding: 26px 22px 0 0; }
   .voice + .voice { padding-left: 22px; border-left: 1px solid var(--rule); }
   .voice .role { color: var(--gold); font-size: 0.88rem; font-weight: 500; margin-bottom: 2px; }
   .voice p { font-size: 0.97rem; margin: 0; }
-  .rule-line { margin-top: 44px; font-family: var(--serif); font-size: 1.3rem; font-weight: 600; color: var(--paper); }
+  .rule-line { margin-top: 44px; font-family: var(--serif); font-size: 1.3rem; font-weight: 600; color: var(--paper); max-width: 60ch; }
 
   /* ---------- dojo ---------- */
   .belt-strip { display: flex; margin: 8px 0 12px; border-radius: 4px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.35); }
@@ -238,12 +245,15 @@
   .copy.done { background: var(--matcha) !important; border-color: var(--matcha); color: var(--ink) !important; }
   .students-head { margin: 70px 0 22px; }
   .students { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .ind.retired { opacity: 0.85; border-style: dashed; }
 
   /* ---------- setup ---------- */
   ol.steps { list-style: none; counter-reset: s; display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; }
   ol.steps li { counter-increment: s; display: grid; grid-template-columns: 48px 1fr; gap: 12px; padding: 18px 0; border-top: 1px solid var(--rule); color: var(--paper-dim); }
   ol.steps li::before { content: counter(s); font-family: var(--serif); font-weight: 800; font-size: 2rem; line-height: 1; color: var(--gold); }
   ol.steps b { display: block; }
+  ol.steps li.key { border-top: 2px solid var(--gold); background: linear-gradient(180deg, rgba(214,175,84,0.09), transparent 80%); }
+  ol.steps li.key b { color: var(--gold); }
 
   /* ---------- settings ---------- */
   .set-table { width: 100%; border-collapse: collapse; border-top: 1px solid var(--paper-dim); }
@@ -252,20 +262,18 @@
   .set-table td:first-child { color: var(--paper); font-weight: 700; width: 24%; }
   .set-table td.val { color: var(--gold); font-weight: 700; white-space: nowrap; width: 22%; font-family: var(--serif); }
   .set-table td.why { color: var(--paper-dim); font-size: 0.95rem; }
+  .set-table tr.grp td { color: var(--gold); font-family: var(--serif); font-size: 1.02rem; padding-top: 26px; border-bottom: 1px solid var(--paper-dim); box-shadow: none; }
   .sermon { max-width: 640px; margin: 40px auto 0; }
   .set-table tr.must td:first-child { box-shadow: inset 3px 0 0 var(--gold); padding-left: 12px; }
   .tbl-title { margin: 64px 0 16px; }
-  .sec-head .tag { color: var(--gold); font-weight: 500; margin-bottom: 8px; }
   ol.tune { list-style: none; counter-reset: t; border-top: 1px solid var(--paper-dim); }
   ol.tune li { counter-increment: t; display: grid; grid-template-columns: 56px 1fr; column-gap: 12px; padding: 26px 0; border-bottom: 1px solid var(--rule); }
   ol.tune li::before { content: counter(t); grid-row: span 9; font-family: var(--serif); font-weight: 800; font-size: 1.6rem; line-height: 1.1; color: var(--gold); }
   ol.tune li > * { grid-column: 2; max-width: 70ch; }
   ol.tune li p:last-child { margin-bottom: 0; }
   ol.tune .tip { font-size: 0.93rem; border-left: 2px solid var(--rule); padding-left: 12px; }
-  ol.steps li.key { border-top: 2px solid var(--gold); background: linear-gradient(180deg, rgba(214,175,84,0.09), transparent 80%); }
-  ol.steps li.key b { color: var(--gold); }
 
-  /* ---------- students guide ---------- */
+  /* ---------- reading guide ---------- */
   .guide { max-width: 860px; }
   .guide details .ans { max-width: none; }
   .guide h4 { font-family: var(--serif); font-weight: 600; color: var(--paper); font-size: 1.05rem; margin: 22px 0 8px; }
@@ -285,6 +293,7 @@
   details[open] summary::after { transform: rotate(45deg); }
   details .ans { padding: 0 0 20px; max-width: 68ch; }
   details .ans p:last-child { margin-bottom: 0; }
+  details .ans ul { padding-left: 20px; color: var(--paper-dim); margin-bottom: 14px; }
 
   /* ---------- contact: the one paper-colored page ---------- */
   #contact { background: var(--paper); color: var(--ink); border-bottom: none; }
@@ -335,6 +344,7 @@
     .logo-text { display: none; }
     .ruler { grid-template-columns: 78px repeat(15, 1fr); column-gap: 1px; }
     .ruler .rl { font-size: 0.78rem; padding-right: 4px; }
+    .ruler .rl small { display: none; }
     .ruler .min { font-size: 0.62rem; }
     .voices, .feats, ol.steps, .students { grid-template-columns: 1fr; }
     .voice, .voice + .voice { padding-left: 0; border-left: none; }
@@ -348,6 +358,7 @@
     .set-table.stack td { border-bottom: none; width: auto; padding: 14px 0 4px; }
     .set-table.stack td.val { text-align: right; }
     .set-table.stack td.why { display: block; grid-column: 1 / -1; padding: 0 0 14px; }
+    .set-table.stack tr.grp td { grid-column: 1 / -1; padding: 22px 0 6px; }
     .set-table.stack tr.must td:first-child { padding-left: 12px; }
     .set-table.stack tr.must td.why { padding-left: 12px; box-shadow: inset 3px 0 0 var(--gold); }
   }
@@ -367,11 +378,12 @@
     <a href="#home" class="logo"><img src="logo.svg" alt="Sensei Sam logo"><span class="logo-text">Sensei Sam<small>15-min dojo</small></span></a>
     <ul>
       <li><a href="#verdicts">Meet Sam</a></li>
-      <li><a href="#council">How He Decides</a></li>
+      <li><a href="#council">How He Works</a></li>
       <li><a href="#record">Record</a></li>
       <li><a href="#gabe">What Gabe Does</a></li>
       <li><a href="#setup">Setup</a></li>
       <li><a href="#settings">Go-To Settings</a></li>
+      <li><a href="#guide">Reading Sam</a></li>
       <li><a href="#faq">FAQ</a></li>
       <li><a href="#contact">Contact Gabe</a></li>
       <li><a href="#get-sam" class="cta">Get Sam Free</a></li>
@@ -386,12 +398,12 @@
   <div class="wrap">
     <div class="hero-grid">
       <div>
-        <p class="tag">A free TradingView indicator</p>
+        <p class="tag">A free TradingView indicator · v3.0</p>
         <h1>Meet Sensei Sam. He knows when to strike.</h1>
-        <p class="lead">Every 15-minute above/below window, Sam listens to four signals and gives you one answer: <b class="t-enter">ENTER</b>, <b class="t-wait">WAIT</b>, or <b class="t-dont">DON'T ENTER</b>. Set him up once, check his timing now and then, and he'll tell you which windows are worth the price.</p>
+        <p class="lead">Sam puts three tools on one 1-minute chart. Two <b>Last Responder</b> judges call <b class="t-up">UP</b> or <b class="t-down">DOWN</b> late in every 15-minute above/below window. A <b>Time of Day</b> scoreboard shows when those calls have been sharp. A live <b>15M Combo</b> dashboard tracks Bitcoin's target, the clock and what each side should cost. He grades every call, keeps score on himself, and earns his belt.</p>
         <div class="actions">
           <a href="#get-sam" class="btn">Train With Sensei Sam (Free)</a>
-          <a href="#council" class="btn ghost">How He Decides</a>
+          <a href="#council" class="btn ghost">How He Works</a>
         </div>
       </div>
 
@@ -401,22 +413,22 @@
             <g id="dialTicks"></g>
             <circle class="track" cx="200" cy="200" r="172"/>
             <circle class="elapsed" id="dialElapsed" cx="200" cy="200" r="172" transform="rotate(-90 200 200)"/>
-            <path class="band scout" id="bandScout"/>
-            <path class="band judge" id="bandJudge"/>
-            <text class="blabel" id="lblScout"><textPath href="#bandScoutTxt" startOffset="62%" text-anchor="middle">First Responder</textPath></text>
-            <text class="blabel" id="lblJudge"><textPath href="#bandJudgeTxt" startOffset="50%" text-anchor="middle">Last Responder</textPath></text>
-            <path id="bandScoutTxt" fill="none"/>
-            <path id="bandJudgeTxt" fill="none"/>
+            <path class="band s1" id="bandS1"/>
+            <path class="band s2" id="bandS2"/>
+            <path id="bandS1Txt" fill="none"/>
+            <path id="bandS2Txt" fill="none"/>
+            <text class="blabel" id="lblS1"><textPath href="#bandS1Txt" startOffset="50%" text-anchor="middle">S1 · minutes 10-14</textPath></text>
+            <text class="blabel" id="lblS2"><textPath href="#bandS2Txt" startOffset="50%" text-anchor="middle">S2 · 12-14</textPath></text>
             <g id="dialHand"><line class="hand" x1="200" y1="200" x2="200" y2="34"/></g>
             <circle class="hub" cx="200" cy="200" r="6"/>
           </svg>
           <div class="face"><img src="sam.svg" alt=""></div>
-          <div class="seal enter" id="dialSeal" style="--r:-7deg">ENTER UP</div>
+          <div class="seal up" id="dialSeal" style="--r:-7deg">UP</div>
         </div>
         <figcaption class="says" aria-live="polite">
           <div class="who">Sensei Sam says</div>
           <q id="wisdom">My son, the sun has risen. This window is most definitely UP.</q>
-          <p class="status" id="dialStatus">Minute 14: the judge has spoken.</p>
+          <p class="status" id="dialStatus">10:24 on the stopwatch: S1 called UP. Locked until the window closes.</p>
           <p class="demo-note">A sped-up example window. Not a live call.</p>
         </figcaption>
       </figure>
@@ -427,7 +439,7 @@
         <img src="chart.png" width="2894" height="1781" decoding="async" alt="Sensei Sam running on a live TradingView chart">
       </a>
       <div class="chart-cap">
-        <p>Sensei Sam and his students on a live 1-minute chart.</p>
+        <p>Sensei Sam on a live 1-minute chart: the Last Responder table top left, the Combo top right, Time of Day bottom right.</p>
         <a href="https://www.tradingview.com/chart/vCvmshKj/" target="_blank" rel="noopener" class="btn ghost">Open Live Chart ↗</a>
       </div>
     </div>
@@ -438,61 +450,76 @@
 <section id="verdicts">
   <div class="wrap">
     <div class="sec-head narrow">
-      <h2>Sam only speaks three ways</h2>
-      <p class="lead">No guessing and no gut feeling. Sam waits for the Last Responder to speak, checks everything else, then makes his call. Once he makes it, it's locked.</p>
+      <h2>Sam only speaks four ways</h2>
+      <p class="lead">The bottom row of Sam's Last Responder table is where the sensei speaks. His words come from his two judges, S1 and S2. Before their windows open, he's "meditating on this window." After that, he says one of four things.</p>
     </div>
     <div class="verdict-list">
       <div class="verdict">
-        <span class="seal enter">ENTER</span>
+        <span class="seal up">UP</span>
         <blockquote>"As the dragon ascends, so does this candle. UP, my son."</blockquote>
-        <p>The judge has spoken, this time of day has earned his trust, every check you switched on agrees, and the price is under your limit. Sam tells you the direction and roughly what you'll pay.</p>
+        <p>A judge's score reached +6 or higher inside its window. The call locks for the rest of the window, and a gold label on the chart shows the grade and the estimated entry price, for example <b>S1 A ▲ UP (~78¢)</b>.</p>
+      </div>
+      <div class="verdict">
+        <span class="seal down">DOWN</span>
+        <blockquote>"The stone sinks. It does not argue. DOWN, my son."</blockquote>
+        <p>The same thing the other way: a score of −6 or lower inside a judge's window. Locked, graded and priced the same way.</p>
       </div>
       <div class="verdict">
         <span class="seal wait">WAIT</span>
         <blockquote>"The water is muddy, my son. Let it settle before you drink."</blockquote>
-        <p>The window is too choppy, Bitcoin is about to turn, or the price is above your max. Sam holds while the judge's window is still open, in case things clear up.</p>
+        <p>A judge's window is open (minutes 10-14 for S1, 12-14 for S2), but the score hasn't reached 6 yet. Sam keeps watching until the window closes.</p>
       </div>
       <div class="verdict">
         <span class="seal dont">DON'T ENTER</span>
-        <blockquote>"He who chases every window catches only regret."</blockquote>
-        <p>This time of day has a bad track record (or not enough of one yet), or a check you switched on disagrees. Your coins stay in your gi.</p>
+        <blockquote>"He who chases every window catches only regret. DO NOT ENTER."</blockquote>
+        <p>Both judges' windows have closed and neither one called. The window wasn't clear enough. Your coins stay in your gi.</p>
       </div>
+    </div>
+    <div class="honest after-verdicts">
+      <p><b>What Sam's words don't check:</b> they come only from the judges' scores. Sam doesn't hold back a call because this time of day has a poor record, because Bitcoin disagrees, or because the price is high. Those checks are yours: the Time of Day and Combo tables sit on the same chart so you can make them in a glance. Here's <a href="#gabe">how Gabe does it</a>.</p>
     </div>
   </div>
 </section>
 
-<!-- COUNCIL -->
+<!-- HOW SAM WORKS -->
 <section id="council">
   <div class="wrap">
     <div class="sec-head narrow">
-      <h2>How Sam decides</h2>
-      <p class="lead">Sam listens to four voices across the window. Two always get a vote: the Time of Day scrolls and the Last Responder. The scout and Bitcoin only vote if you switch them on in his settings (both are off in the go-to settings). If any voice that's on says no, he doesn't enter.</p>
+      <h2>How Sam works</h2>
+      <p class="lead">Every 15-minute window, Sam scores the chart on every tick, from −7 to +7. Two judges watch that same score in different minutes. The Time of Day scrolls make their own calls in the background to keep score by hour. The Combo dashboard runs the whole window.</p>
     </div>
 
-    <div class="ruler" role="img" aria-label="Timeline of a 15-minute window: First Responder calls in minutes 5 to 12, Last Responder in minutes 10 to 14 with the go-to settings (you can tune it as early as minute 8), and Time of Day and Bitcoin are checked when the Last Responder speaks.">
+    <div class="ruler" role="img" aria-label="Timeline of a 15-minute window, minutes 1 to 15. S1 calls in minutes 10 to 14, S2 in minutes 12 to 14. Time of Day LEFT tracks minutes 10 to 14 and RIGHT tracks minute 14. The 15M Combo runs all window. Every call is graded at the close.">
       <span></span>
-      <span class="min key">0</span><span class="min">1</span><span class="min">2</span><span class="min">3</span><span class="min">4</span><span class="min key">5</span><span class="min">6</span><span class="min">7</span><span class="min">8</span><span class="min">9</span><span class="min key">10</span><span class="min">11</span><span class="min">12</span><span class="min">13</span><span class="min key">14</span>
+      <span class="min key">1</span><span class="min">2</span><span class="min">3</span><span class="min">4</span><span class="min key">5</span><span class="min">6</span><span class="min">7</span><span class="min">8</span><span class="min">9</span><span class="min key">10</span><span class="min">11</span><span class="min">12</span><span class="min">13</span><span class="min key">14</span><span class="min key">15</span>
 
-      <span class="rl">First Responder</span>
-      <span class="lane" style="grid-column:span 5"></span><span class="bar scout" style="grid-column:span 8"></span><span class="lane" style="grid-column:span 2"></span>
+      <span class="rl">S1<small>first judge</small></span>
+      <span class="lane" style="grid-column:span 9"></span><span class="bar s1" style="grid-column:span 5"></span><span class="lane"></span>
 
-      <span class="rl">Last Responder</span>
-      <span class="lane" style="grid-column:span 8"></span><span class="bar judge range" style="grid-column:span 2"></span><span class="bar judge" style="grid-column:span 5"></span>
+      <span class="rl">S2<small>second judge</small></span>
+      <span class="lane" style="grid-column:span 11"></span><span class="bar s2" style="grid-column:span 3"></span><span class="lane"></span>
 
-      <span class="rl">Time of Day</span>
-      <span class="lane" style="grid-column:span 10"></span><span class="chk" style="grid-column:span 5"><i></i></span>
+      <span class="rl">ToD LEFT<small>scoreboard</small></span>
+      <span class="lane" style="grid-column:span 9"></span><span class="bar tod" style="grid-column:span 5"></span><span class="lane"></span>
 
-      <span class="rl">Bitcoin</span>
-      <span class="lane" style="grid-column:span 10"></span><span class="chk" style="grid-column:span 5"><i></i></span>
+      <span class="rl">ToD RIGHT<small>scoreboard</small></span>
+      <span class="lane" style="grid-column:span 13"></span><span class="bar tod"></span><span class="lane"></span>
+
+      <span class="rl">15M Combo<small>dashboard</small></span>
+      <span class="bar live" style="grid-column:span 15"></span>
+
+      <span class="rl">Graded</span>
+      <span class="lane" style="grid-column:span 14"></span><span class="chk"><i></i></span>
     </div>
-    <p class="ruler-key"><i></i>Checked when the Last Responder speaks. <span class="rk-range"></span>Minutes you can move the judge into when you tune him.</p>
+    <p class="ruler-key"><i></i>Every call is graded at the close: UP wins if the window finishes at or above its open, DOWN wins if it finishes below. <span class="rk-tod"></span>Time of Day calls are kept for the scoreboard. Minute 10 is 9:00 to 9:59 on the stopwatch, and minute 15 is never a call minute.</p>
 
     <div class="voices">
-      <div class="voice"><div class="role">The scout</div><h3>First Responder</h3><p>Makes an early call in minutes 5-12. Switch on "First Responder must agree" and Sam only enters when the scout called the same way.</p></div>
-      <div class="voice"><div class="role">The scrolls</div><h3>Time of Day</h3><p>Checks how this time of day has gone. Under an 85% hit rate, or with fewer than 10 past calls, the dojo is closed.</p></div>
-      <div class="voice"><div class="role">The wind</div><h3>Bitcoin</h3><p>Switch on "Bitcoin must agree" and Bitcoin has to be on the same side of its target and moving the same way. If the window is too choppy, Sam waits either way.</p></div>
-      <div class="voice"><div class="role">The final judge</div><h3>Last Responder</h3><p>Gives the final call, in minutes 10-14 with a score of 6 or more on the go-to settings. Once the judge speaks, Sam gives his verdict.</p></div>
+      <div class="voice"><div class="role">The first judge</div><h3>S1</h3><p>A Last Responder that calls in minutes 10-14 once the score reaches 6 (an A grade). One call per window, then it's locked.</p></div>
+      <div class="voice"><div class="role">The second judge</div><h3>S2</h3><p>Another Last Responder on the same score, but only in minutes 12-14. Later and stricter. Its record sits right next to S1's so you can compare.</p></div>
+      <div class="voice"><div class="role">The scrolls</div><h3>Time of Day</h3><p>Makes LEFT (minutes 10-14) and RIGHT (minute 14) calls in the background and files each result under its 4-hour block, so you can see which hours have earned trust.</p></div>
+      <div class="voice"><div class="role">The wind</div><h3>15M Combo</h3><p>The stopwatch, Bitcoin's target and distance, estimated ABOVE/BELOW prices, entry prices for your coin, and how choppy this hour usually is.</p></div>
     </div>
+    <p class="rule-line">One score. Two judges. One scoreboard. Every call is locked the moment it's made and graded when the window closes.</p>
   </div>
 </section>
 
@@ -501,7 +528,7 @@
   <div class="wrap">
     <div class="sec-head narrow">
       <h2>Sam keeps score on himself</h2>
-      <p class="lead">Sam doesn't just make calls. He tracks every one of them, right on your chart, and earns his belt from his own win rate.</p>
+      <p class="lead">Sam doesn't just make calls. He grades every one of them right on your chart, keeps a record for each judge, and earns his belt from his own win rate.</p>
     </div>
 
     <div class="belt-strip" aria-label="Belt ranks">
@@ -513,15 +540,15 @@
       <div class="belt" style="background:#7a5233;color:#fff">Brown<small>80%+</small></div>
       <div class="belt black" style="background:#0d0b08;color:#d6af54">Black<small>85%+, 20 calls</small></div>
     </div>
-    <p class="belt-note">To reach black belt, Sam needs 85% or better over at least 20 calls. Until he has 5 calls, he wears a white belt and is "still training".</p>
+    <p class="belt-note">Each judge earns his own belt from his all-time record. Black belt takes 85% or better over at least 20 calls. With fewer than 5 calls, a judge wears a white belt and is "still training".</p>
 
     <div class="feats">
-      <div class="feat"><h3>Black Belt Rank</h3><p>Sam's own win rate earns him a belt, shown in his table and updated after every call.</p></div>
-      <div class="feat"><h3>Bullets Dodged</h3><p>When Sam says no, he checks whether that trade would have lost. You see how many losers he kept you out of, and how many winners he missed.</p></div>
-      <div class="feat"><h3>End-of-Day Sermon</h3><p>At midnight, Sam sums up the day: record, belt, bullets dodged, and a parting word of wisdom.</p></div>
-      <div class="feat"><h3>Streak Wisdom</h3><p>On a win streak Sam gets confident. After losses he stays humble. Either way, he says so.</p></div>
-      <div class="feat"><h3>Entry Price &amp; Edge</h3><p>Every ENTER shows what that side should roughly cost. Sam's table compares his win rate to his average price, so you can see whether he wins more often than you pay for.</p></div>
-      <div class="feat"><h3>The Tuning Lab</h3><p>A second table that tests 21 Last Responder settings on your chart at once and stars the one with the best edge. It tests the judge on his own, with no time-of-day or other checks, so its win rates usually run lower than Sam's. It's off in the go-to settings. Switch it on when you want to <a href="#settings">check Sam's timing</a>.</p></div>
+      <div class="feat"><h3>Two Judges, Side by Side</h3><p>S1 and S2 each get a full column: win rate all-time, last 24 hours, last 7 days and today, W-L, no-call windows, win rate by grade, and belt. You see right away which timing is working on your chart.</p></div>
+      <div class="feat"><h3>End-of-Day Sermon</h3><p>At midnight in your time zone, Sam posts the day's record for both judges combined, his belt, and a parting word of wisdom. A quiet day with no calls gets a sermon too.</p></div>
+      <div class="feat"><h3>Streak Wisdom</h3><p>After three wins in a row, Sam gets confident ("Three victories... the ancestors smile upon us"). After three losses, he stays humble. Either way, he says so on the call label.</p></div>
+      <div class="feat"><h3>Next Call Wrong</h3><p>For each judge's current streak, Sam looks up how often the next call lost after a streak like it, and shows the overall loss rate next to it so you can see if streaks really matter.</p></div>
+      <div class="feat"><h3>Average Entry Price</h3><p>Every call shows a fair-value estimate of what its side costs. Each judge's average sits in his column, so you can compare his win rate to what you'd pay.</p></div>
+      <div class="feat"><h3>The Scrolls by Hour</h3><p>The Time of Day table splits the day into blocks and shows each block's record, win rate, average entry price, and how UP and DOWN calls did separately, for two entry styles at once.</p></div>
     </div>
   </div>
 </section>
@@ -531,13 +558,13 @@
   <div class="wrap">
     <div class="sec-head narrow">
       <h2>The good days and the bad days</h2>
-      <p class="lead">Real screenshots straight from Sam's table. We show the losses too. A sensei who hides his defeats is no sensei.</p>
+      <p class="lead">Real screenshots straight from Sam's tables. We show the losses too. A sensei who hides his defeats is no sensei.</p>
     </div>
 
     <div class="shots">
       <div class="shot">
-        <div class="img"><img src="record-1.png" loading="lazy" decoding="async" alt="Sensei Sam's table showing his belt, record and bullets dodged" onerror="shotMissing(this)"></div>
-        <div class="cap"><b>Sam's table</b><span>Belt, all-time record, today's record, and bullets dodged.</span></div>
+        <div class="img"><img src="record-1.png" loading="lazy" decoding="async" alt="Sensei Sam's Last Responder table with both judges' records and belts" onerror="shotMissing(this)"></div>
+        <div class="cap"><b>Sam's table</b><span>Both judges' win rates, records, streaks and belts, side by side.</span></div>
       </div>
       <div class="shot loss">
         <div class="img"><img src="record-2.png" loading="lazy" decoding="async" alt="A losing day for Sensei Sam" onerror="shotMissing(this)"></div>
@@ -550,12 +577,12 @@
     </div>
 
     <div class="shots-pending" id="shotsPending" hidden>
-      <p><b>Screenshots from Sam's table are on the way.</b> Until they're up, you can watch his calls, his belt and his record on the live chart.</p>
+      <p><b>Screenshots from Sam's tables are on the way.</b> Until they're up, you can watch his calls, his belts and his record on the live chart.</p>
       <a href="https://www.tradingview.com/chart/vCvmshKj/" target="_blank" rel="noopener" class="btn ghost">Open Live Chart ↗</a>
     </div>
 
     <div class="honest">
-      <p><b>Keeping it honest:</b> these numbers are the indicator's own tracked calls on chart history, not real-money trading results. Win rates change over time, a small number of calls can be misleading, and past results don't guarantee anything. Sam's numbers also depend on how he's tuned, so yours will differ from anyone else's. Sam will lose sometimes. Test him yourself before you trust him.</p>
+      <p><b>Keeping it honest:</b> these numbers are the indicator's own graded calls on chart history, not real-money trading results. Win rates change over time, a small number of calls can be misleading, and past results don't guarantee anything. A high win rate can still lose money if you pay too much for each call. Sam's numbers also depend on his settings and your chart, so yours will differ from anyone else's. Sam will lose sometimes. Test him yourself before you trust him.</p>
     </div>
   </div>
 </section>
@@ -566,37 +593,37 @@
     <div class="sec-head narrow">
       <p class="tag">What Gabe does</p>
       <h2>How I trade a window, step by step</h2>
-      <p class="lead">This is my actual routine for one 15-minute window. Sam rolls these same voices into a single call, but I still keep each student open on its own chart so I can watch them talk.</p>
+      <p class="lead">This is my routine for one 15-minute window. Sam puts everything I check on one chart, so I read it top to bottom: the scrolls, the judges, then the wind.</p>
       <p class="bankroll">Starting bankroll: <span>$100</span></p>
     </div>
 
     <ol class="routine">
       <li>
-        <div class="when">Window opens<small>Minute 0</small></div>
+        <div class="when">Window opens<small>0:00 on the stopwatch</small></div>
         <div>
           <h3>I read the scrolls first</h3>
-          <p>Before anything else I check <b>Time of Day</b>. I use <b>4-hour blocks</b> and compare two styles: <b>LEFT</b> at minutes 10-14 with a score of 6, and <b>RIGHT</b> at minute 14 only with a score of 6. If this hour has a high hit rate and I feel good about it, I stay and watch. If not, I skip the window.</p>
+          <p>Before anything else I check Sam's <b>Time of Day</b> table, bottom right. I use <b>4-hour blocks</b> and compare two styles: <b>LEFT</b> at minutes 10-14 with a score of 6, and <b>RIGHT</b> at minute 14 only with a score of 6. If the NOW row has a high hit rate and I feel good about it, I stay and watch. If not, I skip the window.</p>
         </div>
       </li>
       <li>
-        <div class="when">The scout speaks<small>Minutes 5-12</small></div>
+        <div class="when">Sam meditates<small>Minutes 1-9</small></div>
         <div>
           <h3>I watch, I don't trade</h3>
-          <p><b>First Responder</b> makes its early call. I don't act on it. It just tells me which way the window is leaning while I wait for the judge.</p>
+          <p>Nobody calls yet. I keep an eye on the <b>Live</b> row in Sam's table (minute, score and grade) to see which way the window is leaning, and on <b>Flips</b> in the Combo to see how choppy it is.</p>
         </div>
       </li>
       <li class="strike">
-        <div class="when">The judge speaks<small>Minutes 10-14</small></div>
+        <div class="when">The judges speak<small>Minutes 10-14</small></div>
         <div>
           <h3>I lock in</h3>
-          <p>My <b>Last Responder</b> is set to start at minute 10, end at 14, with a minimum score of 6. The moment it calls, that's my direction. No second-guessing.</p>
+          <p><b>S1</b> is set to start at minute 10, end at 14, with a minimum score of 6. The moment it calls, that's my direction. No second-guessing. <b>S2</b> (12 / 14 / 6) watches the later minutes, and I compare its record with S1's.</p>
         </div>
       </li>
       <li>
         <div class="when">Ask the wind<small>Right after the call</small></div>
         <div>
           <h3>Bitcoin has to agree</h3>
-          <p>I check <b>15M Combo</b>. If Bitcoin's side in the same direction is at <b>80-85¢ or higher</b>, I enter the side the Last Responder called. If Bitcoin isn't that sure, I stay out.</p>
+          <p>I check Sam's <b>Combo</b> table, top right. If Bitcoin's <b>Est ABOVE</b> or <b>Est BELOW</b> in the called direction is at <b>80-85¢ or higher</b>, I enter the side the judge called. If Bitcoin isn't that sure, I stay out.</p>
         </div>
       </li>
       <li>
@@ -607,26 +634,27 @@
         </div>
       </li>
       <li>
-        <div class="when">Until the close<small>Minute 14:59</small></div>
+        <div class="when">Until the close<small>14:59 on the stopwatch</small></div>
         <div>
           <h3>I trust the indicators</h3>
-          <p>If price starts dropping against me and something feels off, I cash out early. That doesn't happen often. Most of the time I let the window settle and let the indicators do their job.</p>
+          <p>If price starts dropping against me and something feels off, I cash out early. That doesn't happen often. Most of the time I let the window settle and let Sam do his job.</p>
         </div>
       </li>
     </ol>
 
     <h3 class="tbl-title">My settings</h3>
     <table class="set-table stack">
-      <tr><th>Indicator</th><th>My setting</th><th>Why</th></tr>
+      <tr><th>Setting</th><th>Mine</th><th>Why</th></tr>
       <tr><td>Time of Day: hours per block</td><td class="val">4 hours</td><td class="why">Big enough that every block builds a real record.</td></tr>
-      <tr><td>Time of Day: LEFT</td><td class="val">10-14, score 6</td><td class="why">Matches my Last Responder window.</td></tr>
-      <tr><td>Time of Day: RIGHT</td><td class="val">14-14, score 6</td><td class="why">The last call minute only, a stricter window to compare against.</td></tr>
-      <tr><td>Last Responder</td><td class="val">10 / 14 / 6</td><td class="why">Start minute, end minute, minimum score. This is my trigger.</td></tr>
-      <tr><td>Bitcoin check</td><td class="val">80-85¢+</td><td class="why">Bitcoin's side has to be priced this high in my direction before I enter.</td></tr>
+      <tr><td>Time of Day: LEFT</td><td class="val">10-14, score 6</td><td class="why">Matches S1, so the scoreboard tracks my trigger by hour.</td></tr>
+      <tr><td>Time of Day: RIGHT</td><td class="val">14-14, score 6</td><td class="why">The last call minute only, a stricter style to compare against.</td></tr>
+      <tr><td>S1</td><td class="val">10 / 14 / 6</td><td class="why">Start minute, end minute, minimum score. This is my trigger.</td></tr>
+      <tr><td>S2</td><td class="val">12 / 14 / 6</td><td class="why">A later window on the same score, to compare with S1.</td></tr>
+      <tr><td>Bitcoin check</td><td class="val">80-85¢+</td><td class="why">Bitcoin's Est ABOVE or BELOW has to be this high in my direction before I enter.</td></tr>
     </table>
 
     <div class="honest">
-      <p><b>Keeping it honest:</b> this is what I do on my chart with my own money. It isn't advice. My Sam settings are the same <a href="#settings">go-to settings</a> listed below. The Bitcoin price check is something I do by hand on 15M Combo. If you copy my routine, test it on your own chart first.</p>
+      <p><b>Keeping it honest:</b> this is what I do on my chart with my own money. It isn't advice. My Sam settings are the same <a href="#settings">go-to settings</a> listed below, which are the defaults in the code. The time-of-day and Bitcoin checks are ones I make by eye on Sam's tables; Sam doesn't make them for me. If you copy my routine, test it on your own chart first.</p>
     </div>
   </div>
 </section>
@@ -636,7 +664,7 @@
   <div class="wrap">
     <div class="sec-head narrow">
       <h2>Train with Sensei Sam, free</h2>
-      <p class="lead">Copy the code, paste it into TradingView, then set him to the <a href="#settings">go-to settings</a> before you trust a single call. He works on his own: you don't need the other indicators to use him.</p>
+      <p class="lead">Copy the code, paste it into TradingView's Pine Editor, and add him to a 1-minute chart. A fresh copy already uses the <a href="#settings">go-to settings</a>. He works on his own: you don't need any other indicator.</p>
     </div>
 
     <div class="ind star">
@@ -647,14 +675,14 @@
 
     <div class="students-head narrow">
       <h3>Sam's students</h3>
-      <p>Want to see each voice on its own chart? Here are the four indicators Sam is built from. <a href="#students-guide">Here's how to read each one.</a></p>
+      <p>Sam v3 is built from three indicators: Last Responder (twice, as S1 and S2), Time of Day and 15M Combo. Here they are on their own, if you'd rather run one by itself. First Responder isn't inside Sam anymore, but it's still here if you want an early read. <a href="#guide">Here's how to read Sam's tables.</a></p>
     </div>
 
     <div class="students">
       <div class="ind small">
-        <div class="ind-head"><h3>First Responder <span class="sub">the scout</span></h3><button class="copy">Copy Code</button></div>
-        <p>Early call in minutes 5-12, graded A-D, with win rates, streak odds, and a bankroll tracker.</p>
-        <textarea class="code" readonly data-src="code/first-responder.txt" aria-label="First Responder code">Loading code…</textarea>
+        <div class="ind-head"><h3>Last Responder <span class="sub">the judge</span></h3><button class="copy">Copy Code</button></div>
+        <p>A late call in minutes 10-14, graded A-D, with win rates, average entry price, streak odds, and a bankroll tracker.</p>
+        <textarea class="code" readonly data-src="code/last-responder.txt" aria-label="Last Responder code">Loading code…</textarea>
       </div>
 
       <div class="ind small">
@@ -669,10 +697,10 @@
         <textarea class="code" readonly data-src="code/15m-combo.txt" aria-label="15M Combo code">Loading code…</textarea>
       </div>
 
-      <div class="ind small">
-        <div class="ind-head"><h3>Last Responder <span class="sub">the final judge</span></h3><button class="copy">Copy Code</button></div>
-        <p>The final call in minutes 10-14, with grades, average entry price, streak odds, and a bankroll tracker.</p>
-        <textarea class="code" readonly data-src="code/last-responder.txt" aria-label="Last Responder code">Loading code…</textarea>
+      <div class="ind small retired">
+        <div class="ind-head"><h3>First Responder <span class="sub">not in Sam v3</span></h3><button class="copy">Copy Code</button></div>
+        <p>An early call in minutes 5-12, graded A-D, with win rates, streak odds, and a bankroll tracker. Runs on its own chart.</p>
+        <textarea class="code" readonly data-src="code/first-responder.txt" aria-label="First Responder code">Loading code…</textarea>
       </div>
     </div>
   </div>
@@ -683,117 +711,132 @@
   <div class="wrap">
     <div class="sec-head narrow">
       <h2>Bring Sam into your dojo</h2>
-      <p class="lead">Eight steps, about five minutes. Step 6 is the one that matters most: set Sam to the go-to settings before you use him.</p>
+      <p class="lead">Eight steps, about five minutes. Sam comes with the go-to settings built in, so step 6 is just a quick check.</p>
     </div>
     <ol class="steps">
       <li><span><b>Open TradingView</b> A free account works. Load your chart, for example BTCUSD.</span></li>
-      <li><span><b>Set the chart to 1 minute</b> Sam only trains on the 1-minute chart.</span></li>
+      <li><span><b>Set the chart to 1 minute</b> Sam only trains on the 1-minute chart. On anything else he stops with a message telling you to switch.</span></li>
       <li><span><b>Open the Pine Editor</b> It's at the bottom of the screen.</span></li>
       <li><span><b>Delete everything in the editor</b> Then paste Sensei Sam's code.</span></li>
-      <li><span><b>Click "Add to chart"</b> Sam's table shows up in the bottom right.</span></li>
-      <li class="key"><span><b>Use the go-to settings</b> Don't skip this. Open his settings (the gear next to his name on the chart) and match every input to <a href="#settings">the go-to table below</a>. Until you do, treat every ENTER as a test, not a trade.</span></li>
-      <li><span><b>Turn on alerts</b> Add "Sensei Sam: ENTER UP" and "ENTER DOWN" so you never miss a call. Do this after tuning: an alert keeps the settings Sam had when you made it, so if you re-tune later, delete your alerts and add them again.</span></li>
-      <li><span><b>Be patient, grasshopper</b> His time-of-day scrolls and belt rank fill in as more chart history loads. Every few days, switch on the Tuning Lab to check the go-to timing still holds on your chart.</span></li>
+      <li><span><b>Click "Add to chart"</b> Three tables appear: Last Responder top left, 15M Combo top right, Time of Day bottom right.</span></li>
+      <li class="key"><span><b>Check the go-to settings</b> Open his settings (the gear next to his name on the chart). The defaults are the <a href="#settings">go-to settings</a>. Change the <b>Time zone</b> under General if you're not on New York time, and check the coin symbols load on your account.</span></li>
+      <li><span><b>Turn on alerts</b> Create an alert, pick Sensei Sam as the condition, and choose <b>LR Signal 1 UP call</b>, then make a second one for <b>LR Signal 1 DOWN call</b>. Add S2 or Time of Day alerts if you want them. An alert keeps the settings Sam had when you made it, so if you change his settings, delete your alerts and add them again.</span></li>
+      <li><span><b>Be patient, grasshopper</b> His records, belts and time-of-day scrolls are rebuilt from whatever chart history TradingView loads, and fill in as the chart runs.</span></li>
     </ol>
   </div>
 </section>
 
-<!-- SETTINGS / TUNING -->
+<!-- SETTINGS -->
 <section id="settings">
   <div class="wrap">
     <div class="sec-head narrow">
       <p class="tag">Step 6</p>
       <h2>The go-to settings</h2>
-      <p class="lead">"Before the student can strike, he must first adjust his inputs." These are the settings Gabe runs Sam with. Open his settings with the gear icon and match each one. The group names below match what you'll see there. Every coin and price feed is different, so check them on your own chart too.</p>
+      <p class="lead">"Before the student can strike, he must first adjust his inputs." In v3, the go-to settings are Sam's defaults, so a fresh copy is ready to go. The group names below match what you'll see in his settings. Every coin and price feed is different, so keep an eye on how they do on your own chart.</p>
     </div>
 
     <ol class="tune">
       <li>
-        <h3>Set the judge's timing</h3>
-        <p>In <b>4) Last Responder</b>, the go-to is <b>Window start 10</b>, <b>Window end 14</b> and <b>Min score 6</b>. To check that timing on your chart, tick <b>Show Tuning Lab</b> (it's off in the go-to settings). The lab (top right) tests 21 Last Responder settings on your chart history at once: start minutes 8 to 14, minimum scores 5, 6 and 7. Each cell shows the win rate, the average estimated price, and the <b>edge</b>: win rate minus price. A positive edge means he wins more often than you pay for. The lab tests the judge on his own, with no time-of-day or other checks, so expect its win rates to sit below Sam's own record. Use it to compare settings with each other.</p>
-        <p>Ignore gray cells, which don't have 30 calls yet. Your current setting shows as the gold cell, in the row marked ◀. If the <b>★</b> (the best edge with enough calls) sits somewhere else on your chart for a while, you can move <b>Window start</b> and <b>Min score</b> to it. Leave <b>Window end</b> at 14. Untick the lab again when you're done.</p>
-        <p class="tip">Earlier starts are cheaper but less accurate. Don't chase the highest win rate or the lowest price on their own. Edge is the number that matters.</p>
+        <h3>Set your time zone</h3>
+        <p>Under <b>General</b>, the go-to <b>Time zone</b> is America/New_York. Change it to yours if you're elsewhere. It decides how the Time of Day blocks split the day, which hour the Combo's flip average uses, when each judge's "today" record starts, and when the midnight sermon arrives.</p>
       </li>
       <li>
-        <h3>Leave the max entry price at 99¢</h3>
-        <p>In <b>4) Last Responder</b>, the go-to <b>Max entry price</b> is 99¢, which means off. If you want a price limit, set it a few cents above your cell's average price in the Tuning Lab. When a side costs more than your limit, Sam says WAIT instead of ENTER, in case the price comes back down before the judge's window closes.</p>
-        <p class="tip">Sam's prices are estimates from chart candles. What you actually pay is usually a little higher, so leave yourself room.</p>
+        <h3>Know your two judges</h3>
+        <p>In <b>LR: Signal 1</b>, the go-to is start <b>10</b>, end <b>14</b>, min score <b>6</b>. In <b>LR: Signal 2</b>, it's <b>12 / 14 / 6</b>. Both use the same score, so S2 is a later, pickier version of S1. A min score of 6 means A-grade calls only.</p>
+        <p>To judge a setting, compare each judge's <b>win rate</b> with his <b>average entry price</b>. The difference is your <b>edge</b> in cents per contract: winning 82% while paying about 76¢ is roughly +6. A judge with a great win rate and a negative edge is still costing you money.</p>
+        <p class="tip">Earlier starts or lower scores give more calls at lower prices, but with less accuracy. If you test a change, change one judge only and leave the other at the go-to as your baseline.</p>
       </li>
       <li>
-        <h3>Check the time-of-day gate</h3>
-        <p>In <b>2) Time of Day</b>, the go-to is <b>4-hour blocks</b>, a minimum hit rate of <b>85%</b>, 10 calls per block, <b>Both panels</b>, LEFT at <b>10 / 14 / 6</b> and RIGHT at <b>14 / 14 / 6</b>. Then look at the "Time of day" row in Sam's table. If it says <b>… learning</b> for most of the day, that block doesn't have enough past calls yet. Load more history, or make the blocks bigger (6 or 8 hours) so each one fills faster. The go-to <b>Timezone</b> is America/New_York. Change it to yours if you're elsewhere: it also decides when the day's record resets and when the sermon arrives.</p>
-        <p class="tip">Lowering the 85% gets you more calls, not better ones.</p>
+        <h3>Read the scrolls, and let them fill</h3>
+        <p>In <b>ToD: LEFT entry</b> the go-to is <b>10 / 14 / 6</b> (the same timing as S1), and in <b>ToD: RIGHT entry</b> it's <b>14 / 14 / 6</b> (the last call minute only). Under <b>ToD: Time of day</b>: <b>4-hour blocks</b>, green at <b>85%</b>, red below <b>70%</b>, and blocks stay gray until they have <b>10</b> calls.</p>
+        <p>If most blocks stay gray, load more history or use bigger blocks (6 or 8 hours) so each one fills faster.</p>
+        <p class="tip">These numbers only color the table. They never stop a judge from calling. Lowering the 85% just turns more blocks green; it doesn't make them better.</p>
       </li>
       <li>
-        <h3>Decide who else gets a vote</h3>
-        <p><b>First Responder must agree</b> (in 1) First Responder) and <b>Bitcoin must agree</b> (in 3) 15M Combo) are both <b>off</b> in the go-to settings. Switching one on makes Sam stricter and quieter. After you switch one on, watch his Bullets Dodged row. If most of the windows he skipped are "missed" winners rather than "dodged" losers, that voice is costing you more than it saves, so switch it back off.</p>
+        <h3>Tune the Combo to what you pay</h3>
+        <p>In <b>Combo: Entry Price</b>, the go-to <b>Spread cushion</b> is 2¢. Entry UP and Entry DOWN are fair value plus this cushion, so set it to match what you actually end up paying. In <b>Combo: Target</b>, the <b>Volatility multiplier</b> (1.0) makes Est ABOVE/BELOW less extreme when raised and more extreme when lowered.</p>
+        <p class="tip">Change the BTC, ETH or extra coin symbols only if a feed is missing on your account.</p>
       </li>
       <li>
-        <h3>Match how your market settles</h3>
-        <p>Under <b>Model</b>, keep <b>Kalshi (1-min averages)</b> if you trade Kalshi's 15-minute crypto markets. Switch to <b>Candle open/close (classic)</b> if your market settles on the window's first open and last close.</p>
+        <h3>Know how Sam grades</h3>
+        <p>Sam grades every call on your chart's own candles: UP wins if the window's last close is at or above its open, DOWN wins if it's below. If your market settles on a different price source, or on an average of prices, a few close windows will come out differently there. Check your market's rules, especially for ties.</p>
       </li>
       <li>
         <h3>Watch him, then re-tune</h3>
-        <p>Every change rebuilds Sam's record from chart history, so his belt and edge reset to the new settings. Give him at least 20 calls before you trust a new setup, check the Tuning Lab again every few days, and if you change anything, delete your alerts and add them again.</p>
+        <p>Every change rebuilds Sam's records from chart history, so his belts and win rates reset to the new settings. Give a new setup at least 20 calls before you trust it, and if you change anything, delete your alerts and add them again.</p>
       </li>
     </ol>
 
     <h3 class="tbl-title">Every go-to setting at a glance</h3>
     <table class="set-table stack">
       <tr><th>Setting</th><th>Go-to</th><th>What to do</th></tr>
-      <tr><td>Chart timeframe</td><td class="val">1 minute</td><td class="why">Required. On anything bigger, Sam won't run.</td></tr>
-      <tr><td>Symbol</td><td class="val">BTCUSD or ETHUSD</td><td class="why">ETH and other coins work too, but each chart builds its own record, so tune Sam again on every coin.</td></tr>
-      <tr><td>First Responder: window start / end / min score</td><td class="val">5 / 12 / 4</td><td class="why">Keep it. The scout only votes if you switch it on.</td></tr>
-      <tr class="must"><td>Last Responder: window start / min score</td><td class="val">10 / 6</td><td class="why"><b>Set.</b> The judge's trigger. Check it in the Tuning Lab now and then.</td></tr>
-      <tr><td>Last Responder: window end</td><td class="val">14</td><td class="why">Leave it. The Tuning Lab only tests windows that end at minute 14.</td></tr>
-      <tr><td>Max entry price</td><td class="val">99¢ (off)</td><td class="why">Keep it, or set a limit a few cents above your lab cell's average price.</td></tr>
-      <tr><td>Time of Day: minimum hit rate</td><td class="val">85%</td><td class="why">Keep it. Under this, Sam won't say ENTER.</td></tr>
-      <tr><td>Time of Day: min calls per block</td><td class="val">10</td><td class="why">Keep it, or raise it if you want more proof before a block counts.</td></tr>
-      <tr class="must"><td>Hours per time block</td><td class="val">4</td><td class="why"><b>Check.</b> Go to 6 or 8 if most blocks stay "learning".</td></tr>
-      <tr class="must"><td>Timezone</td><td class="val">America/New_York</td><td class="why"><b>Check.</b> Change it if you live somewhere else.</td></tr>
-      <tr><td>Which panels must pass</td><td class="val">Both panels</td><td class="why">Keep it. "Either panel" is looser.</td></tr>
-      <tr><td>LEFT panel: start / end / min score</td><td class="val">10 / 14 / 6</td><td class="why">Keep it. Matches the judge's window.</td></tr>
-      <tr><td>RIGHT panel: start / end / min score</td><td class="val">14 / 14 / 6</td><td class="why">Keep it. The last call minute only.</td></tr>
-      <tr><td>First Responder must agree</td><td class="val">Off</td><td class="why">Optional. Stricter and quieter when on.</td></tr>
-      <tr><td>Bitcoin must agree</td><td class="val">Off</td><td class="why">Optional. Stricter and quieter when on.</td></tr>
+      <tr class="grp"><td colspan="3">Your chart</td></tr>
+      <tr><td>Chart timeframe</td><td class="val">1 minute</td><td class="why">Required. On anything else, Sam won't run.</td></tr>
+      <tr><td>Symbol</td><td class="val">BTCUSD</td><td class="why">ETH and other coins work too, but each chart builds its own record, so watch Sam again on every coin.</td></tr>
+
+      <tr class="grp"><td colspan="3">General</td></tr>
+      <tr class="must"><td>Time zone</td><td class="val">America/New_York</td><td class="why"><b>Check.</b> Change it if you live somewhere else.</td></tr>
+      <tr><td>Volatility lookback (1m bars)</td><td class="val">30</td><td class="why">Keep it. Used for the score, the call prices and Entry UP/DOWN.</td></tr>
+      <tr><td>RSI length</td><td class="val">14</td><td class="why">Keep it.</td></tr>
+      <tr><td>Show chart 15m open line</td><td class="val">On</td><td class="why">Display only.</td></tr>
+      <tr><td>Shade background</td><td class="val">On</td><td class="why">Display only. Cream during call windows, green or red after a call.</td></tr>
+
+      <tr class="grp"><td colspan="3">LR: Signal 1 and LR: Signal 2</td></tr>
+      <tr class="must"><td>Signal 1 (S1): start / end / min score</td><td class="val">10 / 14 / 6</td><td class="why"><b>Know it.</b> The first judge. Compare its win rate with its average entry price.</td></tr>
+      <tr class="must"><td>Signal 2 (S2): start / end / min score</td><td class="val">12 / 14 / 6</td><td class="why"><b>Know it.</b> The second judge. Later and pickier.</td></tr>
+      <tr><td>Names</td><td class="val">S1 / S2</td><td class="why">Display only. Alerts still say "Signal 1" and "Signal 2".</td></tr>
+
+      <tr class="grp"><td colspan="3">Time of Day</td></tr>
+      <tr><td>LEFT entry: start / end / min score</td><td class="val">10 / 14 / 6</td><td class="why">Keep it. Matches S1.</td></tr>
+      <tr><td>RIGHT entry: start / end / min score</td><td class="val">14 / 14 / 6</td><td class="why">Keep it. The last call minute only.</td></tr>
+      <tr class="must"><td>Hours per time block</td><td class="val">4</td><td class="why"><b>Check.</b> Go to 6 or 8 if most blocks stay gray.</td></tr>
+      <tr><td>Green at or above / Red below</td><td class="val">85% / 70%</td><td class="why">Keep it. Colors only.</td></tr>
+      <tr><td>Min calls before color shows</td><td class="val">10</td><td class="why">Keep it, or raise it if you want more proof before a block gets a color.</td></tr>
+
+      <tr class="grp"><td colspan="3">15M Combo</td></tr>
+      <tr><td>Spread cushion</td><td class="val">2¢</td><td class="why">Set it to match what you actually pay above fair value.</td></tr>
       <tr><td>Flip average lookback</td><td class="val">7 days</td><td class="why">Keep it.</td></tr>
-      <tr><td>Too choppy if flips &gt; average ×</td><td class="val">1.5 (and 3+ flips)</td><td class="why">Leave it. Raise it only if Sam waits on almost every window.</td></tr>
-      <tr class="must"><td>Settlement model</td><td class="val">Kalshi</td><td class="why"><b>Check.</b> Classic if your market settles on open/close.</td></tr>
-      <tr><td>Volatility lookback / RSI length</td><td class="val">30 / 14</td><td class="why">Keep it.</td></tr>
-      <tr><td>BTC symbol</td><td class="val">COINBASE:BTCUSD</td><td class="why">Change it only if that feed is missing on your account.</td></tr>
-      <tr><td>Calls before a lab cell is trusted</td><td class="val">30</td><td class="why">Keep it. Fewer calls than this can be luck.</td></tr>
-      <tr><td>Table, labels, sermon, target line</td><td class="val">All on</td><td class="why">Display only. Turn off anything that crowds your chart.</td></tr>
-      <tr><td>Table position / text size</td><td class="val">Bottom right / Small</td><td class="why">Display only.</td></tr>
-      <tr><td>Show Tuning Lab</td><td class="val">Off</td><td class="why">Tick it when you want to check the judge's timing. It keeps counting while hidden.</td></tr>
-      <tr><td>Lab position</td><td class="val">Top right</td><td class="why">Display only.</td></tr>
-      <tr><td>Alerts</td><td class="val">ENTER UP + ENTER DOWN</td><td class="why">Add them after tuning. Free plans limit how many alerts you can have, so set these two first.</td></tr>
+      <tr><td>BTC symbol / ETH symbol</td><td class="val">COINBASE:BTCUSD / ETHUSD</td><td class="why">Change only if a feed is missing on your account.</td></tr>
+      <tr><td>Extra coin column</td><td class="val">On, COINBASE:SOLUSD "SOL"</td><td class="why">Change the coin and label, or hide it.</td></tr>
+      <tr><td>Same-side lookback</td><td class="val">100 windows</td><td class="why">Keep it.</td></tr>
+      <tr><td>Volatility lookback / multiplier</td><td class="val">30 / 1.0</td><td class="why">Keep it. Used for Est ABOVE/BELOW.</td></tr>
+      <tr><td>Window lines, BTC target line</td><td class="val">On, width 2, no history</td><td class="why">Display only. "Keep previous windows" leaves old lines on the chart.</td></tr>
+
+      <tr class="grp"><td colspan="3">Tables and labels</td></tr>
+      <tr><td>Last Responder table</td><td class="val">Top left / Small</td><td class="why">Display only.</td></tr>
+      <tr><td>Combo table</td><td class="val">Top right / Tiny, stopwatch Huge</td><td class="why">Display only.</td></tr>
+      <tr><td>Time of Day table</td><td class="val">Bottom right / Tiny</td><td class="why">Display only.</td></tr>
+      <tr><td>Call and result labels</td><td class="val">All on</td><td class="why">Display only. Turn off anything that crowds your chart.</td></tr>
+
+      <tr class="grp"><td colspan="3">Alerts</td></tr>
+      <tr><td>Alerts</td><td class="val">LR Signal 1 UP + DOWN</td><td class="why">Add them after any changes. Free plans limit how many alerts you can have, so set these two first.</td></tr>
     </table>
 
     <div class="shot win sermon">
       <div class="img"><img src="sermon.png" loading="lazy" decoding="async" alt="Example of Sensei Sam's end-of-day sermon on a TradingView chart" onerror="this.parentNode.textContent='Sermon screenshot coming soon'"></div>
-      <div class="cap"><b>Example: the End-of-Day Sermon</b><span>At midnight in your timezone, Sam sums up the day: his record, his belt, bullets dodged, and a parting word of wisdom.</span></div>
+      <div class="cap"><b>Example: the End-of-Day Sermon</b><span>At midnight in your time zone, Sam sums up the day: both judges' record combined, his belt, and a parting word of wisdom.</span></div>
     </div>
 
     <div class="honest">
-      <p><b>Grasshopper's warning:</b> if you change anything from the go-to settings, change it for edge, not for more calls. A setting that looked great on last week's history can stop working, and a small number of calls can make anything look good. Re-check the Tuning Lab regularly, and watch his Black Belt record for a while before you trust any new setup.</p>
+      <p><b>Grasshopper's warning:</b> if you change anything from the go-to settings, change it for edge, not for more calls. A setting that looked great on last week's history can stop working, and a small number of calls can make anything look good. Watch each judge's record for a while before you trust any new setup.</p>
     </div>
   </div>
 </section>
 
-<!-- STUDENTS GUIDE -->
-<section id="students-guide">
+<!-- READING GUIDE -->
+<section id="guide">
   <div class="wrap">
     <div class="sec-head narrow">
-      <h2>Meet the students, one by one</h2>
-      <p class="lead">Sam is built from four indicators. Each one works on its own, too. Here's what each student does, when it speaks, and how to read its table. Their settings are starting points too: if you run one on its own, test a few values on your chart before you trust it.</p>
+      <h2>Reading Sam, table by table</h2>
+      <p class="lead">Here's how Sam scores a window, what every row in his three tables means, and what each mark on the chart is telling you.</p>
     </div>
 
     <div class="guide">
 
       <details>
-        <summary>First, the scoring system three of them share</summary>
+        <summary>First, how Sam scores a window</summary>
         <div class="ans">
-          <p>First Responder, Last Responder and Time of Day all score the window the same way. On every tick they add up six votes into a score from <b>-7 to +7</b>. Plus means up, minus means down.</p>
+          <p>On every tick, Sam adds up six votes into one shared score from <b>−7 to +7</b>. Plus means up, minus means down. Both judges and both Time of Day styles read this same score.</p>
           <table class="set-table stack">
             <tr><th>Vote</th><th>Points</th><th>What it asks</th></tr>
             <tr><td>Distance</td><td class="val">up to ±2</td><td class="why">How far is price from the window's open, compared to how much it usually moves in the minutes that are left? Far ahead counts 2, a little ahead counts 1.</td></tr>
@@ -803,172 +846,121 @@
             <tr><td>RSI</td><td class="val">±1</td><td class="why">Is RSI above 55 (up) or below 45 (down)? In between counts 0.</td></tr>
             <tr><td>Candles</td><td class="val">±1</td><td class="why">Have more 1-minute candles closed green or red in this window?</td></tr>
           </table>
-          <p>The score becomes a grade: <b>A</b> for 6-7, <b>B</b> for 5, <b>C</b> for 4, <b>D</b> for 3. Anything below 3 is never a call.</p>
+          <p>The score becomes a grade: <b>A</b> for 6-7, <b>B</b> for 5, <b>C</b> for 4, <b>D</b> for 3. Anything below 3 is never a call. At the go-to min score of 6, every call is an A.</p>
           <h4>How the minutes are counted</h4>
-          <p>The indicators number the window's minutes from 1 to 15. "Minute 5" is the candle that starts at 4:00 on the stopwatch, and "minute 14" is the one that starts at 13:00. The last minute (14:00 to 14:59) is never a call minute.</p>
-          <h4>One call per window, locked</h4>
-          <p>When the score reaches the minimum inside the call window, the indicator calls UP or DOWN and locks it. It makes only one call per window, and the call doesn't change even if price turns around.</p>
+          <p>Sam numbers the window's minutes from 1 to 15. "Minute 10" is the candle that starts at 9:00 on the stopwatch, and "minute 14" is the one that starts at 13:00. Minute 15 (14:00 to 14:59) is never a call minute.</p>
+          <h4>One call per judge, locked</h4>
+          <p>The first time the score reaches a judge's minimum inside his window, he calls UP or DOWN and locks it. Each judge makes at most one call per window, and the call doesn't change even if price turns around. If S1 hasn't called by minute 12 and the score then reaches 6, S1 and S2 call together.</p>
           <h4>How a call is graded</h4>
-          <p>At the close, an UP call wins if the window finished <b>at or above</b> its open, and a DOWN call wins if it finished <b>below</b>. That's the rule the indicators score themselves by. Check your exchange's rule for exact ties.</p>
+          <p>When the next window starts, an UP call wins if the window's last close was <b>at or above</b> its open, and a DOWN call wins if it was <b>below</b>. That's the rule Sam scores himself by, on your chart's own candles. Check your market's rule for exact ties.</p>
           <h4>The estimated entry price</h4>
-          <p>Each call shows a guess at what that side costs, in cents. It comes from a simple model: how far price is from the open, divided by how much it normally moves in the time that's left. It's a fair-value guess with no spread added, so you'll usually pay a little more.</p>
+          <p>Each call shows a guess at what its side costs, in cents. It comes from a simple model: how far price is from the open, divided by how much it normally moves in the time that's left. It's a fair-value guess with no spread added, so you'll usually pay a little more.</p>
           <div class="honest"><p><b>Live vs history:</b> live calls can fire on any tick in the middle of a candle. When you first load the chart, older windows are scored only on finished 1-minute candles. Historical stats are a close estimate, not an exact replay.</p></div>
         </div>
       </details>
 
       <details>
-        <summary>First Responder: the scout</summary>
+        <summary>The Last Responder table (top left)</summary>
         <div class="ans">
-          <p>First Responder makes the <b>early call</b>. It watches minutes <b>5 through 12</b> of each window, which is 4:00 to 11:59 on the stopwatch. The first time the score reaches the minimum, it calls the direction and locks it.</p>
-          <p>Early calls are usually cheaper, because the market hasn't decided yet. They're also less certain, which is why Sam treats the scout as a vote, not the final word.</p>
-          <h4>What you see on the chart</h4>
-          <ul>
-            <li>A thin line at the window's open price, which is the target the window is graded against.</li>
-            <li>A light background during the call window, which gets a little stronger once a call is made.</li>
-            <li>A cream call label on the candle where it fired, for example <code>First Responder  A  ▲ UP  (~62¢)</code>, with the grade, the direction and the estimated entry.</li>
-            <li>A result label under the window's last candle: <code>First Responder ✓</code> for a win or <code>✗</code> for a loss.</li>
-          </ul>
-          <h4>Reading the table (top left by default)</h4>
+          <p>The gold title bar reads <code>SENSEI SAM v3.0 · Last Responder</code>. Below it, S1 and S2 each get a column.</p>
           <table class="set-table">
             <tr><th>Row</th><th>What it tells you</th></tr>
-            <tr><td>Win rate (all-time / 24h / 7d / today)</td><td>Wins out of settled calls. "Today" starts at midnight New York time. Green means 50% or better.</td></tr>
+            <tr><td>Signal</td><td>The judge's name and settings, for example <code>S1  (min 10-14, score ≥6)</code>.</td></tr>
+            <tr><td>Win rate (all-time / 24h / 7d / today)</td><td>Wins out of graded calls, with the count. "Today" starts at midnight in your time zone. Green means 50% or better, red means under 50%. Remember that at 75¢ a contract, 50% is nowhere near enough.</td></tr>
             <tr><td>W - L</td><td>Total wins and losses.</td></tr>
-            <tr><td>No-call bars</td><td>Windows where the score never reached the minimum, so it stayed quiet.</td></tr>
-            <tr><td>Grade A / Grade B</td><td>Win rate for A and B calls on their own.</td></tr>
-            <tr><td>Streak / Last 5</td><td>The current run of wins (W) or losses (L), and the last five results.</td></tr>
-            <tr><td>Live / Call</td><td>The minute, the live score and grade, then the call, "waiting…" if it's inside the call window, or "—" if it's outside. Example: <code>min 7 | +5 | B → …</code></td></tr>
-            <tr><td>Next call wrong (after W3)</td><td>In its history, how often the call right after a streak like the current one lost. "Low sample" means fewer than 5 examples, so don't lean on it.</td></tr>
-            <tr><td>Baseline wrong (all calls)</td><td>The overall loss rate. Compare it to the row above to see if streaks really matter.</td></tr>
-            <tr><td>Wrong % after W / L streak</td><td>That same streak check for streaks of 1, 2, 3, 4 and 5 or more.</td></tr>
-            <tr><td>Avg est. entry (all calls)</td><td>The average estimated price of every call it has made.</td></tr>
+            <tr><td>No-call bars</td><td>Windows where the score never reached the minimum in that judge's window, so he stayed quiet.</td></tr>
+            <tr><td>By grade</td><td>Win rate and number of calls for each grade your min score allows. At score 6 that's A only, for example <code>A: 81% (42)</code>.</td></tr>
+            <tr><td>Streak</td><td>The current run of wins (<code>W3</code>) or losses (<code>L2</code>).</td></tr>
+            <tr><td>Last 5</td><td>The last five results, oldest first: <code>✓ ✓ ✗ ✓ ✓</code>.</td></tr>
+            <tr><td>Call (this bar)</td><td>This window's locked call, for example <code>A  ▲ UP  (~78¢)</code>. "waiting…" means the judge's window is open with no call yet; "—" means it's outside his window.</td></tr>
+            <tr><td>Avg entry price</td><td>The average estimated price of all his calls, and how many calls that covers. Compare it with his win rate.</td></tr>
+            <tr><td>Next call wrong</td><td>In his history, how often the call right after a streak like the current one lost, for example <code>after W3: 22.0% (4/18)</code>. "Low sample" means fewer than 5 examples, so don't lean on it.</td></tr>
+            <tr><td>Baseline wrong (all calls)</td><td>His overall loss rate. Compare it with the row above to see if streaks really matter.</td></tr>
+            <tr><td>Belt</td><td>His rank from his all-time win rate. Gold at black belt, green at 70%+.</td></tr>
+            <tr><td>Live (shared)</td><td>The minute, the live score and the grade, for example <code>min 11 | +6 | A</code>.</td></tr>
+            <tr><td>The sensei's row</td><td>Sam's words for this window: meditating, WAIT, an UP or DOWN quote, or DO NOT ENTER. On a 3-win or 3-loss streak he adds a line about it.</td></tr>
           </table>
-          <h4>Settings</h4>
-          <table class="set-table stack">
-            <tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
-            <tr><td>Call window starts / ends</td><td class="val">5 / 12</td><td class="why">The minutes it's allowed to call in.</td></tr>
-            <tr><td>Min score to make a call</td><td class="val">4</td><td class="why">4 allows A, B and C calls. Raise it to 5 or 6 for fewer but stronger calls.</td></tr>
-            <tr><td>Volatility lookback</td><td class="val">30 bars</td><td class="why">How many 1-minute bars it uses to judge normal movement.</td></tr>
-            <tr><td>RSI length</td><td class="val">14</td><td class="why">The RSI used for the RSI vote.</td></tr>
-          </table>
-          <p><b>Alerts:</b> "First Responder UP call" and "First Responder DOWN call".</p>
-        </div>
-      </details>
-
-      <details>
-        <summary>Last Responder: the final judge</summary>
-        <div class="ans">
-          <p>Last Responder makes the <b>late call</b>. It uses the same scoring as First Responder but watches minutes <b>10 through 14</b>, which is 9:00 to 13:59 on the stopwatch. By then less time is left for price to turn around, so the Distance vote gets stronger and calls come with more conviction. The trade-off is price: late calls usually cost more.</p>
-          <p>Inside Sensei Sam, the judge is the trigger. Sam gives no verdict until the Last Responder has spoken.</p>
-          <h4>What you see on the chart</h4>
+          <h4>On the chart</h4>
           <ul>
-            <li>The window's open price as a line.</li>
-            <li>A cream background during minutes 10-14, which turns green or red once a call is made.</li>
-            <li>A green or red call label, for example <code>Last Responder  B  ▼ DOWN  (~78¢)</code>.</li>
-            <li>A result label above the window's last candle: <code>✓ WIN</code> or <code>✗ LOSS</code>.</li>
+            <li>A gold <b>SENSEI SAM</b> label when a judge calls, with his words and the call, for example <code>S1  A  ▲ UP  (~78¢)</code>. If both judges call on the same candle, both lines appear on one label.</li>
+            <li>A result label above the window's last candle: <code>S1  ✓  Hai!</code> or <code>S1  ✗  The master bows.</code> Green if every call won, red if every call lost, cream if it was mixed.</li>
+            <li>A light cream background while any call window is open, which turns green or red once a call is made.</li>
           </ul>
-          <h4>Reading the table (top right by default)</h4>
-          <table class="set-table">
-            <tr><th>Row</th><th>What it tells you</th></tr>
-            <tr><td>Win rate (all-time / 24h / 7d / today)</td><td>Same as First Responder. "Today" starts at midnight New York time.</td></tr>
-            <tr><td>W - L / No-call bars</td><td>Total record, and how many windows it stayed quiet.</td></tr>
-            <tr><td>By grade</td><td>Win rate and number of calls for A, B, C and D on one line, for example <code>A: 81% (42)</code>.</td></tr>
-            <tr><td>Streak / Last 5</td><td>The current run, and the last five results.</td></tr>
-            <tr><td>Live / Call</td><td>The minute, live score and grade, then the locked call or "waiting…".</td></tr>
-            <tr><td>Avg entry price</td><td>The average estimated cost of its calls, and how many calls that covers.</td></tr>
-            <tr><td>Next call wrong (after …)</td><td>How often the call after a streak like the current one lost, with a low-sample warning.</td></tr>
-            <tr><td>Baseline wrong (all calls)</td><td>The overall loss rate, for comparison.</td></tr>
-          </table>
-          <h4>Settings</h4>
-          <table class="set-table stack">
-            <tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
-            <tr><td>Call window starts / ends</td><td class="val">10 / 14</td><td class="why">The minutes it's allowed to call in.</td></tr>
-            <tr><td>Min score to make a call</td><td class="val">4</td><td class="why">4 allows A, B and C calls.</td></tr>
-            <tr><td>Volatility lookback / RSI length</td><td class="val">30 / 14</td><td class="why">Same as First Responder.</td></tr>
-          </table>
-          <p><b>Alerts:</b> "15m UP call" and "15m DOWN call". The messages read "Last Responder: UP call" and "Last Responder: DOWN call".</p>
+          <p><b>Alerts:</b> "LR Signal 1 UP call", "LR Signal 1 DOWN call", "LR Signal 2 UP call" and "LR Signal 2 DOWN call". The messages read like <code>Sensei Sam S1: UP. The sun has risen.</code></p>
         </div>
       </details>
 
       <details>
-        <summary>Time of Day: the scrolls</summary>
+        <summary>The Time of Day table (bottom right)</summary>
         <div class="ans">
-          <p>Time of Day doesn't give you a call to trade. It's a <b>scoreboard by hour</b>. It runs the same scoring in the background and records how its calls did in each part of the day, so you can see when the system has been sharp and when it hasn't.</p>
+          <p>Time of Day doesn't give you a call to trade. It's a <b>scoreboard by hour</b>. It makes its own calls in the background on Sam's score and files each result under the time block it was made in, so you can see when the system has been sharp and when it hasn't.</p>
           <p>It keeps two scoreboards side by side, so you can compare two entry styles:</p>
           <ul>
-            <li><b>LEFT:</b> calls from minute 10 through 14 with a score of 6 or more (A grade only).</li>
+            <li><b>LEFT:</b> calls from minute 10 through 14 with a score of 6 or more, the same timing as S1.</li>
             <li><b>RIGHT:</b> calls in minute 14 only (13:00 to 13:59 on the stopwatch), also score 6 or more.</li>
           </ul>
-          <p>Each call is filed under the time block it was made in. By default the day is split into six 4-hour blocks in New York time: 12a-4a, 4a-8a, 8a-12p, 12p-4p, 4p-8p and 8p-12a.</p>
-          <h4>Reading the tables</h4>
+          <p>By default the day is split into six 4-hour blocks in your time zone: 12a-4a, 4a-8a, 8a-12p, 12p-4p, 4p-8p and 8p-12a.</p>
           <table class="set-table">
             <tr><th>Part</th><th>What it tells you</th></tr>
-            <tr><td>Title row</td><td>That side's settings, for example <code>LEFT min 10-14 score 6+</code>.</td></tr>
+            <tr><td>Title row</td><td>That side's settings, for example <code>ToD LEFT  min 10-14  score 6+</code>.</td></tr>
             <tr><td>NOW row</td><td>The block you're in right now, with its record, win rate, average entry price and up/down split.</td></tr>
             <tr><td>One row per block</td><td>The same numbers for every block. The current block is lightly highlighted.</td></tr>
+            <tr><td>Average entry price</td><td><code>avg 81¢</code> is the average estimated price of the calls in that block.</td></tr>
             <tr><td>Up/down split</td><td><code>▲ 9-1  ▼ 6-3</code> means UP calls went 9 wins and 1 loss, and DOWN calls went 6 and 3. This shows if one direction is carrying the record.</td></tr>
             <tr><td>All day</td><td>That side's totals across every block.</td></tr>
           </table>
           <h4>The colors</h4>
           <ul>
-            <li><b class="t-enter">Green</b>: 85% or better.</li>
-            <li><b class="t-dont">Red</b>: below 70%.</li>
+            <li><b class="t-up">Green</b>: 85% or better.</li>
+            <li><b class="t-down">Red</b>: below 70%.</li>
             <li>White: in between.</li>
             <li>Gray: fewer than 10 calls in that block. Too few to judge yet.</li>
           </ul>
-          <p>Sensei Sam uses the same idea. If this time of day hits under 85%, he won't say ENTER.</p>
           <h4>On the chart</h4>
           <p>Call labels read <code>L A ▲ UP</code> or <code>R A ▼ DOWN</code>. The RIGHT labels sit a bit farther from the candle so the two don't overlap. Results show above the window's last candle as <code>L ✓</code>, <code>R ✗</code>, and so on.</p>
-          <h4>Settings</h4>
-          <table class="set-table stack">
-            <tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
-            <tr><td>LEFT start / end / min score</td><td class="val">10 / 14 / 6</td><td class="why">The first entry style to track.</td></tr>
-            <tr><td>RIGHT start / end / min score</td><td class="val">14 / 14 / 6</td><td class="why">The second entry style to track.</td></tr>
-            <tr><td>Hours per time block</td><td class="val">4</td><td class="why">1, 2, 3, 4, 6, 8 or 12. Smaller blocks show more detail but fill up more slowly.</td></tr>
-            <tr><td>Timezone for time blocks</td><td class="val">New York</td><td class="why">The clock used to split the day.</td></tr>
-            <tr><td>Green at or above / Red below</td><td class="val">85% / 70%</td><td class="why">The color cutoffs.</td></tr>
-            <tr><td>Min calls before color shows</td><td class="val">10</td><td class="why">Blocks stay gray until they have this many calls.</td></tr>
-          </table>
-          <p><b>Alerts:</b> LEFT UP, LEFT DOWN, RIGHT UP and RIGHT DOWN calls.</p>
+          <p><b>Alerts:</b> "ToD LEFT UP call", "ToD LEFT DOWN call", "ToD RIGHT UP call" and "ToD RIGHT DOWN call".</p>
           <div class="honest"><p><b>Patience:</b> the scoreboard is rebuilt from whatever chart history TradingView loads. More history means more calls in each block, and fairer numbers.</p></div>
         </div>
       </details>
 
       <details>
-        <summary>15M Combo: the wind</summary>
+        <summary>The 15M Combo table (top right)</summary>
         <div class="ans">
-          <p>15M Combo makes no calls. It's the <b>dashboard</b> you watch during a window: where the window starts and ends, where Bitcoin is against its target, what each side should cost, and how choppy this hour usually is.</p>
-          <h4>What you see on the chart</h4>
-          <ul>
-            <li><b>Window lines:</b> a cream vertical line where the current 15-minute window starts and a green one where it ends. Turn on "Keep previous windows" to leave old ones on the chart.</li>
-            <li><b>BTC target:</b> Bitcoin's opening price for the window, drawn as a step line and a dashed line across the current window. It always reads Bitcoin, even if your chart shows another coin.</li>
-            <li><b>Stopwatch:</b> a big clock above the table that counts from 0:00 to 14:59, so you always know which minute you're in.</li>
-          </ul>
-          <h4>Reading the table</h4>
+          <p>The Combo makes no calls. It's the <b>dashboard</b> you watch during a window: the clock, where Bitcoin is against its target, what each side should cost, and how choppy this hour usually is.</p>
           <table class="set-table">
             <tr><th>Row</th><th>What it tells you</th></tr>
+            <tr><td>Stopwatch</td><td>The big gold clock on top. It counts from 0:00 to 14:59, so you always know where you are in the window.</td></tr>
             <tr><td>Coin</td><td>A BTC column, plus a second coin (SOL by default) you can change or hide.</td></tr>
             <tr><td>Target</td><td>The coin's price at the start of the window.</td></tr>
-            <tr><td>Status</td><td><b class="t-enter">ABOVE ▲</b> or <b class="t-dont">BELOW ▼</b> the target right now. Exactly on the target counts as ABOVE.</td></tr>
+            <tr><td>Status</td><td><b class="t-up">ABOVE ▲</b> or <b class="t-down">BELOW ▼</b> the target right now. Exactly on the target counts as ABOVE.</td></tr>
             <tr><td>Distance</td><td>How far from the target, in dollars and percent.</td></tr>
             <tr><td>Time left</td><td>A countdown to the window's close.</td></tr>
-            <tr><td>Est ABOVE / Est BELOW</td><td>What each side is roughly worth in cents, based on distance, normal movement and the seconds left. The two always add up to 100¢.</td></tr>
+            <tr><td>Est ABOVE / Est BELOW</td><td>What each side is roughly worth in cents, from the distance, normal movement and the time left. The two always add up to 100¢.</td></tr>
             <tr><td>Same side as ETH</td><td>Out of the last 100 finished windows, how often this coin finished in the same direction as Ethereum. A high number means they move together, so one can confirm the other.</td></tr>
             <tr><td>Entry UP / Entry DOWN</td><td>What you can expect to pay for each side of <b>your chart's coin</b>: fair value plus a 2¢ cushion, rounded. The side that's ahead is highlighted.</td></tr>
             <tr><td>Flips</td><td>How many times your chart's price has crossed the window's open so far. Lots of flips means a choppy window.</td></tr>
-            <tr><td>Avg flips / window</td><td>The average number of flips for windows that started in this same hour of the day over the last 7 days, and how many windows that covers. Example: <code>2.43 (28 windows)</code>.</td></tr>
+            <tr><td>Avg flips / window</td><td>The average number of flips for windows that started in this same hour over the last 7 days, and how many windows that covers. Example: <code>6pm-7pm  2.43 (28 windows)</code>.</td></tr>
           </table>
-          <h4>Settings</h4>
-          <table class="set-table stack">
-            <tr><th>Setting</th><th>Default</th><th>What it does</th></tr>
-            <tr><td>BTC symbol / ETH symbol</td><td class="val">Coinbase BTC / ETH</td><td class="why">The feeds used for the target and the same-side check.</td></tr>
-            <tr><td>Extra coin</td><td class="val">Coinbase SOL</td><td class="why">The second column. Change the symbol and label, or hide it.</td></tr>
-            <tr><td>Spread cushion</td><td class="val">2¢</td><td class="why">Added to fair value in the Entry rows. Set it to match what you actually end up paying.</td></tr>
-            <tr><td>Volatility multiplier</td><td class="val">1.0</td><td class="why">Raise it to make Est ABOVE/BELOW less extreme, lower it to make them more extreme.</td></tr>
-            <tr><td>Same-side lookback</td><td class="val">100 windows</td><td class="why">How many past windows the ETH comparison uses.</td></tr>
-            <tr><td>Flip average lookback</td><td class="val">7 days</td><td class="why">How far back the flip average looks.</td></tr>
-            <tr><td>Table text / stopwatch size</td><td class="val">Tiny / Huge</td><td class="why">Make it readable on your screen.</td></tr>
-          </table>
-          <div class="honest"><p><b>Good to know:</b> the stopwatch and countdown run on the real clock, so they only mean something on a live chart. Est ABOVE (for BTC) and Entry UP (for your chart's coin) use slightly different math, so on a BTC chart they can be a few cents apart even before the cushion. This indicator has no alerts.</p></div>
+          <h4>On the chart</h4>
+          <ul>
+            <li><b>Window lines:</b> a cream vertical line where the current window starts and a green one where it ends.</li>
+            <li><b>BTC target:</b> Bitcoin's opening price for the window, as a step line and a dashed line across the current window. It always reads Bitcoin, even if your chart shows another coin.</li>
+            <li><b>Chart 15m open:</b> a thin cream line at your own chart's window open. On a BTC chart it sits on top of the BTC target.</li>
+          </ul>
+          <div class="honest"><p><b>Good to know:</b> the stopwatch and countdown run on the real clock, so they only mean something on a live chart. Est ABOVE (for BTC) and Entry UP (for your chart's coin) use slightly different math, so on a BTC chart they can be a few cents apart even before the cushion. The Combo has no alerts of its own.</p></div>
+        </div>
+      </details>
+
+      <details>
+        <summary>Every alert Sam can send</summary>
+        <div class="ans">
+          <p>Create an alert, choose Sensei Sam as the condition, then pick one of these:</p>
+          <ul>
+            <li><b>LR Signal 1 UP call</b> and <b>LR Signal 1 DOWN call</b>: S1's calls. Start here.</li>
+            <li><b>LR Signal 2 UP call</b> and <b>LR Signal 2 DOWN call</b>: S2's calls.</li>
+            <li><b>ToD LEFT UP / DOWN call</b> and <b>ToD RIGHT UP / DOWN call</b>: the scoreboard's background calls.</li>
+          </ul>
+          <p>Each direction is its own alert, so a judge needs two. Free plans limit how many alerts you can keep at once.</p>
         </div>
       </details>
 
@@ -985,16 +977,28 @@
     </div>
     <div>
       <details>
-        <summary>Why do I have to set Sam up before I use him?</summary>
+        <summary>What changed in Sam v3?</summary>
         <div class="ans">
-          <p>Because his settings only help if they match the go-to setup, and they still need checking on your own chart. The best moment for the judge to speak, the price worth paying, and how fast each time block learns all change with the coin, the price feed and how much history your chart loads.</p>
-          <p>It takes a few minutes: match every input to the <a href="#settings">go-to settings</a>, then switch on the Tuning Lab now and then to check the judge's timing on your chart. Until you've done it, treat his calls as practice.</p>
+          <p>Sam v3 is a new strategy and a new look:</p>
+          <ul>
+            <li><b>Two judges instead of one.</b> S1 (minutes 10-14) and S2 (minutes 12-14), both at score 6, with their records side by side.</li>
+            <li><b>Everything on one chart.</b> The Last Responder, Time of Day and 15M Combo tables all come with Sam now.</li>
+            <li><b>First Responder is out.</b> It still works on its own chart if you want it.</li>
+            <li><b>Simpler words.</b> Sam says UP, DOWN, WAIT or DON'T ENTER straight from his judges. The old time-of-day, Bitcoin and max-price gates, the Tuning Lab and Bullets Dodged are gone. You read the scrolls and the wind yourself.</li>
+          </ul>
         </div>
       </details>
       <details>
-        <summary>What's "edge" in Sam's table and the Tuning Lab?</summary>
+        <summary>Do I need to set Sam up before I use him?</summary>
         <div class="ans">
-          <p>Edge is win rate minus the average price paid, in cents per contract. If Sam wins 82% of the time and the side he picks costs about 76¢ on average, his edge is +6. A negative edge means you're paying more than his win rate is worth, even if the win rate looks high.</p>
+          <p>Barely. In v3 the go-to settings are his defaults. Check that his <b>Time zone</b> matches yours and that the Coinbase feeds load on your account, then add your alerts.</p>
+          <p>After that, watch each judge's win rate against his average entry price for a while before you trust a call with real money.</p>
+        </div>
+      </details>
+      <details>
+        <summary>What's "edge", and how do I see it?</summary>
+        <div class="ans">
+          <p>Edge is win rate minus the average price paid, in cents per contract. Sam's table shows both numbers for each judge, so you work it out: if S1 wins 82% of the time and his average entry is about 76¢, his edge is about +6. A negative edge means you're paying more than his win rate is worth, even if the win rate looks high.</p>
           <p>The prices are estimates from chart candles, not real quotes, and you'll usually pay a little more. Treat a small positive edge as roughly break-even.</p>
         </div>
       </details>
@@ -1002,33 +1006,40 @@
         <summary>What's a 15-minute above/below market?</summary>
         <div class="ans">
           <p>It's a short-term yes/no contract on whether a price (like Bitcoin or Ethereum) will finish a 15-minute window above or below where it started. You buy a side, usually priced in cents, and it pays out if you're right when the window closes.</p>
-          <p>Sam's job is to tell you which side looks stronger, and whether that window is worth entering at all.</p>
+          <p>Sam's job is to tell you which side looks stronger late in the window, and to show you how that kind of call has done before.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Why are there two judges?</summary>
+        <div class="ans">
+          <p>So you can compare timing. S1 can call from minute 10, so its calls usually come a bit cheaper. S2 waits until minute 12, when less time is left for price to turn around. They read the same score, so they usually agree, and if S1 hasn't called by minute 12 they often call on the same candle.</p>
+          <p>Sam's words and the background color follow S1 first, then S2.</p>
         </div>
       </details>
       <details>
         <summary>Does Sam work on ETH, SOL, or other coins?</summary>
         <div class="ans">
-          <p>Yes. Sam reads whatever symbol is on your chart, so put him on ETHUSD and he makes calls on Ethereum. His Bitcoin check always looks at Bitcoin, because Bitcoin usually leads the rest of crypto. You can change which Bitcoin feed he uses in his settings.</p>
-          <p>His time-of-day stats and Tuning Lab are tracked separately on each chart, so give him time to build a record on each new coin, and tune him again there. The best settings for Bitcoin usually aren't the best for Ethereum.</p>
+          <p>Yes. The judges and the Time of Day scrolls read whatever symbol is on your chart, so put Sam on ETHUSD and he makes calls on Ethereum. The Combo's BTC column always reads Bitcoin, because Bitcoin usually leads the rest of crypto, while Entry UP and Entry DOWN are for your chart's coin.</p>
+          <p>Each chart builds its own records, so give Sam time on each new coin. The best settings for Bitcoin usually aren't the best for Ethereum.</p>
         </div>
       </details>
       <details>
         <summary>Why only the 1-minute chart?</summary>
         <div class="ans">
-          <p>Sam tracks exactly which minute of the 15-minute window you're in. The First Responder speaks in minutes 5-12, and the Last Responder in minutes 10-14 on the go-to settings. On a bigger timeframe he can't see inside the window, so he shows a message asking you to switch to 1 minute.</p>
+          <p>Sam tracks exactly which minute of the 15-minute window you're in, and the judges only speak in certain minutes. On any other timeframe he stops and tells you: "I only train on the 1-minute chart. Switch your chart to 1m, grasshopper."</p>
         </div>
       </details>
       <details>
         <summary>Does Sam repaint?</summary>
         <div class="ans">
-          <p>No. Sam only locks a call when a 1-minute candle closes, and once he says ENTER, that call stays for the rest of the window, even if price moves against him. Because he waits for the candle to close, his calls on past bars follow the same rule as his live calls.</p>
-          <p>One honest caveat: his prices and settlements are estimates built from chart candles, not real exchange quotes. Treat his record as a good estimate, and judge him mainly on how he does live.</p>
+          <p>Once a judge calls, the call is locked for the rest of the window, even if price moves against him, and it's graded on how the window actually closed.</p>
+          <p>One honest caveat: on a live chart, a call can fire on any tick in the middle of a candle. When the chart reloads, past windows are rebuilt from finished candles only, so a live call can show up on a different minute, or not at all, in the rebuilt history. His prices are estimates from candles, not real quotes. Treat his record as a good estimate, and judge him mainly on how he does live.</p>
         </div>
       </details>
       <details>
         <summary>Does Sam place trades for me?</summary>
         <div class="ans">
-          <p>No. Sam only shows signals on your chart and can send TradingView alerts. You decide whether to trade and you place every trade yourself.</p>
+          <p>No. Sam only shows calls and stats on your chart and can send TradingView alerts. You decide whether to trade and you place every trade yourself.</p>
         </div>
       </details>
       <details>
@@ -1040,14 +1051,14 @@
       <details>
         <summary>Why does Sam say DON'T ENTER so often?</summary>
         <div class="ans">
-          <p>That's the point. Most windows aren't worth trading. Sam only says ENTER when every voice that's switched on agrees, and his "bullets dodged" counter shows how many of those skipped trades would have lost.</p>
-          <p>If he says DON'T ENTER almost all day, look at the reason next to his verdict. "Still learning this hour" means the time block doesn't have 10 past calls yet. Load more chart history, or use bigger time blocks (see <a href="#settings">tuning</a>). Don't fix it by lowering the 85% minimum.</p>
+          <p>That's the point. At the go-to min score of 6, a judge only calls A-grade windows, and most windows never get there. The "No-call bars" row counts how many windows each judge sat out.</p>
+          <p>If you want more calls, you can lower a judge's min score, but check what it does to his win rate and his average entry price before you trust it.</p>
         </div>
       </details>
       <details>
         <summary>Is this really free?</summary>
         <div class="ans">
-          <p>Yes. No sign-up, no paywall, no catch. Copy the code, tune it, and use it.</p>
+          <p>Yes. No sign-up, no paywall, no catch. Copy the code and use it.</p>
         </div>
       </details>
     </div>
@@ -1059,7 +1070,7 @@
   <div class="wrap letter">
     <div>
       <h2>Talk to the human behind Sam</h2>
-      <p class="lead">I built Sensei Sam because I had too many indicators and not enough discipline. Sam combines them into one call, holds me back when the signals don't line up, and keeps score on himself. Now I'm giving him away for free.</p>
+      <p class="lead">I built Sensei Sam because I had too many indicators and not enough discipline. Sam puts them on one chart, makes his calls the same way every time, and keeps an honest score on himself. Now I'm giving him away for free.</p>
       <p class="sig">— Gabe</p>
     </div>
     <div class="reach">
@@ -1085,7 +1096,7 @@
 <footer>
   <div class="wrap">
     <img src="logo.svg" alt="">
-    <p class="disclaimer">For educational purposes only. This is not financial advice. Sensei Sam is a character, not a financial advisor. Trading and event contracts involve risk, and you can lose money. Past win rates don't guarantee future results. Sensei Sam is not affiliated with or endorsed by TradingView, Kalshi, or any exchange.</p>
+    <p class="disclaimer">For educational purposes only. This is not financial advice. Sensei Sam is a character, not a financial advisor. Trading and event contracts involve risk, and you can lose money. Past win rates don't guarantee future results. Sensei Sam is not affiliated with or endorsed by TradingView, Kalshi, Coinbase, or any exchange.</p>
     <p class="disclaimer">© <span id="yr"></span> Sensei Sam. <a href="#contact">Contact Gabe</a></p>
   </div>
 </footer>
@@ -1140,25 +1151,39 @@
   });
 
   // ---------- The hero dial: one 15-minute window, sped up ----------
-  // Each loop the hand sweeps minutes 0-15. The scout's band lights up in
-  // minutes 5-12, the judge's in 10-14 (the go-to settings), and at
-  // minute 14 Sam stamps a verdict.
+  // The hand sweeps the stopwatch from 0:00 to 15:00. S1's band covers minutes
+  // 10-14 (9:00-14:00 on the stopwatch), S2's covers 12-14 (11:00-14:00).
+  // Sam meditates until 9:00, says WAIT while a judge is listening, and then
+  // either stamps a call (UP / DOWN) or, at 14:00 with no call, DON'T ENTER.
+  // Every quote is one the indicator really uses.
   (function () {
-    var demo = [
-      { v: 'enter', seal: 'ENTER UP',    q: "My son, the sun has risen. This window is most definitely UP." },
-      { v: 'wait',  seal: 'WAIT',        q: "The tiger waits in the tall grass. So shall you. WAIT." },
-      { v: 'enter', seal: 'ENTER DOWN',  q: "The river flows downhill, young one, and so may this window. DOWN." },
-      { v: 'dont',  seal: "DON'T ENTER", q: "He who chases every window catches only regret. DO NOT ENTER." },
-      { v: 'enter', seal: 'ENTER UP',    q: "Young grasshopper, the bamboo bends upward. The signs point UP." },
-      { v: 'dont',  seal: "DON'T ENTER", q: "The path is unclear, young one. Keep your coins in your gi." },
-      { v: 'wait',  seal: 'WAIT',        q: "Haste is the enemy of the samurai. WAIT." },
-      { v: 'dont',  seal: "DON'T ENTER", q: "Not every battle must be fought, grasshopper." }
+    var WAITQ = [
+      "A wise man does not swing the sword in the storm. Patience, grasshopper.",
+      "The water is muddy, my son. Let it settle before you drink.",
+      "The tiger waits in the tall grass. So shall you. WAIT.",
+      "Haste is the enemy of the samurai. WAIT.",
+      "The tea is still too hot, grasshopper. WAIT."
     ];
+    var demo = [
+      { v: 'up',   at: 9.4,  who: 'S1',      q: "My son, the sun has risen. This window is most definitely UP." },
+      { v: 'dont',                           q: "He who chases every window catches only regret. DO NOT ENTER." },
+      { v: 'down', at: 12.3, who: 'S1 and S2', q: "The river flows downhill, young one, and so may this window. DOWN." },
+      { v: 'up',   at: 10.6, who: 'S1',      q: "Young grasshopper, the bamboo bends upward. The signs point UP." },
+      { v: 'dont',                           q: "The path is unclear, young one. Keep your coins in your gi." },
+      { v: 'down', at: 9.8,  who: 'S1',      q: "Even the eagle must land. This window leans DOWN." },
+      { v: 'up',   at: 11.5, who: 'S1 and S2', q: "The lotus opens to the morning. UP, grasshopper." },
+      { v: 'dont',                           q: "Not every battle must be fought, grasshopper. DO NOT ENTER." }
+    ];
+    var SEAL = { up: 'UP', down: 'DOWN', wait: 'WAIT', dont: "DON'T ENTER" };
     var NS = 'http://www.w3.org/2000/svg', C = 200;
     function pt(r, m) { var a = (m * 24 - 90) * Math.PI / 180; return [C + r * Math.cos(a), C + r * Math.sin(a)]; }
     function arc(r, m0, m1) {
       var a = pt(r, m0), b = pt(r, m1), large = (m1 - m0) * 24 > 180 ? 1 : 0;
       return 'M' + a[0].toFixed(2) + ' ' + a[1].toFixed(2) + ' A' + r + ' ' + r + ' 0 ' + large + ' 1 ' + b[0].toFixed(2) + ' ' + b[1].toFixed(2);
+    }
+    function clock(min) {
+      var s = Math.floor(min * 60), m = Math.floor(s / 60), sec = s % 60;
+      return m + ':' + (sec < 10 ? '0' : '') + sec;
     }
     var ticks = document.getElementById('dialTicks');
     for (var m = 0; m < 15; m++) {
@@ -1173,14 +1198,10 @@
         ticks.appendChild(tx);
       }
     }
-    // Scout: minutes 5 through 12 (ends at 13). Judge: minutes 10 through 14 (ends at 15).
-    document.getElementById('bandScout').setAttribute('d', arc(152, 5, 13));
-    document.getElementById('bandJudge').setAttribute('d', arc(134, 10, 15));
-    // The scout's label runs along the bottom of the ring, so its path goes
-    // counter-clockwise to keep the words upright.
-    var a = pt(133, 13), b = pt(133, 5);
-    document.getElementById('bandScoutTxt').setAttribute('d', 'M' + a[0] + ' ' + a[1] + ' A133 133 0 1 0 ' + b[0] + ' ' + b[1]);
-    document.getElementById('bandJudgeTxt').setAttribute('d', arc(116, 10, 15));
+    document.getElementById('bandS1').setAttribute('d', arc(154, 9, 14));
+    document.getElementById('bandS2').setAttribute('d', arc(124, 11, 14));
+    document.getElementById('bandS1Txt').setAttribute('d', arc(134, 9, 14));
+    document.getElementById('bandS2Txt').setAttribute('d', arc(104, 11, 14));
 
     var circ = 2 * Math.PI * 172;
     var elapsed = document.getElementById('dialElapsed');
@@ -1189,59 +1210,73 @@
     var seal = document.getElementById('dialSeal');
     var q = document.getElementById('wisdom');
     var status = document.getElementById('dialStatus');
-    var bs = document.getElementById('bandScout'), bj = document.getElementById('bandJudge');
-    var ls = document.getElementById('lblScout'), lj = document.getElementById('lblJudge');
+    var b1 = document.getElementById('bandS1'), b2 = document.getElementById('bandS2');
+    var l1 = document.getElementById('lblS1'), l2 = document.getElementById('lblS2');
 
     function setMinute(min) {
       hand.setAttribute('transform', 'rotate(' + (min * 24) + ' 200 200)');
       elapsed.style.strokeDashoffset = circ * (1 - min / 15);
-      var scoutOn = min >= 5 && min < 13, judgeOn = min >= 10 && min < 15;
-      bs.classList.toggle('on', scoutOn); ls.classList.toggle('on', scoutOn);
-      bj.classList.toggle('on', judgeOn); lj.classList.toggle('on', judgeOn);
+      var on1 = min >= 9 && min < 14, on2 = min >= 11 && min < 14;
+      b1.classList.toggle('on', on1); l1.classList.toggle('on', on1);
+      b2.classList.toggle('on', on2); l2.classList.toggle('on', on2);
     }
-    function showVerdict(d) {
-      seal.className = 'seal ' + d.v;
-      seal.textContent = d.seal;
+    var shown = '';
+    function stamp(v, text) {
+      if (shown === v + text) return;
+      shown = v + text;
+      seal.className = 'seal ' + v;
+      seal.textContent = SEAL[v];
       void seal.offsetWidth; // restart the stamp animation
       seal.classList.add('show');
       q.classList.remove('listening');
-      q.textContent = d.q;
-      status.textContent = 'Minute 14: the judge has spoken.';
+      q.textContent = text;
     }
-    function statusFor(min) {
-      var w = Math.floor(min);
-      if (w < 5) return 'Minute ' + w + ': Sam is watching. No one has spoken yet.';
-      if (w < 10) return 'Minute ' + w + ': the scout is making an early call.';
-      return 'Minute ' + w + ': the scout and the judge are both speaking.';
+    function meditate() {
+      if (shown === 'med') return;
+      shown = 'med';
+      seal.classList.remove('show');
+      q.classList.add('listening');
+      q.textContent = 'Sensei is meditating on this window…';
+    }
+    // What the dial shows at a given stopwatch minute for one demo window.
+    function render(d, min, idx) {
+      setMinute(min);
+      if (d.at !== undefined && min >= d.at) {
+        stamp(d.v, d.q);
+        status.textContent = clock(d.at) + ' on the stopwatch: ' + d.who + ' called ' + SEAL[d.v] + '. Locked until the window closes.';
+      } else if (min < 9) {
+        meditate();
+        status.textContent = clock(min) + ' on the stopwatch: no judge is listening yet.';
+      } else if (min < 14) {
+        stamp('wait', WAITQ[idx % WAITQ.length]);
+        status.textContent = clock(min) + (min < 11 ? ' on the stopwatch: S1 is listening. Score not at 6 yet.' : ' on the stopwatch: S1 and S2 are both listening.');
+      } else {
+        stamp('dont', d.q);
+        status.textContent = '14:00 on the stopwatch: neither judge reached a score of 6. The windows are closed.';
+      }
     }
 
     // Visitors who turned on "reduce motion" see one finished window, standing still.
     var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (calm) { setMinute(14.5); showVerdict(demo[0]); return; }
+    if (calm) { render(demo[0], 14.5, 0); return; }
 
-    var SWEEP = 10500, HOLD = 3200, i = 0, start = null, stamped = false, lastW = -1;
+    var SWEEP = 10500, HOLD = 3200, i = 0, start = null;
     function frame(ts) {
       if (start === null) start = ts;
       var t = ts - start;
-      if (t > SWEEP + HOLD) { start = ts; t = 0; stamped = false; i = (i + 1) % demo.length; }
-      var min = Math.min(15, (t / SWEEP) * 15);
-      setMinute(min);
-      if (min < 14) {
-        if (seal.classList.contains('show')) { seal.classList.remove('show'); q.classList.add('listening'); q.textContent = 'Sam is listening.'; }
-        var w = Math.floor(min);
-        if (w !== lastW) { status.textContent = statusFor(min); lastW = w; }
-      } else if (!stamped) { stamped = true; lastW = -1; showVerdict(demo[i]); }
+      if (t > SWEEP + HOLD) { start = ts; t = 0; i = (i + 1) % demo.length; }
+      var min = Math.min(14.99, (t / SWEEP) * 15);
+      render(demo[i], min, i);
       if (onScreen) requestAnimationFrame(frame); else running = false;
     }
     // Only animate while the dial is on screen (saves battery on phones).
-    var onScreen = true, running = false;
-    function run() { if (running) return; running = true; start = null; stamped = false; requestAnimationFrame(frame); }
+    var onScreen = true, running = false, started = false;
+    function run() { if (running) return; running = true; start = null; requestAnimationFrame(frame); }
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (es) { onScreen = es[0].isIntersecting; if (onScreen && started) run(); }).observe(document.getElementById('dial'));
     }
-    var started = false;
-    // Open on a finished window so the first thing visitors see is a verdict.
-    setMinute(14.5); showVerdict(demo[0]);
+    // Open on a finished window so the first thing visitors see is a call.
+    render(demo[0], 14.5, 0);
     setTimeout(function () { i = 1; started = true; if (onScreen) run(); }, 3500);
   })();
 
@@ -1258,7 +1293,7 @@
       .then(function (r) { if (!r.ok) throw new Error(); return r.text(); })
       .then(function (txt) {
         ta.value = txt; btn.disabled = false;
-        // show the version written in the code, e.g. string VERSION = "v2.2"
+        // show the version written in the code, e.g. string VERSION = "v3.0"
         var v = txt.match(/string\s+VERSION\s*=\s*"([^"]+)"/), tag = box.querySelector('.ver');
         if (v && tag) tag.textContent = v[1];
       })
@@ -1332,6 +1367,8 @@
   .wr-checks li { display: grid; grid-template-columns: 26px 1fr; padding: 7px 0; border-bottom: 1px solid var(--rule); font-size: 0.85rem; color: var(--paper-dim); }
   .wr-checks li b { font-weight: 500; }
   .wr-checks .ok b { color: var(--paper); }
+  .wr-checks .bad span { color: var(--vermilion); }
+  .wr-checks .ok span { color: var(--matcha); }
   .wr-note { font-size: 0.72rem; color: var(--paper-dim); opacity: 0.85; margin: 12px 0 0; line-height: 1.45; }
   .wr-reset { background: none; border: none; color: var(--gold); font: 500 0.8rem var(--sans); cursor: pointer; text-decoration: underline; padding: 0; }
 
@@ -1342,7 +1379,7 @@
   }
 </style>
 
-<button id="ss-btn" type="button" aria-label="Ask Sensei Sam" aria-expanded="false"><img src="sam.svg" alt=""><span>Ask Sensei Sam</span></button>
+<button id="ss-btn" type="button" aria-label="Ask Sensei Sam" aria-expanded="false" aria-controls="ss-box"><img src="sam.svg" alt=""><span>Ask Sensei Sam</span></button>
 
 <div id="ss-box" role="dialog" aria-label="Sensei Sam">
   <div class="ss-head">
@@ -1381,18 +1418,18 @@
         <input id="wr-target" type="number" step="any" inputmode="decimal" placeholder="Type the market's target">
         <span class="hint" id="wr-target-hint">Type your market's exact target. <button type="button" class="wr-reset" id="wr-useopen">Use a Coinbase estimate instead</button></span>
       </label>
-      <label class="full">Last Responder's call
+      <label class="full">Judge's call (S1 or S2)
         <span class="wr-seg" id="wr-call"><button type="button" data-v="" class="on">Not yet</button><button type="button" data-v="UP">▲ UP</button><button type="button" data-v="DOWN">▼ DOWN</button></span>
       </label>
       <label>Time of Day hit rate (%)
         <input id="wr-tod" type="number" min="0" max="100" step="any" inputmode="decimal" placeholder="e.g. 88">
-        <span class="hint">This block's rate on your chart</span>
+        <span class="hint">NOW row of Sam's ToD table</span>
       </label>
       <label>Your side's price (¢)
         <input id="wr-cost" type="number" min="1" max="99" step="any" inputmode="decimal" placeholder="e.g. 78">
         <span class="hint">What the called side costs</span>
       </label>
-      <label class="full">Bitcoin's side, same direction (¢) <span class="hint">optional</span>
+      <label class="full">Bitcoin's Est ABOVE/BELOW, same direction (¢) <span class="hint">optional</span>
         <input id="wr-btc" type="number" min="1" max="99" step="any" inputmode="decimal" placeholder="Gabe enters at 80+ (blank = skip)">
       </label>
     </div>
@@ -1405,10 +1442,10 @@
 
     <div class="wr-verdict" aria-live="polite">
       <span class="seal wait" id="wr-seal">WAIT</span>
-      <q id="wr-quote">Sam is listening.</q>
+      <q id="wr-quote">Sensei is meditating on this window…</q>
       <p class="wr-why" id="wr-why"></p>
       <ul class="wr-checks" id="wr-checks"></ul>
-      <p class="wr-note">Not financial advice. Sam reads only what you type plus a public price feed, so he can be wrong, and the Coinbase price and target estimate won't exactly match your market's settlement source. He doesn't see your chart. You decide, and you can lose money.</p>
+      <p class="wr-note">This reader runs Gabe's routine on what you type: a judge's call, Time of Day at 85%+, Bitcoin at 80¢+ if you fill it in, and a price close to fair. It isn't the indicator and doesn't see your chart. The Coinbase price and target estimate won't exactly match your market's settlement source. Not financial advice. You decide, and you can lose money.</p>
     </div>
   </div>
 </div>
@@ -1418,10 +1455,394 @@
   /* ======================= SETTINGS YOU CAN EDIT ======================= */
   var TIP_URL = "";   // put your Ko-fi link here, e.g. "https://ko-fi.com/yourname". Leave "" to hide it. Shows in the chat AND the Contact section.
   if (TIP_URL) { var tl = document.getElementById("tipLink"); tl.href = TIP_URL; document.getElementById("tipLine").hidden = false; }
-  var RULES = { todMin: 85, btcMin: 80, maxCost: 99, overpay: 5 };  // same numbers as the go-to settings / Gabe's routine
+  var RULES = { todMin: 85, btcMin: 80, maxCost: 99, overpay: 5 };  // Gabe's routine: ToD 85%+, Bitcoin 80¢+, price no more than 5¢ over fair
 
   function a(href, text) { return '<a href="' + href + '"' + (href.indexOf('http') === 0 ? ' target="_blank" rel="noopener"' : ' data-jump') + '>' + text + '</a>'; }
   function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function $(id) { return document.getElementById(id); }
+
+  // The indicator's own words (v3.0)
+  var UPQ = [
+    "My son, the sun has risen. This window is most definitely UP.",
+    "Young grasshopper, the bamboo bends upward. The signs point UP.",
+    "The crane flies toward the mountain. So may price. UP.",
+    "As the dragon ascends, so does this candle. UP, my son.",
+    "The tide rises for those who wait. This window leans UP.",
+    "The lotus opens to the morning. UP, grasshopper.",
+    "Wax on... and on... and on. UP."
+  ];
+  var DNQ = [
+    "The river flows downhill, young one, and so may this window. DOWN.",
+    "When the cherry blossom falls, the wise trader falls with it. DOWN.",
+    "The sun sets in the west, grasshopper. This window leans DOWN.",
+    "The stone sinks. It does not argue. DOWN, my son.",
+    "Even the eagle must land. This window leans DOWN.",
+    "Wax off, grasshopper. DOWN.",
+    "The waterfall does not climb back up. DOWN."
+  ];
+  var WAITQ = [
+    "A wise man does not swing the sword in the storm. Patience, grasshopper.",
+    "The water is muddy, my son. Let it settle before you drink.",
+    "The tiger waits in the tall grass. So shall you. WAIT.",
+    "Haste is the enemy of the samurai. WAIT.",
+    "The tea is still too hot, grasshopper. WAIT."
+  ];
+  var DONTQ = [
+    "He who chases every window catches only regret. DO NOT ENTER.",
+    "The path is unclear, young one. Keep your coins in your gi.",
+    "The masters speak with different tongues. Today we follow no one.",
+    "Not every battle must be fought, grasshopper. DO NOT ENTER."
+  ];
 
   /* ============================ ASK SAM ============================ */
-  var KB =
+  var KB = [
+    { k: ['new', 'v3', 'version', 'changed', 'change', 'different', 'update'],
+      a: "Sam v3.0 is a new dojo, grasshopper.\n\n• <b>Two judges:</b> S1 calls in minutes 10-14 and S2 in minutes 12-14, both at a score of 6.\n• <b>Everything on one chart:</b> the Last Responder, Time of Day and 15M Combo tables all come with me.\n• <b>First Responder is out</b>, though it still runs on its own chart.\n• <b>Simpler words:</b> UP, DOWN, WAIT or DON'T ENTER, straight from the judges. The old gates, the Tuning Lab and Bullets Dodged are gone.\n\nMore in the " + a('#faq', 'FAQ') + "." },
+    { k: ['setup', 'set up', 'install', 'add', 'paste', 'pine', 'editor', 'start', 'begin', 'how do i use'],
+      a: "Five minutes, grasshopper:\n1. Open TradingView and set your chart to <b>1 minute</b>.\n2. Open the Pine Editor, delete everything, paste my code.\n3. Click <b>Add to chart</b>. Three tables appear.\n4. In my settings, check the <b>Time zone</b> under General.\n5. Add alerts for <b>LR Signal 1 UP call</b> and <b>DOWN call</b>.\n\nFull steps: " + a('#setup', 'Setup') + "." },
+    { k: ['setting', 'settings', 'go-to', 'goto', 'default', 'defaults', 'tune', 'tuning', 'input', 'inputs', 'lab'],
+      a: "In v3, my go-to settings are my defaults: S1 at 10 / 14 / 6, S2 at 12 / 14 / 6, Time of Day LEFT 10 / 14 / 6 and RIGHT 14 / 14 / 6, 4-hour blocks, and a 2¢ spread cushion. Check your time zone and you're ready.\n\nThe Tuning Lab is gone. To judge a setting, compare a judge's win rate with his average entry price. " + a('#settings', 'Go-to settings') + "." },
+    { k: ['s1', 's2', 'signal', 'judge', 'judges', 'last responder', 'two', 'both', 'second'],
+      a: "My two judges read the same score, from −7 to +7.\n\n<b>S1</b> may call in minutes 10-14 (9:00 to 13:59 on the stopwatch). <b>S2</b> may call only in minutes 12-14 (11:00 to 13:59). Each needs a score of 6 or more, an A grade, and each calls at most once per window. Then the call is locked.\n\nTheir records sit side by side in my top-left table, so you can see which timing works on your chart." },
+    { k: ['time of day', 'tod', 'scroll', 'scrolls', 'block', 'blocks', 'hour', 'hours', 'left', 'right', 'gray', 'grey'],
+      a: "The scrolls are a scoreboard by hour, bottom right. In the background they make LEFT calls (minutes 10-14, score 6) and RIGHT calls (minute 14 only, score 6), and file each result under its 4-hour block.\n\nGreen is 85%+, red is under 70%, gray means fewer than 10 calls. The NOW row is the block you're in.\n\nThey color the table only. They never stop my judges from calling. Checking them is your job." },
+    { k: ['combo', 'bitcoin', 'btc', 'target', 'est', 'above', 'below', 'stopwatch', 'flip', 'flips', 'wind', 'dashboard'],
+      a: "The Combo is my dashboard, top right. The big stopwatch counts 0:00 to 14:59. Then for BTC and a second coin (SOL by default): the target, ABOVE or BELOW, the distance, time left, and <b>Est ABOVE / Est BELOW</b> in cents.\n\nBelow that: Entry UP and DOWN for your chart's coin (fair value + 2¢), flips so far, and the average flips for this hour over the last 7 days. Gabe wants Bitcoin's side at 80-85¢+ before he enters." },
+    { k: ['edge', 'price', 'prices', 'entry', 'cents', 'cost', 'avg', 'average', 'pay', 'worth'],
+      a: "Edge is win rate minus the price you pay, in cents. My table shows each judge's win rate and his <b>Avg entry price</b>, so you do the math. Winning 82% at about 76¢ is roughly +6.\n\nMy prices are fair-value estimates from candles with no spread, so you'll usually pay a bit more. Treat a small edge as break-even." },
+    { k: ['win rate', 'winrate', 'good', 'accuracy', 'accurate', 'belt', 'belts', 'record', 'percent'],
+      a: "A win rate means little without the price, grasshopper. If you pay 78¢, you must win more than 78% just to break even. My table turns a win rate green at 50%, so don't stop there.\n\nBelts: yellow at 60%, orange 65%, green 70%, blue 75%, brown 80%, and black at 85% over 20+ calls. Under 5 calls, a judge is still training." },
+    { k: ['repaint', 'repaints', 'locked', 'lock', 'history', 'live', 'reload', 'backtest'],
+      a: "Once a judge calls, the call is locked for the window and graded on how it actually closed.\n\nBut honestly: live, a call can fire mid-candle. When the chart reloads, history is rebuilt from finished candles only, so a live call may land on a different minute, or vanish, in the rebuilt record. Judge me mainly on live calls." },
+    { k: ['wait', 'dont', "don't", 'do not', 'no call', 'quiet', 'skip', 'meditating', 'nothing', 'why not'],
+      a: "My four words:\n• <b>UP / DOWN:</b> a judge reached a score of 6 in his window. Locked.\n• <b>WAIT:</b> a judge's window is open but the score isn't there yet.\n• <b>DON'T ENTER:</b> both windows closed with no call.\n\nBefore minute 10, I'm meditating. Most windows never reach an A grade, and that's the point." },
+    { k: ['alert', 'alerts', 'notify', 'notification', 'notifications', 'phone'],
+      a: "Create an alert, pick Sensei Sam, then choose <b>LR Signal 1 UP call</b>. Make a second one for <b>LR Signal 1 DOWN call</b>. There are also Signal 2 and ToD LEFT/RIGHT alerts.\n\nIf you change my settings, delete your alerts and make them again: an alert keeps the settings I had when you made it." },
+    { k: ['1 minute', '1m', 'one minute', 'timeframe', 'error', 'switch', 'chart'],
+      a: "I only train on the 1-minute chart, grasshopper. I need to know exactly which minute of the window we're in. On any other timeframe I stop and ask you to switch." },
+    { k: ['eth', 'ethereum', 'sol', 'solana', 'coin', 'coins', 'altcoin', 'other'],
+      a: "Put me on any coin's 1-minute chart and my judges and scrolls read that coin. The Combo's BTC column always reads Bitcoin, because Bitcoin usually leads. Each chart builds its own record, so give me time on each new coin." },
+    { k: ['time zone', 'timezone', 'tz', 'new york', 'eastern', 'utc'],
+      a: "My go-to time zone is America/New_York, under General in my settings. Change it to yours if you live elsewhere. It decides how the Time of Day blocks split the day, which hour the flip average uses, when \"today\" starts for each judge, and when my midnight sermon arrives." },
+    { k: ['sermon', 'midnight', 'end of day', 'daily', 'day'],
+      a: "At midnight in your time zone I deliver my sermon: the day's record for both judges combined, my belt, and a parting word. A day with no calls gets one too: \"Today the sensei only watched. Patience is also a victory.\"" },
+    { k: ['streak', 'streaks', 'next call', 'baseline', 'wrong', 'hai', 'bows'],
+      a: "Each judge tracks his streak. \"Next call wrong\" shows how often the call after a streak like this one lost, and \"Baseline wrong\" shows his overall loss rate. If the two are close, the streak doesn't matter. \"Low sample\" means fewer than 5 examples.\n\nAfter 3 wins I say so. After 3 losses, I bow." },
+    { k: ['settle', 'settles', 'settlement', 'tie', 'ties', 'grade', 'graded', 'kalshi', 'resolve'],
+      a: "I grade on your chart's own candles: UP wins if the window closes at or above its open, DOWN wins if it closes below. If your market settles on another price source or an average, a few close windows will differ. Check your market's rules." },
+    { k: ['first responder', 'scout', 'early'],
+      a: "First Responder isn't inside me anymore, grasshopper. It still works on its own chart if you want an early read in minutes 5-12. Get it under " + a('#get-sam', "Sam's students") + "." },
+    { k: ['free', 'paid', 'plan', 'premium', 'subscription', 'money'],
+      a: "I am free, and I stay free. A free TradingView account works too. Paid plans load more history, so my records fill in faster." },
+    { k: ['gabe', 'routine', 'how do you trade', 'strategy', 'contact', 'email', 'bug', 'help'],
+      a: "Gabe reads my scrolls first, waits for S1, then checks Bitcoin's side is 80-85¢+ in the Combo before he enters. His full routine: " + a('#gabe', 'What Gabe Does') + ". To reach him: " + a('#contact', 'Contact Gabe') + "." },
+    { k: ['advice', 'safe', 'guarantee', 'guaranteed', 'risk', 'lose', 'should i'],
+      a: "I am a character, not a financial advisor. My record is graded on chart history, not real money, and I will lose sometimes. Test me on your own chart and only risk what you can afford to lose." }
+  ];
+  var FALLBACK = [
+    "The question is cloudy, grasshopper. Ask me about S1 and S2, the Time of Day scrolls, the Combo, settings, alerts or repainting. Or ask Gabe: " + a('#contact', 'Contact Gabe') + ".",
+    "Even the master does not know everything. Try asking about my judges, my tables or my settings, or write to " + a('#contact', 'Gabe') + "."
+  ];
+  var CHIPS = [
+    { t: "What's new in v3?", q: "What's new in v3?" },
+    { t: 'S1 and S2?', q: 'What do S1 and S2 do?' },
+    { t: 'Set him up', q: 'How do I set up Sam?' },
+    { t: 'Good win rate?', q: 'What is a good win rate?' },
+    { t: 'Does he repaint?', q: 'Does Sam repaint?' },
+    { t: 'Read my window', tab: 'reader' }
+  ];
+
+  KB.forEach(function (e) {
+    e.re = e.k.map(function (w) { return new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')); });
+  });
+  function answer(q) {
+    var t = ' ' + q.toLowerCase().replace(/[’‘]/g, "'"), best = null, bestScore = 0;
+    KB.forEach(function (e) {
+      var s = 0;
+      e.re.forEach(function (re, n) { if (re.test(t)) s += e.k[n].length > 3 ? 2 : 1; });
+      if (s > bestScore) { bestScore = s; best = e; }
+    });
+    return best ? best.a : pick(FALLBACK);
+  }
+
+  var btn = $('ss-btn'), box = $('ss-box'), log = $('ss-log'), form = $('ss-form'), input = $('ss-in'), chips = $('ss-chips');
+  var greeted = false;
+
+  function add(html, who) {
+    var d = document.createElement('div');
+    d.className = 'ss-m ' + (who === 'you' ? 'ss-you' : 'ss-sam');
+    if (who === 'you') d.textContent = html; else d.innerHTML = html;
+    log.appendChild(d);
+    log.scrollTop = log.scrollHeight;
+    return d;
+  }
+  function ask(q) {
+    q = (q || '').trim();
+    if (!q) return;
+    add(q, 'you');
+    var d = add('Sam is thinking…', 'sam');
+    d.classList.add('ss-dots');
+    setTimeout(function () { d.classList.remove('ss-dots'); d.innerHTML = answer(q); log.scrollTop = log.scrollHeight; }, 450);
+  }
+  function open() {
+    box.classList.add('open');
+    btn.setAttribute('aria-expanded', 'true');
+    if (!greeted) {
+      greeted = true;
+      add("Bow, grasshopper. I am Sensei Sam, v3.0. Ask me about my two judges, my tables or my settings, or let me read your window.", 'sam');
+    }
+    if (tab === 'reader') startReader();
+    setTimeout(function () { (tab === 'ask' ? input : $('wr-coin')).focus(); }, 30);
+  }
+  function close() {
+    box.classList.remove('open');
+    btn.setAttribute('aria-expanded', 'false');
+    stopReader();
+  }
+  btn.addEventListener('click', function () { box.classList.contains('open') ? close() : open(); });
+  $('ss-x').addEventListener('click', function () { close(); btn.focus(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && box.classList.contains('open')) { close(); btn.focus(); } });
+  form.addEventListener('submit', function (e) { e.preventDefault(); ask(input.value); input.value = ''; });
+  CHIPS.forEach(function (c) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'ss-chip'; b.textContent = c.t;
+    b.addEventListener('click', function () { if (c.tab) setTab(c.tab); else ask(c.q); });
+    chips.appendChild(b);
+  });
+  // On phones, jumping to a section closes the chat so the section is visible.
+  log.addEventListener('click', function (e) {
+    var l = e.target.closest('a[data-jump]');
+    if (l && window.innerWidth < 900) close();
+  });
+
+  var tab = 'ask';
+  var tabs = document.querySelectorAll('.ss-tabs button');
+  function setTab(name) {
+    tab = name;
+    tabs.forEach(function (t) {
+      var on = t.getAttribute('data-tab') === name;
+      t.classList.toggle('on', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.setAttribute('tabindex', on ? '0' : '-1');
+    });
+    $('ss-ask').classList.toggle('on', name === 'ask');
+    $('ss-reader').classList.toggle('on', name === 'reader');
+    if (name === 'reader') startReader(); else stopReader();
+  }
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () { setTab(t.getAttribute('data-tab')); });
+    t.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        var next = tab === 'ask' ? 'reader' : 'ask';
+        setTab(next);
+        $('ss-tab-' + next).focus();
+      }
+    });
+  });
+
+  /* ========================= READ MY WINDOW ========================= */
+  var W = 15 * 60 * 1000;
+  var st = { coin: 'BTC', call: '', priceLive: true, targetAuto: false, sigma: null, winStart: null, timers: [] };
+  var priceIn = $('wr-price'), targetIn = $('wr-target'), todIn = $('wr-tod'), costIn = $('wr-cost'), btcIn = $('wr-btc');
+
+  // Same normal-curve approximation the indicator uses
+  function normCdf(x) {
+    var ax = Math.abs(x), k = 1 / (1 + 0.2316419 * ax);
+    var poly = k * (0.319381530 + k * (-0.356563782 + k * (1.781477937 + k * (-1.821255978 + k * 1.330274429))));
+    var c = 1 - (1 / Math.sqrt(2 * Math.PI)) * Math.exp(-0.5 * ax * ax) * poly;
+    return x >= 0 ? c : 1 - c;
+  }
+  function num(el) { var v = parseFloat(el.value); return isFinite(v) ? v : null; }
+  function money(n) { return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function winStartNow() { return Math.floor(Date.now() / W) * W; }
+  function byWindow(arr) { return arr[Math.floor(winStartNow() / W) % arr.length]; }
+
+  function fetchPrice() {
+    fetch('https://api.coinbase.com/v2/prices/' + st.coin + '-USD/spot', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+      .then(function (j) {
+        var p = parseFloat(j && j.data && j.data.amount);
+        if (!isFinite(p)) throw new Error();
+        if (st.priceLive) { priceIn.value = p.toFixed(2); $('wr-price-hint').textContent = 'Live from Coinbase (approx)'; }
+        update();
+      })
+      .catch(function () { if (st.priceLive) $('wr-price-hint').textContent = "Couldn't reach Coinbase. Type the price."; });
+  }
+  // 1-minute candles: give the volatility for "Est. fair" and the window's open for the target estimate.
+  function fetchCandles() {
+    fetch('https://api.exchange.coinbase.com/products/' + st.coin + '-USD/candles?granularity=60', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+      .then(function (rows) {
+        if (!Array.isArray(rows) || rows.length < 32) throw new Error();
+        rows.sort(function (x, y) { return x[0] - y[0]; });   // oldest first; [time, low, high, open, close, volume]
+        var closes = rows.slice(-31).map(function (r) { return r[4]; }), rets = [];
+        for (var i = 1; i < closes.length; i++) rets.push(Math.log(closes[i] / closes[i - 1]));
+        var mean = rets.reduce(function (s, v) { return s + v; }, 0) / rets.length;
+        st.sigma = Math.sqrt(rets.reduce(function (s, v) { return s + (v - mean) * (v - mean); }, 0) / rets.length);
+        if (st.targetAuto) {
+          var ws = winStartNow() / 1000, found = null;
+          rows.forEach(function (r) { if (r[0] === ws) found = r[3]; });
+          if (found !== null) {
+            targetIn.value = found.toFixed(2);
+            $('wr-target-hint').innerHTML = 'Coinbase price at this window\'s open (estimate). Type a number to use your own.';
+          } else {
+            $('wr-target-hint').innerHTML = 'Waiting for Coinbase to post this window\'s first candle…';
+          }
+        }
+        update();
+      })
+      .catch(function () {
+        st.sigma = null;
+        if (st.targetAuto) $('wr-target-hint').innerHTML = "Couldn't reach Coinbase. Type your market's target.";
+        update();
+      });
+  }
+
+  function newWindow() {
+    setCall('');
+    costIn.value = '';
+    btcIn.value = '';
+    if (st.targetAuto) fetchCandles();
+    else { targetIn.value = ''; $('wr-target-hint').innerHTML = 'New window: type the new target. <button type="button" class="wr-reset" id="wr-useopen">Use a Coinbase estimate instead</button>'; }
+  }
+
+  function setCall(v) {
+    st.call = v;
+    document.querySelectorAll('#wr-call button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === v); });
+    update();
+  }
+
+  function render(cls, text, quote, why, checks) {
+    var seal = $('wr-seal');
+    seal.className = 'seal ' + cls;
+    seal.textContent = text;
+    $('wr-quote').textContent = quote;
+    $('wr-why').textContent = why;
+    var ul = $('wr-checks');
+    ul.innerHTML = '';
+    (checks || []).forEach(function (c) {
+      var li = document.createElement('li');
+      li.className = c.s === 'ok' ? 'ok' : c.s === 'bad' ? 'bad' : '';
+      var icon = document.createElement('span');
+      icon.textContent = c.s === 'ok' ? '✓' : c.s === 'bad' ? '✗' : c.s === 'info' ? '·' : '?';
+      var b = document.createElement('b');
+      b.textContent = c.t;
+      li.appendChild(icon); li.appendChild(b);
+      ul.appendChild(li);
+    });
+  }
+
+  function update() {
+    var now = Date.now(), ws = winStartNow();
+    if (st.winStart !== null && ws !== st.winStart) { st.winStart = ws; newWindow(); return; }
+    st.winStart = ws;
+    var msLeft = ws + W - now, mm = Math.floor(msLeft / 60000), ss = Math.floor((msLeft % 60000) / 1000);
+    $('wr-time').textContent = mm + ':' + (ss < 10 ? '0' : '') + ss;
+    var minute = Math.floor((now - ws) / 60000) + 1;
+    $('wr-minute').textContent = 'Minute ' + minute + ' of 15';
+
+    var price = num(priceIn), target = num(targetIn), tod = num(todIn), cost = num(costIn), btc = num(btcIn);
+
+    // Stats
+    var pAbove = null, distEl = $('wr-dist'), sideEl = $('wr-side'), fairEl = $('wr-fair');
+    if (price !== null && target !== null && target > 0) {
+      var d = price - target;
+      distEl.textContent = (d >= 0 ? '+' : '−') + '$' + money(Math.abs(d)) + ' (' + (d >= 0 ? '+' : '−') + Math.abs(d / target * 100).toFixed(3) + '%)';
+      sideEl.textContent = d >= 0 ? 'ABOVE ▲' : 'BELOW ▼';
+      sideEl.className = d >= 0 ? 't-up' : 't-down';
+      if (st.sigma !== null) {
+        var sr = st.sigma * Math.sqrt(Math.max(msLeft / 60000, 0.01));
+        var z = sr > 0 ? Math.log(price / target) / sr : (price >= target ? 10 : -10);
+        pAbove = Math.max(1, Math.min(99, normCdf(z) * 100));
+      }
+    } else {
+      distEl.textContent = '—'; sideEl.textContent = '—'; sideEl.className = '';
+    }
+    var fair = null;
+    if (pAbove !== null && st.call) fair = st.call === 'UP' ? pAbove : 100 - pAbove;
+    fairEl.textContent = fair !== null ? Math.round(fair) + '¢' : pAbove !== null ? '▲ ' + Math.round(pAbove) + '¢' : '—';
+
+    // Verdict
+    if (!st.call) {
+      if (minute < 10) return render('wait', 'WAIT', 'Sensei is meditating on this window…', 'S1 can call from minute 10 (9:00 on the stopwatch), S2 from minute 12. When one of them calls, tap ▲ UP or ▼ DOWN.');
+      if (minute <= 14) return render('wait', 'WAIT', byWindow(WAITQ), "A judge's window is open but no call yet. When S1 or S2 calls on your chart, tap ▲ UP or ▼ DOWN.");
+      return render('dont', "DON'T ENTER", byWindow(DONTQ), 'Minute 15 is never a call minute. If neither judge called, Sam sits this window out.');
+    }
+
+    var checks = [], bad = false, unsure = false;
+    if (tod === null) { checks.push({ s: '?', t: "Time of Day: type this block's hit rate from the NOW row." }); unsure = true; }
+    else if (tod >= RULES.todMin) checks.push({ s: 'ok', t: 'Time of Day: ' + tod + '% (needs ' + RULES.todMin + '%+)' });
+    else { checks.push({ s: 'bad', t: 'Time of Day: ' + tod + '% is under ' + RULES.todMin + '%' }); bad = true; }
+
+    if (btc === null) checks.push({ s: 'info', t: 'Bitcoin check skipped (left blank)' });
+    else if (btc >= RULES.btcMin) checks.push({ s: 'ok', t: "Bitcoin's side: " + btc + '¢ (needs ' + RULES.btcMin + '¢+)' });
+    else { checks.push({ s: 'bad', t: "Bitcoin's side: " + btc + '¢ is under ' + RULES.btcMin + '¢' }); bad = true; }
+
+    if (cost === null) { checks.push({ s: '?', t: 'Price: type what the called side costs right now.' }); unsure = true; }
+    else if (cost > RULES.maxCost) { checks.push({ s: 'bad', t: 'Price: ' + cost + '¢ is over ' + RULES.maxCost + '¢' }); bad = true; }
+    else if (fair !== null && cost > fair + RULES.overpay) { checks.push({ s: '?', t: 'Price: ' + cost + '¢ is more than ' + RULES.overpay + '¢ over the fair estimate (' + Math.round(fair) + '¢)' }); unsure = true; }
+    else checks.push({ s: 'ok', t: 'Price: ' + cost + '¢' + (fair !== null ? ' (fair about ' + Math.round(fair) + '¢)' : '') });
+
+    if (price !== null && target !== null) {
+      var onSide = st.call === 'UP' ? price >= target : price < target;
+      checks.push({ s: onSide ? 'ok' : 'info', t: onSide ? 'Price is on the called side of the target' : 'Heads up: price is on the other side of the target right now' });
+    }
+
+    var up = st.call === 'UP';
+    if (bad) return render('dont', "DON'T ENTER", byWindow(DONTQ), 'A check in Gabe\'s routine says no.', checks);
+    if (unsure) return render('wait', 'WAIT', byWindow(WAITQ), 'The judge has spoken. Fill in or fix the checks marked ?.', checks);
+    render(up ? 'up' : 'down', up ? 'ENTER UP' : 'ENTER DOWN', byWindow(up ? UPQ : DNQ), 'Every check in Gabe\'s routine agrees. Your call, grasshopper.', checks);
+  }
+
+  function startReader() {
+    if (st.timers.length) return;
+    fetchPrice(); fetchCandles(); update();
+    st.timers.push(setInterval(update, 1000));
+    st.timers.push(setInterval(fetchPrice, 10000));
+    st.timers.push(setInterval(fetchCandles, 60000));
+  }
+  function stopReader() {
+    st.timers.forEach(clearInterval);
+    st.timers = [];
+  }
+
+  document.querySelectorAll('#wr-call button').forEach(function (b) {
+    b.addEventListener('click', function () { setCall(b.getAttribute('data-v')); });
+  });
+  $('wr-coin').addEventListener('change', function () {
+    st.coin = this.value;
+    st.priceLive = true; st.sigma = null;
+    priceIn.value = ''; priceIn.placeholder = 'loading…';
+    if (!st.targetAuto) targetIn.value = '';
+    fetchPrice(); fetchCandles(); update();
+  });
+  priceIn.addEventListener('input', function () {
+    st.priceLive = false;
+    $('wr-price-hint').innerHTML = 'Your number. <button type="button" class="wr-reset" id="wr-live">Use the live price</button>';
+    update();
+  });
+  targetIn.addEventListener('input', function () {
+    if (st.targetAuto) {
+      st.targetAuto = false;
+      $('wr-target-hint').innerHTML = 'Your target. <button type="button" class="wr-reset" id="wr-useopen">Use a Coinbase estimate instead</button>';
+    }
+    update();
+  });
+  [todIn, costIn, btcIn].forEach(function (el) { el.addEventListener('input', update); });
+  // The hint buttons get rebuilt, so listen on the reader pane.
+  $('ss-reader').addEventListener('click', function (e) {
+    if (e.target.id === 'wr-useopen') {
+      st.targetAuto = true;
+      $('wr-target-hint').textContent = 'Getting the Coinbase open…';
+      fetchCandles();
+    } else if (e.target.id === 'wr-live') {
+      st.priceLive = true;
+      $('wr-price-hint').textContent = 'Live from Coinbase (approx)';
+      fetchPrice();
+    }
+  });
+})();
+</script>
+
+</body>
+</html>

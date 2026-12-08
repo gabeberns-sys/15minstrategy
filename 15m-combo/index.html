@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>15M Combo — Free Bitcoin Direction Indicator | 15 Min Strategy</title>
+<meta name="description" content="15M Combo reads Bitcoin's direction for the 15-minute window: up, down, or about to turn. Free TradingView indicator.">
+<link rel="stylesheet" href="/style.css">
+<style>
+  .compass{display:flex;align-items:center;gap:26px;margin-top:20px;flex-wrap:wrap}
+  .dial{width:120px;height:120px;border-radius:50%;border:2px solid var(--line);position:relative;background:radial-gradient(circle,var(--panel-2),var(--bg));flex-shrink:0}
+  .dial::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:48px;background:var(--accent);border-radius:2px;transform-origin:50% 100%;transform:translate(-50%,-100%) rotate(var(--a,0deg));transition:transform .9s cubic-bezier(.3,1.6,.5,1)}
+  .dial span{position:absolute;font-size:11px;color:var(--muted)}
+  .dial .n{top:6px;left:50%;transform:translateX(-50%);color:var(--up)}
+  .dial .s{bottom:6px;left:50%;transform:translateX(-50%);color:var(--down)}
+  .dial .e{right:8px;top:50%;transform:translateY(-50%)}
+  .dial .w{left:8px;top:50%;transform:translateY(-50%)}
+  .dial-label{font-size:22px;font-weight:800}
+  .dial-label small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+  .states{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .state{border-radius:10px;padding:14px;border:1px solid var(--line);background:var(--panel-2)}
+  .state b{display:block;margin-bottom:2px}
+  .state small{color:var(--muted);font-size:13px}
+  @media (max-width:820px){.states{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="/">15min<span>strategy</span></a>
+  <div class="nav-links">
+    <a href="/#library">All indicators</a>
+    <a href="/#install">How to install</a>
+    <a href="/#support">Support</a>
+  </div>
+</div></nav>
+
+<main class="wrap">
+  <header class="page-hero">
+    <a class="crumb" href="/">← All indicators</a>
+    <div class="eyebrow">🧭 Trend · Free</div>
+    <h1>15M Combo</h1>
+    <p class="lead">Your compass for the window. 15M Combo reads which way Bitcoin is heading: up, down, or about to turn. That way you never bet against the current.</p>
+    <div class="btn-row">
+      <button class="btn primary" data-copy>Copy code</button>
+      <a class="btn" href="#strategy">Read the strategy</a>
+    </div>
+    <div class="compass">
+      <div class="dial" id="dial"><span class="n">UP</span><span class="s">DOWN</span><span class="e">↻</span><span class="w">↺</span></div>
+      <div class="dial-label" id="dialLabel">Bitcoin: UP<small>Trend is pushing higher</small></div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div>
+      <section class="block" id="strategy">
+        <h2>The strategy</h2>
+        <p>Most losing 15-minute bets have one thing in common: the bet fought the trend. A call can look good on a single window and still get run over because Bitcoin was moving the other way.</p>
+        <p>15M Combo combines several reads of momentum into one answer, so you aren't juggling five lines on your chart. It doesn't tell you when to enter. It tells you which direction is safe to enter. Use it as a filter on top of a caller like Last Responder.</p>
+        <p>It also tracks Bitcoin even when you're trading another asset. If Bitcoin is moving hard in one direction, most other crypto follows it.</p>
+      </section>
+
+      <section class="block">
+        <h2>How to read it</h2>
+        <div class="states">
+          <div class="state"><b style="color:var(--up)">▲ UP</b><small>Bitcoin is trending higher. Favor UP calls.</small></div>
+          <div class="state"><b style="color:var(--down)">▼ DOWN</b><small>Bitcoin is trending lower. Favor DOWN calls.</small></div>
+          <div class="state"><b style="color:var(--accent)">↗ ABOUT TO GO UP</b><small>Down move is losing steam. Be careful betting DOWN.</small></div>
+          <div class="state"><b style="color:var(--accent)">↘ ABOUT TO GO DOWN</b><small>Up move is losing steam. Be careful betting UP.</small></div>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2>Recommended settings</h2>
+        <ul>
+          <li>Chart: <b>1-minute</b></li>
+          <li>Window: <b>15 minutes</b></li>
+          <li>Symbol: <b>Bitcoin</b>, even if you're betting on a different coin</li>
+          <li>Leave the rest on default at first, then adjust once you've watched it for a few sessions</li>
+        </ul>
+      </section>
+
+      <section class="block">
+        <h2>How I use it</h2>
+        <ol>
+          <li>Glance at 15M Combo before every window to see which way Bitcoin is leaning.</li>
+          <li>If my caller says UP but Combo says DOWN, I skip the window.</li>
+          <li>If Combo says "about to turn," I'm extra careful, because that's when flips happen.</li>
+          <li>When everything lines up with Combo, that's a window worth taking.</li>
+        </ol>
+        <p style="margin-top:12px">Want it combined with the rest? <a href="/sensei-sam/" style="color:var(--accent)">Sensei Sam</a> has 15M Combo built in as its trend reader.</p>
+      </section>
+
+      <section class="block" id="code-block">
+        <div class="code-head">
+          <h2>The code</h2>
+          <div><small id="lineCount"></small> <button class="btn primary" data-copy>Copy code</button></div>
+        </div>
+<textarea class="code" id="code" readonly spellcheck="false">
+// PASTE 15M COMBO PINE CODE HERE (replace this line)
+</textarea>
+      </section>
+
+      <div class="note">⚠️ Free tool, not financial advice. Trends can reverse without warning. Never trade money you can't afford to lose.</div>
+    </div>
+
+    <aside class="side">
+      <div class="block">
+        <h2>Quick facts</h2>
+        <div class="kv"><span>Chart</span><b>1 minute</b></div>
+        <div class="kv"><span>Market</span><b>15m above/below</b></div>
+        <div class="kv"><span>Type</span><b>Trend filter</b></div>
+        <div class="kv"><span>Reads</span><b>Bitcoin</b></div>
+        <div class="kv"><span>States</span><b>4</b></div>
+        <div class="kv"><span>Language</span><b>Pine v6</b></div>
+        <div class="kv"><span>Price</span><b style="color:var(--up)">Free</b></div>
+      </div>
+      <button class="btn primary" data-copy style="width:100%;justify-content:center">Copy code</button>
+      <div class="btn-row"><a class="btn" href="/last-responder/" style="width:100%;justify-content:center">🛡️ Pair with Last Responder</a></div>
+      <div class="btn-row"><a class="btn" href="/" style="width:100%;justify-content:center">Browse all indicators</a></div>
+    </aside>
+  </div>
+</main>
+
+<footer><div class="wrap">
+  <span>© 2026 15minstrategy.com · Built by Gabe</span>
+  <span>Not financial advice.</span>
+</div></footer>
+
+<script>
+const code = document.getElementById("code");
+document.getElementById("lineCount").textContent = code.value.trim().split("\n").length + " lines";
+document.querySelectorAll("[data-copy]").forEach(btn => btn.onclick = async () => {
+  try { await navigator.clipboard.writeText(code.value); }
+  catch (e) { code.select(); document.execCommand("copy"); }
+  const old = btn.textContent;
+  btn.textContent = "Copied ✓";
+  setTimeout(() => btn.textContent = old, 1800);
+});
+
+// animated compass demo
+const STATES = [
+  { a: 0,   t: "Bitcoin: UP",                s: "Trend is pushing higher" },
+  { a: 55,  t: "Bitcoin: ABOUT TO GO DOWN",  s: "Up move is losing steam" },
+  { a: 180, t: "Bitcoin: DOWN",              s: "Trend is pushing lower" },
+  { a: 235, t: "Bitcoin: ABOUT TO GO UP",    s: "Down move is losing steam" }
+];
+let si = 0;
+const dial = document.getElementById("dial"), lbl = document.getElementById("dialLabel");
+setInterval(() => {
+  si = (si + 1) % STATES.length;
+  dial.style.setProperty("--a", STATES[si].a + "deg");
+  lbl.innerHTML = `${STATES[si].t}<small>${STATES[si].s}</small>`;
+}, 2600);
+</script>
+</body>
+</html>

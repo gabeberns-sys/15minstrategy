@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sensei Sam — Free All-in-One Indicator | 15 Min Strategy</title>
+<meta name="description" content="Sensei Sam merges 15M Combo, Time of Day and Last Responder into one verdict for 15-minute above/below windows: enter, don't enter, or wait. Free.">
+<link rel="stylesheet" href="/style.css">
+<style>
+  .quote{font-size:20px;font-style:italic;color:var(--text);border-left:3px solid var(--accent);padding:6px 0 6px 18px;margin-top:26px;max-width:640px;min-height:40px;transition:opacity .4s}
+  .quote small{display:block;font-style:normal;font-size:13px;color:var(--muted);margin-top:6px}
+  .parts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+  .part{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:16px}
+  .part b{display:block;margin-bottom:4px}
+  .part span{font-size:13px;color:var(--muted)}
+  .belt{display:flex;gap:6px;margin-top:10px}
+  .belt i{flex:1;height:8px;border-radius:4px}
+  @media (max-width:820px){.parts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="/">15min<span>strategy</span></a>
+  <div class="nav-links">
+    <a href="/#library">All indicators</a>
+    <a href="/#install">How to install</a>
+    <a href="/#support">Support</a>
+  </div>
+</div></nav>
+
+<main class="wrap">
+  <header class="page-hero">
+    <a class="crumb" href="/">← All indicators</a>
+    <div class="eyebrow">🥋 All-in-one · Free</div>
+    <h1>Sensei Sam</h1>
+    <p class="lead">Three of my indicators merged into one master. Sam looks at the trend, the time of day, and the late-window call, then gives you a verdict: <b>enter</b>, <b>don't enter</b>, or <b>wait</b>.</p>
+    <div class="btn-row">
+      <button class="btn primary" data-copy>Copy code</button>
+      <a class="btn" href="#strategy">Read the strategy</a>
+    </div>
+    <div class="quote" id="quote">"Patience, my son. The window reveals itself to those who wait."<small>— Sensei Sam</small></div>
+  </header>
+
+  <div class="layout">
+    <div>
+      <section class="block" id="strategy">
+        <h2>The strategy</h2>
+        <p>Every 15-minute window has a target. Your job is to call whether price finishes above or below it. On its own, any one indicator gets fooled sometimes. Sensei Sam only says enter when several things agree.</p>
+        <div class="parts">
+          <div class="part"><b>🧭 15M Combo</b><span>Reads Bitcoin's direction: up, down, or about to turn.</span></div>
+          <div class="part"><b>🕰️ Time of Day</b><span>Checks whether this part of the day has actually been hitting. If the hit rate is under 85%, Sam won't say enter.</span></div>
+          <div class="part"><b>🛡️ Last Responder</b><span>The final judge. It makes the late-window call that Sam locks in on.</span></div>
+        </div>
+        <p style="margin-top:14px">When all three line up, Sam calls it. When they don't, Sam tells you to sit this one out. Skipping a bad window counts as a win too.</p>
+      </section>
+
+      <section class="block">
+        <h2>How to read it</h2>
+        <div class="signal">
+          <div class="sig up">✅ ENTER<small>Everything agrees. Sam names the direction: UP or DOWN.</small></div>
+          <div class="sig down">⛔ DON'T ENTER<small>Bad time of day, or the signals disagree. Sit this window out.</small></div>
+          <div class="sig wait">⏸ WAIT<small>Too volatile right now. Let it settle before deciding.</small></div>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2>What's on the chart</h2>
+        <ul>
+          <li><b>The verdict</b>: enter, don't enter, or wait, with a Sensei Sam quote for each call</li>
+          <li><b>Black Belt tracker</b>: Sam's own win/loss record, with a belt rank based on how well he's doing</li>
+          <li><b>Bullets Dodged</b>: tracks the calls Sam vetoed that would have lost</li>
+          <li><b>End-of-day sermon</b>: a summary of how the day went</li>
+          <li><b>Streak lines</b>: Sam talks differently on win streaks and losing streaks</li>
+        </ul>
+        <div class="belt" title="Belt ranks">
+          <i style="background:#e8ebf2"></i><i style="background:#f5d33d"></i><i style="background:#f59a3d"></i><i style="background:#2ecc71"></i><i style="background:#3d8bf5"></i><i style="background:#8a5a2b"></i><i style="background:#111;border:1px solid #444"></i>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2>⚠️ Tune the settings before you use it</h2>
+        <p>Don't trust Sam with the default settings. The inputs need to be tuned for the asset and session you trade. The goal is entering at the lowest price you can without taking on too much risk of losing.</p>
+        <ul style="margin-top:10px">
+          <li>Chart: <b>1-minute</b></li>
+          <li>Time of Day: <b>4-hour blocks</b>, LEFT set to <b>10-14</b> and RIGHT set to <b>14-14</b>, both at <b>score 6</b></li>
+          <li>Minimum time-of-day hit rate: <b>85%</b></li>
+          <li>Watch Sam's record in the Black Belt tracker for a while before putting real money behind him</li>
+        </ul>
+      </section>
+
+      <section class="block">
+        <h2>What Gabe does</h2>
+        <ol>
+          <li>Check Time of Day first. If this block isn't hitting, I don't even watch.</li>
+          <li>When Sam calls it, I lock in that direction.</li>
+          <li>I only enter if Bitcoin agrees at <b>80–85¢ or higher</b>.</li>
+          <li>I set a cash-out right after entering.</li>
+          <li>I rarely cash out early. I trust my indicators.</li>
+        </ol>
+      </section>
+
+      <section class="block" id="code-block">
+        <div class="code-head">
+          <h2>The code</h2>
+          <div><small id="lineCount"></small> <button class="btn primary" data-copy>Copy code</button></div>
+        </div>
+<textarea class="code" id="code" readonly spellcheck="false">
+// PASTE SENSEI SAM 3.0 PINE CODE HERE (replace this line)
+</textarea>
+      </section>
+
+      <div class="note">⚠️ Free tool, not financial advice. Win rates on the chart are historical and can change. Never trade money you can't afford to lose.</div>
+    </div>
+
+    <aside class="side">
+      <div class="block">
+        <h2>Quick facts</h2>
+        <div class="kv"><span>Chart</span><b>1 minute</b></div>
+        <div class="kv"><span>Market</span><b>15m above/below</b></div>
+        <div class="kv"><span>Type</span><b>All-in-one</b></div>
+        <div class="kv"><span>Merges</span><b>3 indicators</b></div>
+        <div class="kv"><span>Version</span><b>v3.0</b></div>
+        <div class="kv"><span>Language</span><b>Pine v6</b></div>
+        <div class="kv"><span>Price</span><b style="color:var(--up)">Free</b></div>
+      </div>
+      <button class="btn primary" data-copy style="width:100%;justify-content:center">Copy code</button>
+      <div class="btn-row"><a class="btn" href="/" style="width:100%;justify-content:center">Browse all indicators</a></div>
+    </aside>
+  </div>
+</main>
+
+<footer><div class="wrap">
+  <span>© 2026 15minstrategy.com · Built by Gabe</span>
+  <span>Not financial advice.</span>
+</div></footer>
+
+<script>
+// copy button
+const code = document.getElementById("code");
+document.getElementById("lineCount").textContent = code.value.trim().split("\n").length + " lines";
+document.querySelectorAll("[data-copy]").forEach(btn => btn.onclick = async () => {
+  try { await navigator.clipboard.writeText(code.value); }
+  catch (e) { code.select(); document.execCommand("copy"); }
+  const old = btn.textContent;
+  btn.textContent = "Copied ✓";
+  setTimeout(() => btn.textContent = old, 1800);
+});
+
+// rotating Sensei Sam quotes (add your own)
+const QUOTES = [
+  "Patience, my son. The window reveals itself to those who wait.",
+  "The sun has risen, and this window is most definitely up.",
+  "Even the mighty river flows down. So shall this window.",
+  "A wise student knows when not to strike.",
+  "The bullet you dodge is the bankroll you keep.",
+  "Wax on, cash out.",
+  "The market is a storm. Be the mountain."
+];
+let qi = 0;
+const q = document.getElementById("quote");
+setInterval(() => {
+  q.style.opacity = 0;
+  setTimeout(() => {
+    qi = (qi + 1) % QUOTES.length;
+    q.innerHTML = `"${QUOTES[qi]}"<small>— Sensei Sam</small>`;
+    q.style.opacity = 1;
+  }, 400);
+}, 5000);
+</script>
+</body>
+</html>

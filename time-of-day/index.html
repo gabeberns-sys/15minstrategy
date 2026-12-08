@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Time of Day — Free Win Rate by Hour Indicator | 15 Min Strategy</title>
+<meta name="description" content="Time of Day shows win and loss rates for each part of the day, so you only trade the 15-minute windows when calls actually hit. Free TradingView indicator.">
+<link rel="stylesheet" href="/style.css">
+<style>
+  .clock{margin-top:24px;display:grid;grid-template-columns:repeat(12,1fr);gap:5px;max-width:640px}
+  .hr{height:46px;border-radius:6px;display:flex;align-items:flex-end;justify-content:center;font-size:10px;color:rgba(255,255,255,.75);padding-bottom:3px;transition:background .8s,transform .2s;position:relative}
+  .hr:hover{transform:translateY(-3px)}
+  .hr.on{outline:2px solid var(--text);outline-offset:2px}
+  .clock-legend{display:flex;gap:16px;margin-top:10px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+  .clock-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .clock-caption{font-size:12px;color:var(--muted);margin-top:4px}
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+  .side-card{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:16px}
+  .side-card b{display:block;font-size:15px;margin-bottom:4px}
+  .side-card .tag{font-family:var(--mono);font-size:13px;color:var(--accent)}
+  .side-card p{font-size:13px;color:var(--muted);margin-top:6px}
+  @media (max-width:820px){.clock{grid-template-columns:repeat(6,1fr)}.duo{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="/">15min<span>strategy</span></a>
+  <div class="nav-links">
+    <a href="/#library">All indicators</a>
+    <a href="/#install">How to install</a>
+    <a href="/#support">Support</a>
+  </div>
+</div></nav>
+
+<main class="wrap">
+  <header class="page-hero">
+    <a class="crumb" href="/">← All indicators</a>
+    <div class="eyebrow">🕰️ Filter · Free</div>
+    <h1>Time of Day</h1>
+    <p class="lead">Not every hour is equal. Time of Day tracks win and loss rates for each part of the day, so you know when calls are hitting and when to stay away from the chart.</p>
+    <div class="btn-row">
+      <button class="btn primary" data-copy>Copy code</button>
+      <a class="btn" href="#strategy">Read the strategy</a>
+    </div>
+    <div class="clock" id="clock" aria-label="Example win rate by hour"></div>
+    <div class="clock-legend">
+      <span><i style="background:#1f9d57"></i>85%+ hot</span>
+      <span><i style="background:#8fae6b"></i>70–85%</span>
+      <span><i style="background:#b8862a"></i>55–70%</span>
+      <span><i style="background:#a63d3d"></i>Under 55% cold</span>
+    </div>
+    <div class="clock-caption">Example only. Your chart builds its own map from real results.</div>
+  </header>
+
+  <div class="layout">
+    <div>
+      <section class="block" id="strategy">
+        <h2>The strategy</h2>
+        <p>The same indicator can be great at 10am and terrible at 3am. Volume, news, and which markets are open all change how price moves inside a 15-minute window. Most people trade every hour and never notice which ones are costing them.</p>
+        <p>Time of Day splits the day into blocks and keeps score in each one: how many calls won, how many lost, and the win rate. Once you can see the cold blocks, you stop trading them. That's the whole trick: <b>fewer trades, better trades</b>.</p>
+      </section>
+
+      <section class="block">
+        <h2>Two tables, side by side</h2>
+        <p>Time of Day tests two different entry rules at the same time, so you can see which one works better in each part of the day.</p>
+        <div class="duo">
+          <div class="side-card">
+            <b>⬅ LEFT</b>
+            <span class="tag">Minutes 10–14 · score 6+</span>
+            <p>Enters anywhere from minute 10 to 14 once the call is rated 6 or higher. Gets in earlier, often at a cheaper price.</p>
+          </div>
+          <div class="side-card">
+            <b>RIGHT ➡</b>
+            <span class="tag">Minute 14 only · score 6+</span>
+            <p>Only enters at minute 14 with a rating of 6 or higher. Gets in later, with less time for price to flip.</p>
+          </div>
+        </div>
+        <p style="margin-top:12px">Each table shows the win/loss tally and win rate for every time block, plus an up/down score that shows which direction has been hitting.</p>
+      </section>
+
+      <section class="block">
+        <h2>How to read it</h2>
+        <div class="signal">
+          <div class="sig up">🔥 HOT<small>85%+ win rate. Good time to trade.</small></div>
+          <div class="sig wait">〰 MIXED<small>Inconsistent. Only take your best setups.</small></div>
+          <div class="sig down">🧊 COLD<small>Low win rate. Step away from the chart.</small></div>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2>Recommended settings</h2>
+        <ul>
+          <li>Chart: <b>1-minute</b></li>
+          <li>Hours per time block: <b>4</b> to start. Switch to <b>1</b> for more detail once there's enough history.</li>
+          <li>LEFT table: <b>10–14</b>, score <b>6</b></li>
+          <li>RIGHT table: <b>14–14</b>, score <b>6</b></li>
+          <li>Minimum win rate to trade a block: <b>85%</b></li>
+          <li>Give it time. A block with only a handful of calls can look hot or cold just by luck.</li>
+        </ul>
+      </section>
+
+      <section class="block">
+        <h2>How I use it</h2>
+        <ol>
+          <li>Time of Day is the first thing I check, before anything else.</li>
+          <li>If the current block isn't hitting, I don't even watch the window.</li>
+          <li>If it is, I move on to my callers (First Responder, then Last Responder).</li>
+          <li>I enter only when the call lines up and Bitcoin agrees.</li>
+        </ol>
+        <p style="margin-top:12px">Want this built in? <a href="/sensei-sam/" style="color:var(--accent)">Sensei Sam</a> uses both Time of Day tables to decide whether it's a good time to enter.</p>
+      </section>
+
+      <section class="block" id="code-block">
+        <div class="code-head">
+          <h2>The code</h2>
+          <div><small id="lineCount"></small> <button class="btn primary" data-copy>Copy code</button></div>
+        </div>
+<textarea class="code" id="code" readonly spellcheck="false">
+// PASTE TIME OF DAY PINE CODE HERE (replace this line)
+</textarea>
+      </section>
+
+      <div class="note">⚠️ Free tool, not financial advice. A hot block can go cold, since past win rates don't guarantee future results. Never trade money you can't afford to lose.</div>
+    </div>
+
+    <aside class="side">
+      <div class="block">
+        <h2>Quick facts</h2>
+        <div class="kv"><span>Chart</span><b>1 minute</b></div>
+        <div class="kv"><span>Market</span><b>15m above/below</b></div>
+        <div class="kv"><span>Type</span><b>Time filter</b></div>
+        <div class="kv"><span>Tables</span><b>LEFT + RIGHT</b></div>
+        <div class="kv"><span>Blocks</span><b>1–4 hours</b></div>
+        <div class="kv"><span>Language</span><b>Pine v6</b></div>
+        <div class="kv"><span>Price</span><b style="color:var(--up)">Free</b></div>
+      </div>
+      <button class="btn primary" data-copy style="width:100%;justify-content:center">Copy code</button>
+      <div class="btn-row"><a class="btn" href="/last-responder/" style="width:100%;justify-content:center">🛡️ Pair with Last Responder</a></div>
+      <div class="btn-row"><a class="btn" href="/" style="width:100%;justify-content:center">Browse all indicators</a></div>
+    </aside>
+  </div>
+</main>
+
+<footer><div class="wrap">
+  <span>© 2026 15minstrategy.com · Built by Gabe</span>
+  <span>Not financial advice.</span>
+</div></footer>
+
+<script>
+const code = document.getElementById("code");
+document.getElementById("lineCount").textContent = code.value.trim().split("\n").length + " lines";
+document.querySelectorAll("[data-copy]").forEach(btn => btn.onclick = async () => {
+  try { await navigator.clipboard.writeText(code.value); }
+  catch (e) { code.select(); document.execCommand("copy"); }
+  const old = btn.textContent;
+  btn.textContent = "Copied ✓";
+  setTimeout(() => btn.textContent = old, 1800);
+});
+
+// example hour heatmap (demo data, not real results)
+const DEMO = [62,55,48,51,66,74,81,88,91,93,89,86,84,79,90,87,72,68,60,57,70,77,64,58];
+const color = p => p >= 85 ? "#1f9d57" : p >= 70 ? "#8fae6b" : p >= 55 ? "#b8862a" : "#a63d3d";
+const clock = document.getElementById("clock");
+clock.innerHTML = DEMO.map((p, h) =>
+  `<div class="hr" style="background:${color(p)}" title="${h}:00 — ${p}% win rate">${h}</div>`).join("");
+
+// highlight the current hour
+const cells = clock.querySelectorAll(".hr");
+const mark = () => { cells.forEach(c => c.classList.remove("on")); cells[new Date().getHours()].classList.add("on"); };
+mark(); setInterval(mark, 60000);
+</script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Last Responder — Free 15-Minute Caller | 15 Min Strategy</title>
+<meta name="description" content="Last Responder makes a late call on each 15-minute above/below window, grades it A–D, and tracks its own win rate and bankroll. Free TradingView indicator.">
+<link rel="stylesheet" href="/style.css">
+<style>
+  .grades{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:6px}
+  .grade{border-radius:10px;padding:14px;text-align:center;border:1px solid var(--line);background:var(--panel-2)}
+  .grade b{display:block;font-size:26px;line-height:1}
+  .grade small{color:var(--muted);font-size:12px}
+  .timeline{position:relative;height:46px;margin:18px 0 6px;border-radius:10px;background:var(--panel-2);border:1px solid var(--line);overflow:hidden}
+  .timeline .zone{position:absolute;top:0;bottom:0;left:66.6%;width:26.7%;background:rgba(245,184,61,.18);border-left:2px solid var(--accent);border-right:2px solid var(--accent)}
+  .timeline .now{position:absolute;top:0;bottom:0;width:2px;background:var(--text);animation:sweep 15s linear infinite}
+  .timeline span{position:absolute;bottom:4px;font-size:11px;color:var(--muted)}
+  @keyframes sweep{from{left:0}to{left:100%}}
+  .table-list{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px}
+  @media (max-width:820px){.grades{grid-template-columns:repeat(2,1fr)}.table-list{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="/">15min<span>strategy</span></a>
+  <div class="nav-links">
+    <a href="/#library">All indicators</a>
+    <a href="/#install">How to install</a>
+    <a href="/#support">Support</a>
+  </div>
+</div></nav>
+
+<main class="wrap">
+  <header class="page-hero">
+    <a class="crumb" href="/">← All indicators</a>
+    <div class="eyebrow">🛡️ Caller · Free</div>
+    <h1>Last Responder</h1>
+    <p class="lead">The late-window judge. It waits until most of the 15-minute window has played out, then makes a call: above or below the target. Every call gets a grade, and it keeps score on itself.</p>
+    <div class="btn-row">
+      <button class="btn primary" data-copy>Copy code</button>
+      <a class="btn" href="#strategy">Read the strategy</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div>
+      <section class="block" id="strategy">
+        <h2>The strategy</h2>
+        <p>Early in a 15-minute window, anything can happen. Price flips back and forth across the target, and calls made then are close to coin flips. Last Responder doesn't guess early. It waits for the late part of the window, when price has picked a side and there's less time left for it to flip.</p>
+        <p>The tradeoff is price. A late call is more reliable, but the contract usually costs more by then. That's why every call also shows an estimated entry cost, so you can decide whether it's worth it.</p>
+        <div class="timeline" aria-label="15-minute window">
+          <div class="zone"></div><div class="now"></div>
+          <span style="left:8px">:00</span><span style="left:calc(66.6% + 6px)">call zone</span><span style="right:8px">:15</span>
+        </div>
+        <p style="font-size:13px;color:var(--muted)">The highlighted part is when Last Responder makes its call (minutes 10–14 with my settings).</p>
+      </section>
+
+      <section class="block">
+        <h2>How to read it</h2>
+        <div class="signal">
+          <div class="sig up">▲ UP<small>Finishes above the target. Entry cost shown in ( ).</small></div>
+          <div class="sig down">▼ DOWN<small>Finishes below the target. Entry cost shown in ( ).</small></div>
+          <div class="sig wait">— NO CALL<small>Not enough agreement this window. Skip it.</small></div>
+        </div>
+        <p style="margin-top:16px">Each call is graded by how strong the setup is:</p>
+        <div class="grades">
+          <div class="grade"><b style="color:var(--up)">A</b><small>Strongest</small></div>
+          <div class="grade"><b style="color:#8fae6b">B</b><small>Solid</small></div>
+          <div class="grade"><b style="color:var(--accent)">C</b><small>Shaky</small></div>
+          <div class="grade"><b style="color:var(--down)">D</b><small>Weakest</small></div>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2>What's in the table</h2>
+        <div class="table-list">
+          <p>📊 <b>Win rate</b>: all-time, 24h, 7 days and 30 days</p>
+          <p>💰 <b>Bankroll tracker</b>: running profit/loss</p>
+          <p>🏷️ <b>Average entry price</b> across all calls</p>
+          <p>🔁 <b>Streak odds</b>: how likely the next call is wrong, based on the current run of rights or wrongs</p>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2>Recommended settings</h2>
+        <ul>
+          <li>Chart: <b>1-minute</b></li>
+          <li>Call window: <b>minutes 10–14</b></li>
+          <li>Minimum score: <b>6</b></li>
+          <li>Short way to say it: <b>10 / 14 / 6</b></li>
+          <li>Watch the 7-day and 30-day win rates before trusting it with real money. All-time can hide a recent slump.</li>
+        </ul>
+      </section>
+
+      <section class="block">
+        <h2>How I use it</h2>
+        <ol>
+          <li>Check Time of Day first. If this block isn't hitting, I don't watch.</li>
+          <li>Watch First Responder for an early lean.</li>
+          <li>When Last Responder calls (10/14/6), I lock in that direction.</li>
+          <li>I only enter if Bitcoin agrees at <b>80–85¢ or higher</b>.</li>
+          <li>I set a cash-out right after entering and rarely cash out early.</li>
+        </ol>
+        <p style="margin-top:12px">Want all of this in one indicator? <a href="/sensei-sam/" style="color:var(--accent)">Sensei Sam</a> has Last Responder built in.</p>
+      </section>
+
+      <section class="block" id="code-block">
+        <div class="code-head">
+          <h2>The code</h2>
+          <div><small id="lineCount"></small> <button class="btn primary" data-copy>Copy code</button></div>
+        </div>
+<textarea class="code" id="code" readonly spellcheck="false">
+// PASTE LAST RESPONDER PINE CODE HERE (replace this line)
+</textarea>
+      </section>
+
+      <div class="note">⚠️ Free tool, not financial advice. Win rates on the chart are historical and can change. Never trade money you can't afford to lose.</div>
+    </div>
+
+    <aside class="side">
+      <div class="block">
+        <h2>Quick facts</h2>
+        <div class="kv"><span>Chart</span><b>1 minute</b></div>
+        <div class="kv"><span>Market</span><b>15m above/below</b></div>
+        <div class="kv"><span>Type</span><b>Late caller</b></div>
+        <div class="kv"><span>Calls at</span><b>Min 10–14</b></div>
+        <div class="kv"><span>Grades</span><b>A – D</b></div>
+        <div class="kv"><span>Language</span><b>Pine v6</b></div>
+        <div class="kv"><span>Price</span><b style="color:var(--up)">Free</b></div>
+      </div>
+      <button class="btn primary" data-copy style="width:100%;justify-content:center">Copy code</button>
+      <div class="btn-row"><a class="btn" href="/first-responder/" style="width:100%;justify-content:center">⚡ Pair with First Responder</a></div>
+      <div class="btn-row"><a class="btn" href="/" style="width:100%;justify-content:center">Browse all indicators</a></div>
+    </aside>
+  </div>
+</main>
+
+<footer><div class="wrap">
+  <span>© 2026 15minstrategy.com · Built by Gabe</span>
+  <span>Not financial advice.</span>
+</div></footer>
+
+<script>
+const code = document.getElementById("code");
+document.getElementById("lineCount").textContent = code.value.trim().split("\n").length + " lines";
+document.querySelectorAll("[data-copy]").forEach(btn => btn.onclick = async () => {
+  try { await navigator.clipboard.writeText(code.value); }
+  catch (e) { code.select(); document.execCommand("copy"); }
+  const old = btn.textContent;
+  btn.textContent = "Copied ✓";
+  setTimeout(() => btn.textContent = old, 1800);
+});
+</script>
+</body>
+</html>

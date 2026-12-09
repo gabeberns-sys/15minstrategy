@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Snapback — Free 15-Minute Spike Fade Indicator | 15 Min Strategy</title>
+<meta name="description" content="Snapback buys the cheap side after an early spike in a 15-minute window and cashes out on the snap back. Free TradingView indicator.">
+<link rel="stylesheet" href="/style.css">
+<style>
+  .demo{margin-top:24px;max-width:560px}
+  .demo-row{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-bottom:6px}
+  .demo-row .u{color:var(--up)} .demo-row .d{color:var(--down)}
+  .bar{height:16px;border-radius:999px;background:rgba(255,92,92,.25);overflow:hidden;border:1px solid var(--line)}
+  .bar i{display:block;height:100%;width:50%;background:linear-gradient(90deg,#1f9d57,var(--up));border-radius:999px;transition:width 1.1s cubic-bezier(.3,1.3,.5,1)}
+  .demo-call{margin-top:10px;font-size:14px;color:var(--muted);min-height:22px}
+  .demo-call b{color:var(--text)}
+  .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+  .flow div{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:13px;color:var(--muted)}
+  .flow b{display:block;color:var(--text);font-size:14px;margin-bottom:4px}
+  .grades{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:6px}
+  .grade{border-radius:10px;padding:14px;text-align:center;border:1px solid var(--line);background:var(--panel-2)}
+  .grade b{display:block;font-size:26px;line-height:1}
+  .grade small{color:var(--muted);font-size:12px}
+  @media (max-width:820px){.flow,.grades{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="/">15min<span>strategy</span></a>
+  <div class="nav-links">
+    <a href="/#library">All indicators</a>
+    <a href="/#install">How to install</a>
+    <a href="/#support">Support</a>
+  </div>
+</div></nav>
+
+<main class="wrap">
+  <header class="page-hero">
+    <a class="crumb" href="/">← All indicators</a>
+    <div class="eyebrow">🪃 Fade · Free</div>
+    <h1>Snapback</h1>
+    <p class="lead">Early in a window, price sometimes spikes and one side shoots to 85¢ or more. Snapback bets that the move was too much, too fast. It buys the cheap side and cashes out when price snaps back toward the target.</p>
+    <div class="btn-row">
+      <button class="btn primary" data-copy>Copy code</button>
+      <a class="btn" href="#strategy">Read the strategy</a>
+    </div>
+    <div class="demo" aria-label="Spike and snap back demo">
+      <div class="demo-row"><span class="u" id="upPct">▲ UP 50¢</span><span class="d" id="dnPct">50¢ DOWN ▼</span></div>
+      <div class="bar"><i id="barFill"></i></div>
+      <div class="demo-call" id="demoCall">Watching for a spike…</div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <div>
+      <section class="block" id="strategy">
+        <h2>The strategy</h2>
+        <p>Most indicators on this site try to call the winner. Snapback doesn't. It's a <b>cash-out play</b>. You don't need the cheap side to win the window. You just need it to go up in price for a little while.</p>
+        <p>When price rips early, the expensive side gets overpriced and the cheap side gets dirt cheap. A lot of those spikes partly pull back. When they do, a contract you bought at 8¢ can be worth 18¢ a few minutes later. That's more than double your money, and you cash out before the window ends.</p>
+        <div class="flow">
+          <div><b>1 · Spike</b>Minutes 1–6, price jumps fast and one side hits 85%+.</div>
+          <div><b>2 · Exhaustion</b>Signs the spike is running out of gas.</div>
+          <div><b>3 · Buy cheap</b>Buy the other side at 4–20¢.</div>
+          <div><b>4 · Cash out</b>Sell at +10¢, at the stop, or at minute 12.</div>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2>How to read it</h2>
+        <div class="signal">
+          <div class="sig wait">🪃 SNAP<small>Spike spotted. Buy the cheap side at the price shown.</small></div>
+          <div class="sig up">✓ TAKE / TIME<small>Cash out. A green label means you sold for more than you paid.</small></div>
+          <div class="sig down">✗ STOP<small>The spike kept going. Cut it and move on.</small></div>
+        </div>
+        <p style="margin-top:16px">Each entry is graded by how many exhaustion signs showed up: stretched RSI, a rejection wick, and a volume climax.</p>
+        <div class="grades">
+          <div class="grade"><b style="color:var(--up)">A</b><small>All 3 signs</small></div>
+          <div class="grade"><b style="color:#8fae6b">B</b><small>2 signs</small></div>
+          <div class="grade"><b style="color:var(--accent)">C</b><small>1 sign</small></div>
+          <div class="grade"><b style="color:var(--down)">D</b><small>Spike only</small></div>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2>Recommended settings</h2>
+        <ul>
+          <li>Chart: <b>1-minute</b></li>
+          <li>Watch for spikes: <b>minutes 1–6</b></li>
+          <li>Spike: one side at <b>85%+</b>, a move of <b>1.5× ATR</b> over <b>3 bars</b></li>
+          <li>Entry price: <b>4–20¢</b></li>
+          <li>Take profit <b>+10¢</b> · Stop at <b>2¢</b> · Time stop at <b>minute 12</b></li>
+          <li>Losing too many trades? Raise the minimum exhaustion score to <b>2</b> so it only takes A and B setups.</li>
+        </ul>
+      </section>
+
+      <section class="block">
+        <h2>How to use it</h2>
+        <ol>
+          <li>Keep the Kalshi market open next to the chart. The prices on the chart are estimates, so always check the real price.</li>
+          <li>When a SNAP label shows up, buy the side it names, but only if Kalshi's price is close to what it shows.</li>
+          <li>Set your cash-out right away. Don't wait for the window to finish.</li>
+          <li>If it gets stopped out, don't chase the next spike in the same window.</li>
+        </ol>
+        <p style="margin-top:12px">Skip spikes that line up with a strong trend. If <a href="/15m-combo/" style="color:var(--accent)">15M Combo</a> agrees with the spike, there's less chance it snaps back.</p>
+      </section>
+
+      <section class="block" id="code-block">
+        <div class="code-head">
+          <h2>The code</h2>
+          <div><small id="lineCount"></small> <button class="btn primary" data-copy>Copy code</button></div>
+        </div>
+<textarea class="code" id="code" readonly spellcheck="false">
+// PASTE SNAPBACK PINE CODE HERE (replace this line)
+</textarea>
+      </section>
+
+      <div class="note">⚠️ Free tool, not financial advice. Cheap contracts are cheap for a reason, and many spikes keep going. Prices shown on the chart are model estimates, not Kalshi's real prices. Never trade money you can't afford to lose.</div>
+    </div>
+
+    <aside class="side">
+      <div class="block">
+        <h2>Quick facts</h2>
+        <div class="kv"><span>Chart</span><b>1 minute</b></div>
+        <div class="kv"><span>Market</span><b>Kalshi 15m</b></div>
+        <div class="kv"><span>Type</span><b>Fade / cash-out</b></div>
+        <div class="kv"><span>Active</span><b>Min 1–6</b></div>
+        <div class="kv"><span>Grades</span><b>A – D</b></div>
+        <div class="kv"><span>Language</span><b>Pine v6</b></div>
+        <div class="kv"><span>Price</span><b style="color:var(--up)">Free</b></div>
+      </div>
+      <button class="btn primary" data-copy style="width:100%;justify-content:center">Copy code</button>
+      <div class="btn-row"><a class="btn" href="/15m-combo/" style="width:100%;justify-content:center">🧭 Pair with 15M Combo</a></div>
+      <div class="btn-row"><a class="btn" href="/" style="width:100%;justify-content:center">Browse all indicators</a></div>
+    </aside>
+  </div>
+</main>
+
+<footer><div class="wrap">
+  <span>© 2026 15minstrategy.com · Built by Gabe</span>
+  <span>Not financial advice.</span>
+</div></footer>
+
+<script>
+const code = document.getElementById("code");
+document.getElementById("lineCount").textContent = code.value.trim().split("\n").length + " lines";
+document.querySelectorAll("[data-copy]").forEach(btn => btn.onclick = async () => {
+  try { await navigator.clipboard.writeText(code.value); }
+  catch (e) { code.select(); document.execCommand("copy"); }
+  const old = btn.textContent;
+  btn.textContent = "Copied ✓";
+  setTimeout(() => btn.textContent = old, 1800);
+});
+
+// spike → snap back demo
+const DEMO = [
+  [50, "Watching for a spike…"],
+  [63, "Watching for a spike…"],
+  [79, "Price is ripping…"],
+  [91, '🪃 <b style="color:var(--accent)">SNAP ▼ A</b> — buy DOWN ~9¢'],
+  [89, "In trade: DOWN 9¢ → 11¢"],
+  [84, "In trade: DOWN 9¢ → 16¢"],
+  [80, '<b style="color:var(--up)">✓ TAKE</b> — cashed out ~20¢ (more than 2×)'],
+  [78, "Done this window."]
+];
+let di = 0;
+const fill = document.getElementById("barFill"), up = document.getElementById("upPct"),
+      dn = document.getElementById("dnPct"), call = document.getElementById("demoCall");
+setInterval(() => {
+  di = (di + 1) % DEMO.length;
+  const [p, msg] = DEMO[di];
+  fill.style.width = p + "%";
+  up.textContent = "▲ UP " + p + "¢";
+  dn.textContent = (100 - p) + "¢ DOWN ▼";
+  call.innerHTML = msg;
+}, 1500);
+</script>
+</body>
+</html>

@@ -5,195 +5,319 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>15 Minute Strategy</title>
 <meta name="description" content="A home for the first 15 minutes of your day: a timer, the weather, five headlines, a quote and a podcast for your walk.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='17' fill='white' stroke='%23b5122b' stroke-width='5'/%3E%3Cpath d='M20 20V3a17 17 0 0 1 17 17z' fill='%23b5122b'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#06070b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2306070b'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23f2f3f7' stroke-width='5'/%3E%3Cpath d='M32 32V11a21 21 0 0 1 21 21z' fill='%23aab9ff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Unbounded:wght@300..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..600;1,9..144,500..600&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* Colors come from the THEMES list in the script. These are only the starting values. */
-:root{--top:#0b3d2a;--bot:#14593c;--on:#fff;--sheet:#fff;--ink:#0b2e20;--pop:#b5122b}
+/* These colors match gavrielbernstein.com. --accent is the one color that changes with the holiday
+   or season. It comes from the THEMES list in the script, so change it there. */
+:root{color-scheme:dark;--bg:#06070b;--ink:#f2f3f7;--mute:#a1a7b8;--line:rgba(255,255,255,.11);--card:linear-gradient(160deg,rgba(19,27,58,.74),rgba(10,12,24,.74));--inner:inset 0 0 44px rgba(66,104,255,.17),inset 0 1px 0 rgba(190,206,255,.16);--edge:rgba(140,165,255,.2);--rainbow:conic-gradient(from 200deg,#fff,#ffcf7a,#ff7a4d,#d94bff,#4b5dff,#38c8ff,#d8fff4,#2b3a78,#4b5dff,#ff9a5c,#fff);--blue:#3553e6;--accent:#aab9ff}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;background:var(--bot)}
+html{scroll-behavior:smooth;scroll-padding-top:72px;background:var(--bg)}
 html.still{scroll-behavior:auto}
-body{margin:0;color:var(--on);font:17px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
-#sky{position:fixed;inset:0;height:100lvh;z-index:-2;background:linear-gradient(var(--top),var(--bot))}
-#scene{position:fixed;top:0;left:0;width:100%;height:100lvh;z-index:-1;pointer-events:none;opacity:0;transition:opacity .8s}
+body{margin:0;color:var(--ink);font:16.5px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+html:not(.on3d) body{background:radial-gradient(50% 45% at 100% 0,#12306b,transparent),radial-gradient(34% 40% at 104% 58%,#7a3614,transparent),var(--bg);background-attachment:fixed}
+#scene{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:0;pointer-events:none;opacity:0;transition:opacity .8s}
 #scene.on{opacity:1}
-.still #scene{position:absolute;transition:none}
-h1,h2,.time{font-family:"Unbounded",system-ui,sans-serif;text-wrap:balance}
-h1{font-weight:500;font-size:clamp(1.45rem,3.6vw,3.1rem);line-height:1.16;margin:0;letter-spacing:-.02em}
-h2{font-weight:500;font-size:clamp(1.4rem,2.6vw,2.1rem);line-height:1.2;margin:0 0 .7em;letter-spacing:-.02em}
-p{margin:0 0 1em}
+.still #scene{transition:none}
+main,footer{position:relative;z-index:2}
+main:focus{outline:none}
+.wrap{width:100%;max-width:1240px;margin:0 auto;padding:0 clamp(18px,4vw,44px)}
+h1,h2,.time,.left,.wx b,blockquote{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.02em}
+h1,h2{line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,min(4.2vw,7.4vh),58px)}
+h1 em{color:var(--accent)}
+h2{font-size:clamp(30px,4.2vw,48px);margin-bottom:22px}
+p{margin:0 0 16px}
 a{color:inherit;text-underline-offset:.2em}
 button,input,select{font:inherit}
-.btn{min-height:44px;padding:.55em 1.2em;border:0;border-radius:0 22px 0 0;background:var(--sheet);color:var(--pop);font-weight:650;cursor:pointer}
-.btn.solid{background:var(--pop);color:#fff}
-.btn:hover{filter:brightness(.94)}
-.plain{min-height:44px;padding:0 .2em;border:0;background:none;color:inherit;text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
-:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 [hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+/* Glass buttons. The small disc on the main button has the rainbow ring. */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04) 45%,rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 0 0 4px rgba(255,255,255,.025),0 8px 24px rgba(0,0,0,.45);color:var(--ink);font-weight:600;cursor:pointer;transition:transform .2s,filter .2s,border-color .2s}
+.btn:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.5);filter:brightness(1.12)}
+.btn.main{background:linear-gradient(180deg,#4a66ee,#3553e6 45%,#2a45cc);border-color:rgba(170,190,255,.45);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -8px 16px rgba(10,20,90,.35),0 0 26px rgba(53,83,230,.45)}
+.orb{position:relative;flex:none;display:grid;place-items:center;width:34px;height:34px;margin-left:-14px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#3a3f52,#10131f)}
+.orb::before,.rail .now::before{content:"";position:absolute;inset:-1px;border-radius:50%;padding:2.5px;background:var(--rainbow);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:turn 9s linear infinite}
+.orb svg{width:14px;height:14px;fill:#fff}
+@keyframes turn{to{transform:rotate(1turn)}}
 
-header{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.6rem clamp(16px,4vw,56px);height:60px}
-.logo{display:flex;align-items:center;gap:.6rem;font:600 1.02rem "Unbounded",system-ui,sans-serif;letter-spacing:-.02em;text-decoration:none}
-.logo svg{width:32px;height:32px}
-nav{display:flex;gap:1.4rem}
-nav a{display:flex;align-items:center;min-height:44px}
+/* The glowing streak that shows while something loads */
+.streak{position:relative;display:block;width:150px;height:26px;margin:4px 0}
+.streak::before,.streak::after{content:"";position:absolute;left:50%;top:50%;border-radius:50%}
+.streak::before{width:84px;height:4px;margin:-2px -42px;background:linear-gradient(90deg,#6ff3ff,#fff 25%,#fff 75%,#6ff3ff);box-shadow:0 0 6px #5fdcff,0 0 16px #3d6bff,0 0 34px #4a2bff;animation:streak 1.5s ease-in-out infinite alternate}
+.streak::after{width:150px;height:2px;margin:-1px -75px;background:linear-gradient(90deg,transparent,#5a3bff,#4a8bff,#5a3bff,transparent);animation:streak 1.5s ease-in-out infinite alternate-reverse}
+@keyframes streak{from{transform:rotate(-7deg) scaleX(.45)}to{transform:rotate(7deg) scaleX(1.15)}}
+.still *,.still ::before,.still ::after{animation:none!important}
+.plain{min-height:44px;padding:0 .2em;border:0;background:none;color:var(--accent);font-weight:500;text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
+.plain:hover{color:var(--ink)}
+.skip{position:fixed;left:12px;top:-60px;z-index:10;padding:10px 16px;border-radius:10px;background:var(--blue);color:#fff;font-weight:600;text-decoration:none;transition:top .2s}
+.skip:focus{top:12px}
 
-.hero{min-height:calc(100svh - 60px);display:grid;align-items:center;gap:1rem clamp(1rem,4vw,4rem);padding:0 clamp(16px,4vw,56px) 3svh;
-  grid-template:"line dial" auto "info dial" auto / minmax(0,1fr) auto;align-content:center}
-.hero h1{grid-area:line;align-self:end;max-width:15em}
-.dial{grid-area:dial;container-type:inline-size;position:relative;width:min(74svh,46vw);aspect-ratio:1;display:grid;place-content:center;text-align:center}
+/* Header, phone menu, progress bar and the section dots on the right */
+.progress{position:fixed;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#4a2bff,#3d8bff 60%,#bff4ff 96%,#fff);box-shadow:0 0 10px #3d6bff;transform:scaleX(0);transform-origin:0 0;z-index:6}
+header{position:sticky;top:0;z-index:4;background:rgba(6,7,11,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
+.logo{display:flex;align-items:center;min-width:44px;min-height:44px}
+.logo svg{width:34px;height:34px}
+.logo path{fill:var(--accent)}
+.links{display:flex;gap:2px}
+.links a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:var(--mute);font-size:15px;text-decoration:none}
+.links a:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+.menu{display:none;align-items:center;justify-content:center;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font-size:20px;cursor:pointer}
+.rail{position:fixed;right:clamp(12px,1.6vw,24px);top:50%;transform:translateY(-50%);z-index:3;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:18px;background:var(--card);border:1px solid var(--edge);box-shadow:var(--inner);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.rail a{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:#8f9bc4;text-decoration:none}
+.rail svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.rail span{position:absolute;right:52px;padding:5px 12px;border-radius:999px;background:#131830;border:1px solid var(--edge);color:var(--ink);font-size:13px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s}
+.rail a:hover,.rail .now{color:#fff}
+.rail a:hover span,.rail a:focus-visible span{opacity:1}
+.rail .now{background:radial-gradient(circle at 50% 30%,#3a3f52,#10131f);box-shadow:0 0 16px rgba(90,120,255,.45)}
+
+/* First screen: the clock */
+.hero{min-height:calc(100vh - 65px);min-height:calc(100svh - 65px);display:grid;align-items:center;padding:3vh 0}
+.hero .wrap{display:grid;grid-template:"line dial" auto "info dial" auto / minmax(0,1fr) auto;gap:28px clamp(20px,4vw,64px);align-content:center}
+.hero h1{grid-area:line;align-self:end;max-width:13.5em}
+.dial{grid-area:dial;align-self:center;container-type:inline-size;position:relative;width:min(74svh,40vw,560px);aspect-ratio:1;display:grid;place-content:center;text-align:center}
 .dial svg{position:absolute;inset:0;width:100%;height:100%}
 .on3d .dial svg{visibility:hidden}
-.time{font-weight:500;font-size:19.5cqw;line-height:1;letter-spacing:-.05em;position:relative;justify-self:center;font-variant-numeric:tabular-nums;white-space:nowrap}
-.time small{position:absolute;left:calc(100% + .35em);bottom:.32em;font-size:.2em;letter-spacing:0}
-.date{font-size:clamp(1rem,1.5vw,1.35rem);font-weight:600;margin:0 0 .5em}
-.sub{margin:.7em auto 0;max-width:15em;min-height:1.5em;line-height:1.35}
-.info{grid-area:info;align-self:start;padding-top:1.2rem}
-.wx{display:flex;flex-wrap:wrap;align-items:center;gap:.1rem 1rem;margin:0 0 .4rem}
-.wx b{font:500 2.1rem/1.1 "Unbounded",system-ui,sans-serif;letter-spacing:-.04em}
-.place{margin:0 0 .9rem}
-.timer{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem}
-.left{font:500 2.1rem/1 "Unbounded",system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.04em;min-width:4.4ch}
+.time{font-variation-settings:"opsz" 40;font-size:22cqw;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}
+.time small{margin-left:.3em;font-size:.26em;letter-spacing:0;color:var(--accent)}
+.date{margin:0 0 .5em;font-weight:600;font-size:clamp(15px,3.6cqw,20px);line-height:1.3}
+.sub{margin:.7em auto 0;max-width:15em;min-height:1.4em;font-size:clamp(14px,3cqw,17px);line-height:1.4;color:var(--accent)}
+.dial .streak{display:none;position:absolute;left:50%;bottom:20%;margin-left:-75px}
+.waking .dial .streak{display:block}
+/* The three widgets: timer, weather and map */
+.info{grid-area:info;align-self:start;display:grid;grid-template:"timer wx" auto "timer map" minmax(172px,1fr) "charge charge" auto / minmax(0,1fr) minmax(0,1fr);gap:12px;width:100%;max-width:560px}
+.tile{position:relative;padding:16px;border-radius:22px;background:var(--card);border:1px solid var(--edge);box-shadow:var(--inner);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.timer{grid-area:timer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.face{position:relative;display:grid;place-items:center;width:min(100%,176px);aspect-ratio:1}
+.face svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform:rotate(-90deg)}
+.face circle{fill:none;stroke-width:7;stroke-linecap:round}
+.face .track{stroke:rgba(255,255,255,.09)}
+#arc{stroke:url(#warm);filter:drop-shadow(0 0 7px rgba(255,138,60,.75))}
+.left{font-size:40px;line-height:1;font-variant-numeric:tabular-nums lining-nums}
+#said:empty{display:none}#said{font-size:14.5px}
+.timer .btn{padding-right:18px;font-size:15.5px;white-space:nowrap}
+.wx{grid-area:wx;font-size:14px;line-height:1.5;display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;min-height:134px;align-content:center}
+.wx .sign{width:52px;height:46px}
+.wx b{font-size:36px;line-height:1.2}
+.wx .says{flex-basis:100%;font-weight:600;font-size:15px}
+.wx .chance{color:var(--mute)}
+.map{grid-area:map;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:#0a0d18;isolation:isolate}
+#map{position:absolute;inset:0;z-index:-2;filter:grayscale(1) brightness(.55) contrast(5) brightness(.62);background:repeating-linear-gradient(24deg,#0000 0 21px,#fff 21px 23px),repeating-linear-gradient(114deg,#0000 0 33px,#fff 33px 35px),#e6e6e6}
+#map img{position:absolute;width:256px;height:256px;max-width:none}
+.map::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(10,13,24,0) 20%,rgba(8,10,20,.93) 66%),linear-gradient(rgba(38,64,160,.2),rgba(38,64,160,.2));box-shadow:var(--inner);border-radius:inherit}
+.pin{position:absolute;left:74%;top:27%;width:44px;height:44px;margin:-22px;border-radius:50%;background:rgba(40,130,255,.42);border:1px solid rgba(110,180,255,.7);box-shadow:0 0 22px rgba(40,130,255,.65)}
+.pin::before{content:"";position:absolute;inset:15px;border-radius:50%;border:2.5px solid #fff;background:#2a86ff}
+.pin::after{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid #58a6ff;animation:ping 2.6s ease-out infinite}
+@keyframes ping{from{transform:scale(1);opacity:.9}to{transform:scale(2.1);opacity:0}}
+/* The bar that fills from 0 to 15 as the minutes pass */
+.charge{grid-area:charge;padding:10px 14px 14px;background:radial-gradient(circle,rgba(170,220,60,.13) 1px,transparent 1.4px) 0 0/8px 8px,linear-gradient(180deg,rgba(28,31,44,.88),rgba(24,30,14,.9))}
+.marks{display:flex;justify-content:space-between;margin:0 12px 4px;font-size:13px;font-weight:500;color:#a4aa9a;font-variant-numeric:tabular-nums}
+.track-bar{container-type:inline-size;height:34px;border-radius:999px;background:rgba(0,0,0,.45);box-shadow:inset 0 2px 8px #000b}
+#juice{width:max(34px,calc(var(--done,0)*100%));height:100%;border-radius:999px;background:linear-gradient(90deg,#0b6b17,#46b32a 40%,#9ddb2e 74%,#f4ff1f) 0 0/100cqw 100% no-repeat;box-shadow:inset 0 0 12px 3px rgba(60,255,40,.5),inset 0 2px 3px rgba(255,255,255,.35),0 0 20px rgba(140,230,40,.4);transition:width .4s}
+.place{margin:0;font-size:15px;font-weight:600;line-height:1.35}
+.spot{font-size:13px;color:#c3cae0;font-variant-numeric:tabular-nums}
+.map .plain{align-self:flex-start;font-size:14px;text-align:left}
+.osm{position:absolute;left:10px;top:8px;font-size:10.5px;line-height:1.4;color:#fff;background:rgba(6,7,11,.72);padding:2px 7px;border-radius:8px}
 
-/* Every section below the clock is a .band with a .sheet in it. */
-.band{min-height:100svh;display:flex;align-items:center;padding:12svh clamp(16px,4vw,56px)}
-.sheet{position:relative;width:min(100%,620px);padding:clamp(1.5rem,4vw,3rem);background:var(--sheet);color:var(--ink);border-radius:0 clamp(70px,12vw,150px) 0 0}
-.sheet h2{padding-right:clamp(30px,6vw,80px)}
-.sheet a{color:var(--pop);font-weight:600}
-.sheet>:last-child{margin-bottom:0}
-.snowing .sheet::before{content:"";position:absolute;left:0;top:-9px;height:18px;width:calc(100% - clamp(70px,12vw,150px));background:radial-gradient(ellipse 21px 10px at 50% 50%,#fff 96%,#fff0) 0 0/29px 18px repeat-x;filter:drop-shadow(0 2px 1px #0003)}
-blockquote{margin:0 0 1rem;font:400 clamp(1.45rem,3vw,2.3rem)/1.3 "Unbounded",system-ui,sans-serif;letter-spacing:-.025em;padding-right:clamp(10px,4vw,50px);text-wrap:balance}
-ol.news{list-style:none;margin:0 0 1rem;padding:0}
-.news li{padding:.85rem 0;border-top:1px solid color-mix(in srgb,var(--ink) 22%,transparent)}
-.news a{display:block;color:var(--ink);font-size:1.08rem;line-height:1.35;text-decoration:none}
-.news a:hover{color:var(--pop);text-decoration:underline}
-.small{font-size:.92rem}
-#player{min-height:152px;margin:0 0 1rem}
-#player iframe{display:block;border:0;width:100%}
-footer{padding:14svh clamp(16px,4vw,56px) 5rem}
-footer h2{max-width:14em}
-footer .small{max-width:62ch;margin-top:2rem}
+/* Every section below the clock is a .band with a .card in it. */
+.band{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:14vh 0}
+.card{position:relative;width:min(620px,100%);padding:clamp(22px,3.6vw,40px);border-radius:26px;background:var(--card);border:1px solid var(--edge);box-shadow:var(--inner);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.card a{color:var(--accent);font-weight:500}
+.card a:hover{color:var(--ink)}
+.card p{color:var(--mute)}
+.card strong{color:var(--ink);font-weight:600}
+.card>:last-child{margin-bottom:0}
+.kick{margin-bottom:14px;color:var(--accent);font-weight:600;font-size:15px}
+#sunNow{padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink)}
+.snowing .card::before{content:"";position:absolute;left:20px;right:20px;top:-7px;height:13px;background:radial-gradient(ellipse 13px 6.5px at 50% 50%,#eef3ffe6 88%,#eef3ff00) 0 0/23px 13px round;filter:drop-shadow(0 0 6px #aab9ff66)}
+blockquote{margin:0 0 20px;font-size:clamp(28px,3.8vw,44px);line-height:1.16;text-wrap:balance}
+ol.news{list-style:none;margin:0 0 16px;padding:0}
+.news li{padding:14px 0;border-top:1px solid var(--line)}
+.news li:first-child{border:0;padding-top:0}
+.news a{display:block;color:var(--ink);font-size:17px;line-height:1.35;text-decoration:none}
+.news a:hover{text-decoration:underline}
+.news span{color:var(--accent)}
+.small{font-size:14.5px}
+#player{min-height:152px;margin:0 0 16px;display:grid;align-items:center}
+#player>.streak{margin:auto}
+#player iframe{display:block;border:0;width:100%;border-radius:12px;color-scheme:light}
+.credits{border-top:1px solid var(--line);padding:26px 0;background:rgba(6,7,11,.85);color:var(--mute)}
+.credits p{margin:0;max-width:92ch}
 
-dialog{width:min(92vw,440px);border:0;padding:1.6rem;background:var(--sheet);color:var(--ink);border-radius:0 60px 0 0}
-dialog::backdrop{background:#0009}
-dialog form{display:flex;gap:.5rem;margin-bottom:1rem}
-dialog input,.bar select{min-height:44px;font-size:16px;border:1.5px solid var(--ink);border-radius:0;background:#fff;color:#111;padding:0 .7em}
+/* The location box and the preview bar */
+dialog{width:min(92vw,440px);padding:26px;border:1px solid var(--line);border-radius:22px;background:#0c0e16;color:var(--ink)}
+dialog::backdrop{background:#000a}
+dialog h2{font-size:28px;margin-bottom:16px}
+dialog form{display:flex;gap:8px;margin-bottom:12px}
+dialog input,.bar select{min-height:48px;font-size:16px;border:1px solid #6b7288;border-radius:12px;background:#151824;color:var(--ink);padding:0 14px}
 dialog input{flex:1}
+dialog .plain{margin-right:16px}
 #found button{display:block;width:100%;text-align:left}
-.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1rem;padding:.5rem 16px;background:#111111f0;color:#fff;font-size:.92rem}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:8px 18px;background:#0c0e16f5;border-top:1px solid var(--line);font-size:14.5px}
+.bar select{min-height:44px;max-width:44vw}
 
+@media(min-width:1001px){.hero .wrap{padding-right:max(44px,calc(104px - max(0px,(100vw - 1240px)/2)))}}
+@media(min-width:821px) and (max-width:1180px){.timer.tile{padding-inline:8px}.timer .btn{font-size:14px;gap:7px;padding:0 12px}.orb{width:28px;height:28px;margin-left:-6px}}
+@media(max-width:1000px){.rail{display:none}.card,.tile{backdrop-filter:none;-webkit-backdrop-filter:none}.card,.timer,.wx{background:linear-gradient(160deg,rgba(17,23,48,.93),rgba(10,12,24,.93))}}
+@media(min-width:1001px) and (max-height:850px){.info{grid-template-rows:auto minmax(138px,1fr) auto;gap:10px}.face{width:min(100%,140px)}.left{font-size:33px}.wx{min-height:112px;padding:12px 16px}.tile{padding-block:12px}.charge{padding-block:7px 11px}.track-bar{height:28px}.map .plain{min-height:34px}.hero .wrap{row-gap:20px}}
 @media(max-width:820px){
-  body{font-size:16px}
-  nav{display:none}
-  .hero{grid-template:"line" auto "dial" auto "info" auto / minmax(0,1fr);justify-items:center;text-align:center;gap:.7rem;padding-bottom:1.5svh}
-  .hero h1{max-width:17em;font-size:clamp(1.15rem,5.6vw,1.9rem)}
-  .dial{width:min(88vw,47svh)}
-  .date{font-size:1rem;margin-bottom:.3em}.sub{font-size:.92rem;margin-top:.5em}
-  .info{padding-top:0}.wx,.timer{justify-content:center}
-  .place{margin-bottom:.4rem}
-  .band{padding-block:26svh;min-height:0}
+  .menu{display:inline-flex}
+  .links{display:none;position:absolute;top:64px;left:0;right:0;flex-direction:column;gap:0;padding:8px clamp(18px,4vw,44px) 14px;background:#07090f;border-bottom:1px solid var(--line)}
+  .links.open{display:flex}
+  .links a{min-height:50px;font-size:17px;color:var(--ink)}
+  .hero{padding:14px 0 18px}
+  .hero .wrap{grid-template:"line" auto "dial" auto "info" auto / minmax(0,1fr);justify-items:center;text-align:center;gap:14px}
+  .hero h1{max-width:17em;font-size:clamp(23px,6.6vw,38px);line-height:1.12}
+  .dial{width:min(84vw,41svh)}
+  .info{width:100%}
+  .info{grid-template:"timer timer" auto "charge charge" auto "wx map" minmax(190px,auto) / minmax(0,1fr) minmax(0,1fr);text-align:left}
+  .timer{flex-direction:row;flex-wrap:wrap;gap:6px 16px;padding:12px 14px}
+  .face{width:80px}.left{font-size:20px}
+  .timer .btn{padding:0 15px;font-size:15px;gap:8px}.orb{width:32px;height:32px;margin-left:-7px}
+  .track-bar{height:26px}.charge{padding:7px 12px 11px}.marks{margin-bottom:2px}
+  .band{min-height:0;padding:24vh 0}
+  #sun{padding-top:46vh}
+  footer .band{padding-bottom:12vh}
 }
-@media(max-width:820px) and (max-height:620px){.dial{width:min(88vw,41svh)}header{height:48px}.hero{min-height:calc(100svh - 48px);gap:.4rem}}
-@media(max-width:960px) and (max-height:480px){
-  .hero{grid-template:"line dial" auto "info dial" auto / minmax(0,1fr) auto;justify-items:start;text-align:left;gap:.5rem 1.5rem}
-  .hero h1{font-size:1.15rem}.dial{width:76svh}.wx b,.left{font-size:1.5rem}.info{padding-top:0}.wx,.timer{justify-content:flex-start}
+@media(max-width:960px) and (max-height:500px){
+  .hero .wrap{grid-template:"line dial" auto "info dial" auto / minmax(0,1fr) auto;justify-items:start;text-align:left;gap:10px 24px}
+  .hero h1{font-size:21px}.dial{width:min(72svh,38vw);align-self:start}
+  .info{grid-template:"timer timer" auto "charge charge" auto "wx map" minmax(180px,auto) / minmax(0,1fr) minmax(0,1fr)}
+  .timer{flex-direction:row;padding:8px 12px}.face{width:62px}.left{font-size:16px}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#scene{transition:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}html:not(.moving) *,html:not(.moving) ::before,html:not(.moving) ::after{animation:none!important}}
 </style>
 </head>
 <body>
-<div id="sky"></div>
+<a class="skip" href="#top">Skip to content</a>
 <canvas id="scene" aria-hidden="true"></canvas>
+<div class="progress" id="progress"></div>
 
 <header>
-  <a class="logo" href="/" aria-label="15 Minute Strategy home">
-    <!-- Logo: a clock face with the first 15 minutes filled in -->
-    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="4"/><path d="M20 20V3a17 17 0 0 1 17 17z" fill="currentColor"/></svg>
-    15 Minute Strategy
-  </a>
-  <nav aria-label="Sections"><a href="#sun">Sunlight</a><a href="#quote">Quote</a><a href="#news">News</a><a href="#walk">Walk</a></nav>
-</header>
-
-<main>
-<section class="hero" data-scene="dial">
-  <h1>The first 15 minutes of your morning are the most important of the day.</h1>
-  <div class="dial" id="dial">
-    <svg id="ring" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
-    <p class="date" id="date">&nbsp;</p>
-    <div class="time" id="time" role="timer" aria-live="off">--:--</div>
-    <p class="sub" id="sub"></p>
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="15 Minute Strategy home">
+      <!-- Logo: a clock face with the first 15 minutes filled in -->
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="4"/><path d="M20 20V3a17 17 0 0 1 17 17z"/></svg>
+    </a>
+    <nav aria-label="Sections">
+      <div class="links" id="links"><a href="#sun">Sunlight</a><a href="#quote">Quote</a><a href="#news">News</a><a href="#walk">Walk</a></div>
+      <button class="menu" id="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="links">☰</button>
+    </nav>
   </div>
-  <div class="info">
-    <div class="wx" id="wx" aria-live="polite">Getting the weather</div>
-    <p class="place"><span id="place">New York, New York</span> <button class="plain" id="move" type="button">Change location</button></p>
-    <div class="timer">
-      <span class="left" id="left" hidden>15:00</span>
-      <button class="btn" id="go" type="button">Start my 15 minutes</button>
-      <button class="plain" id="reset" type="button" hidden>Start over</button>
-      <span id="said" role="status"></span>
+</header>
+<nav class="rail" id="rail" aria-label="Section dots"></nav>
+
+<main id="top" tabindex="-1">
+<section class="hero" id="clock" data-scene="dial" data-label="Clock" data-icon="home">
+  <div class="wrap">
+    <h1>The <em>first 15 minutes</em> of your morning are the most important of the day.</h1>
+    <div class="dial" id="dial">
+      <svg id="ring" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+      <p class="date" id="date">&nbsp;</p>
+      <div class="time" id="time" role="timer" aria-live="off">--:--</div>
+      <p class="sub" id="sub"></p>
+      <i class="streak" aria-hidden="true"></i>
+    </div>
+    <div class="info">
+      <div class="tile timer">
+        <div class="face">
+          <svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="warm" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3c6"/><stop offset="1" stop-color="#ff8432"/></linearGradient></defs><circle class="track" cx="50" cy="50" r="45"/><circle id="arc" cx="50" cy="50" r="45" pathLength="100" stroke-dasharray="100 200"/></svg>
+          <span class="left" id="left">15:00</span>
+        </div>
+        <button class="btn main" id="go" type="button"><span class="orb"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="goIcon" d="M4 2l10 6-10 6z"/></svg></span><span id="goText">Start my 15 minutes</span></button>
+        <button class="plain" id="reset" type="button" hidden>Start over</button>
+        <span id="said" role="status"></span>
+      </div>
+      <div class="tile wx" id="wx" aria-live="polite"><i class="streak" aria-hidden="true"></i>Getting the weather</div>
+      <div class="tile charge" aria-hidden="true">
+        <div class="marks"><span>0</span><span>5</span><span>10</span><span>15</span></div>
+        <div class="track-bar"><div id="juice"></div></div>
+      </div>
+      <div class="tile map today">
+        <div id="map" aria-hidden="true"></div><i class="pin" aria-hidden="true"></i>
+        <a class="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+        <p class="place" id="place">New York, New York</p>
+        <span class="spot" id="spot"></span>
+        <button class="plain" id="move" type="button">Change location</button>
+      </div>
     </div>
   </div>
 </section>
 
 <!-- TO ADD A SECTION: copy one whole block from <section> to </section>, give it a new id, and change
-     what is inside the sheet. data-scene picks how the 3D shapes line up beside it.
-     Choices: grid, wreath, list, path, sunrise. -->
+     what is inside the card. data-label is its name in the icon bar on the right side of the screen, and
+     data-icon is its picture there. Choices: home, sun, clock, quote, news, walk, star.
+     data-scene picks what the glowing dots turn into beside it.
+     Choices: holiday (the next shape in that day's theme), sunrise, path, or the name of any one shape,
+     like heart, star, mug or pumpkin. -->
 
-<section class="band" id="sun" data-scene="sunrise">
-  <div class="sheet">
+<section class="band" id="sun" data-scene="sunrise" data-label="Sunlight" data-icon="sun">
+  <div class="wrap"><div class="card">
+    <div class="kick">Sunlight</div>
     <h2>Get sunlight first thing</h2>
     <p>Go outside soon after you wake up and let the morning light reach your eyes. Neuroscientist Andrew Huberman comes back to this again and again on the Huberman Lab podcast, and he puts it in his top five habits for health. <a href="https://www.hubermanlab.com/newsletter/using-light-for-health" target="_blank" rel="noopener">His guide to light</a> says 5 to 10 minutes on a sunny morning, or at least 15 to 20 when it's overcast. He also says to skip the sunglasses, and that light through a window won't do the job.</p>
     <p id="sunNow" hidden></p>
     <p><strong>Never look straight at the sun.</strong> Face toward it, blink whenever you need to, and look away if it hurts.</p>
     <p class="small">The research: a <a href="https://pubmed.ncbi.nlm.nih.gov/31220690/" target="_blank" rel="noopener">sleep lab study</a> found that bright light in the first hour awake raised the body's natural morning rise in cortisol more than dim light did. <a href="https://pubmed.ncbi.nlm.nih.gov/20484692/" target="_blank" rel="noopener">Another study</a> found bright light lowered cortisol, so the science isn't settled.</p>
-  </div>
+  </div></div>
 </section>
 
-<section class="band" id="why" data-scene="grid">
-  <div class="sheet">
+<section class="band" id="why" data-scene="holiday" data-label="Why 15" data-icon="clock">
+  <div class="wrap"><div class="card">
+    <div class="kick">Why 15</div>
     <h2>Why the first 15</h2>
     <p>Before the messages and the to-do list, there is a short stretch of morning that belongs to you. This site is built on the idea that how you spend it matters more than any other 15 minutes. That is an opinion, and you can test it on yourself.</p>
     <p>If you wake up foggy, that part is well studied. It is called sleep inertia, and researchers report that it <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7155753" target="_blank" rel="noopener">usually takes 15 to 30 minutes to clear</a>. A slow start is normal.</p>
     <p>So start the timer, get some daylight, read a line, and see what happened in the world.</p>
-  </div>
+  </div></div>
 </section>
 
-<section class="band" id="quote" data-scene="wreath">
-  <div class="sheet">
+<section class="band" id="quote" data-scene="holiday" data-label="Quote" data-icon="quote">
+  <div class="wrap"><div class="card">
+    <div class="kick">Quote</div>
     <blockquote id="q"></blockquote>
     <p id="by"></p>
-  </div>
+  </div></div>
 </section>
 
-<section class="band" id="news" data-scene="list">
-  <div class="sheet">
+<section class="band" id="news" data-scene="holiday" data-label="News" data-icon="news">
+  <div class="wrap"><div class="card">
+    <div class="kick">News</div>
     <h2>Five headlines for today</h2>
     <ol class="news" id="list"></ol>
-    <p class="small" id="newsNote" role="status">Getting the headlines</p>
-  </div>
+    <p class="small" id="newsNote" role="status"><i class="streak" aria-hidden="true"></i>Getting the headlines</p>
+  </div></div>
 </section>
 
-<section class="band" id="walk" data-scene="path">
-  <div class="sheet">
+<section class="band" id="walk" data-scene="path" data-label="Walk" data-icon="walk">
+  <div class="wrap"><div class="card">
+    <div class="kick">Walk</div>
     <h2>Don't forget to go for a walk today</h2>
     <p>Save this for after your 15 minutes, or for later in the day. Today's episode runs about <span id="mins">30</span> minutes, so press play and head out for a 30 minute walk.</p>
     <div id="player"></div>
     <p id="pod"></p>
     <p class="small" id="podNote" role="status"></p>
-  </div>
+  </div></div>
 </section>
 </main>
 
-<footer data-scene="sunrise">
+<footer>
+  <div class="band" data-scene="holiday"><div class="wrap"><div class="card">
   <h2>See you tomorrow morning.</h2>
   <button class="btn" id="motion" type="button">Turn animations off</button>
-  <p class="small">Weather by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). Quotes come from books on <a href="https://www.gutenberg.org/" target="_blank" rel="noopener">Project Gutenberg</a>. Headlines belong to the outlets named beside them. They load through rss2json.com. Your location and timer stay in this browser; your rounded location is sent to Open-Meteo to look up the forecast.</p>
+  </div></div></div>
+  <div class="credits"><div class="wrap">
+  <p class="small">Weather by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). Quotes come from books on <a href="https://www.gutenberg.org/" target="_blank" rel="noopener">Project Gutenberg</a>. Headlines belong to the outlets named beside them. They load through rss2json.com. Your location and timer stay in this browser; your rounded location is sent to Open-Meteo to look up the forecast and to OpenStreetMap to draw the map.</p>
+  </div></div>
 </footer>
 
 <dialog id="where" aria-labelledby="whereT">
   <h2 id="whereT">Your location</h2>
-  <form id="cityForm"><input id="city" type="text" placeholder="City" aria-label="City" autocomplete="off" required><button class="btn solid">Search</button></form>
+  <form id="cityForm"><input id="city" type="text" placeholder="City" aria-label="City" autocomplete="off" required><button class="btn main">Search</button></form>
   <div id="found" role="status"></div>
   <button class="plain" id="locate" type="button">Use my current location</button>
   <button class="plain" id="shut" type="button">Close</button>
@@ -319,35 +443,36 @@ window.QUOTES = [
 ];
 
 /* ============ THEMES ============
-   sky: top and bottom background colors. on: text on the background. ink: text on the white sheets.
-   pop: links and buttons. bits: colors of the 3D shapes. shapes: which 3D shapes appear.
+   The page stays dark all year. A theme changes these parts:
+   accent: the color of links, small labels, the lit words and the section dots. Keep it light so it reads on black.
+   bits: colors of the glowing dots. shapes: what the dots turn into as you scroll, in order.
    quiet: true means no party effects and slower movement. party: true adds confetti. */
 const THEMES = {
-  christmas:   {name:"Christmas", sky:["#0b3d2a","#14593c"], on:"#ffffff", ink:"#0b2e20", pop:"#b5122b", bits:["#d8203a","#f4c653","#ffffff","#2fa766"], shapes:["ornament","tree","gift","star","cane"]},
-  newyear:     {name:"New Year's", sky:["#14123a","#3a1f6b"], on:"#ffffff", ink:"#1b1740", pop:"#5b2bb5", bits:["#ffd25e","#dfe6f5","#ff5fa2","#58d4ff"], shapes:["burst","star","ball","glass"], party:true},
-  mlk:         {name:"Martin Luther King Jr. Day", sky:["#1f2a37","#3c4f63"], on:"#ffffff", ink:"#1f2a37", pop:"#7a4b12", bits:["#d9c7a3","#f3ece0","#a9b7c4"], shapes:["column","candle"], quiet:true},
-  valentines:  {name:"Valentine's Day", sky:["#a50f38","#c92c55"], on:"#ffffff", ink:"#4a0a1d", pop:"#a80f3a", bits:["#ff8fab","#ffffff","#ff4d74","#ffc2d1"], shapes:["heart","flower","heart","gift"]},
-  presidents:  {name:"Presidents' Day", sky:["#14305c","#24508f"], on:"#ffffff", ink:"#14305c", pop:"#a8182c", bits:["#ffffff","#d13a4e","#6f9fe2","#e9c46a"], shapes:["star","column","tophat"]},
-  stpatricks:  {name:"St. Patrick's Day", sky:["#0a5c2b","#1a7439"], on:"#ffffff", ink:"#08391c", pop:"#0b6b31", bits:["#4fd070","#9be27a","#f5c542","#ffffff"], shapes:["clover","coin","tophat"]},
-  purim:       {name:"Purim", sky:["#4b1a7a","#8a2a8f"], on:"#ffffff", ink:"#34114f", pop:"#7a1f8a", bits:["#ffcf3f","#2fd0c4","#ff6f91","#ffffff"], shapes:["hamantasch","crown","mask","ball"], party:true},
-  passover:    {name:"Passover", sky:["#163f6b","#2b6886"], on:"#ffffff", ink:"#12304f", pop:"#7a1638", bits:["#e6cf9b","#b03553","#ffffff","#8fc1d9"], shapes:["matzah","cup","magen"]},
-  easter:      {name:"Easter", sky:["#cfe8ff","#f7d7f0"], on:"#3a2360", ink:"#3a2360", pop:"#7a2fa0", bits:["#ff9cc4","#ffe27a","#8fd9b4","#b9a5f2"], shapes:["egg","flower","bunny","egg"]},
-  mothers:     {name:"Mother's Day", sky:["#ffd7d1","#f7b3c2"], on:"#5a1230", ink:"#5a1230", pop:"#b01f52", bits:["#ff6f95","#ffffff","#ffc46b","#7fbf7f"], shapes:["flower","heart","flower"]},
-  memorial:    {name:"Memorial Day", sky:["#1c2b45","#3a4d6e"], on:"#ffffff", ink:"#1c2b45", pop:"#9b1c2c", bits:["#c93444","#ffffff","#9aacc9"], shapes:["poppy","star"], quiet:true},
-  juneteenth:  {name:"Juneteenth", sky:["#7d1020","#a3182b"], on:"#ffffff", ink:"#2a0a0f", pop:"#a3182b", bits:["#ffffff","#6f9ff0","#f0b93a"], shapes:["star","sunrise"], quiet:true},
-  fathers:     {name:"Father's Day", sky:["#0f4a52","#1f6f73"], on:"#ffffff", ink:"#0c363c", pop:"#0f5a62", bits:["#e9ab45","#f2efe6","#4cc0bb","#e0694f"], shapes:["tie","mug","star"]},
-  july4:       {name:"Independence Day", sky:["#0a1f4d","#16347a"], on:"#ffffff", ink:"#0a1f4d", pop:"#b3162c", bits:["#f0364e","#ffffff","#5c93ff","#ffd25e"], shapes:["burst","star","rocket"], party:true},
-  labor:       {name:"Labor Day", sky:["#1c4c7c","#2a669a"], on:"#ffffff", ink:"#143757", pop:"#b3400a", bits:["#f2a52e","#e8e8e8","#ea6a3f","#8fc3ea"], shapes:["gear","hardhat","gear"]},
-  roshhashanah:{name:"Rosh Hashanah", sky:["#7a1230","#a32640"], on:"#ffffff", ink:"#4a0c1f", pop:"#9a1733", bits:["#ea3c4e","#f3b33d","#c93a5c","#7fc069"], shapes:["apple","honey","pomegranate"]},
-  yomkippur:   {name:"Yom Kippur", sky:["#e9edf0","#cdd6dc"], on:"#1f2b35", ink:"#1f2b35", pop:"#3e5a70", bits:["#ffffff","#eef1f4","#f5e9c4"], shapes:["candle","orb"], quiet:true},
-  halloween:   {name:"Halloween", sky:["#24103d","#a34110"], on:"#ffffff", ink:"#24103d", pop:"#a63c05", bits:["#ff7a1a","#a56be6","#9be04a","#f2e9ff"], shapes:["pumpkin","ghost","bat","pumpkin"]},
-  veterans:    {name:"Veterans Day", sky:["#1d3a2f","#3a5c4a"], on:"#ffffff", ink:"#1d3a2f", pop:"#8f1d2c", bits:["#e9e2cf","#d0394a","#a9c9b9"], shapes:["star","poppy"], quiet:true},
-  thanksgiving:{name:"Thanksgiving", sky:["#6b2412","#a04c16"], on:"#ffffff", ink:"#43170b", pop:"#8f3510", bits:["#f08c2e","#f5c95a","#e0552f","#a3b04a"], shapes:["pumpkin","leaf","acorn","pie"]},
-  hanukkah:    {name:"Hanukkah", sky:["#0d2f7a","#2458b8"], on:"#ffffff", ink:"#0d2560", pop:"#17479e", bits:["#ffffff","#9cc4ff","#f5cf63","#6fa5ff"], shapes:["dreidel","candle","magen","coin"]},
-  winter:      {name:"Winter", sky:["#0d3b66","#2a6f9e"], on:"#ffffff", ink:"#0c2a43", pop:"#1565a8", bits:["#ffffff","#a8daf5","#6db7e6"], shapes:["snowflake","tree","snowflake","ball"]},
-  spring:      {name:"Spring", sky:["#ffd9e6","#b8e6b0"], on:"#17402a", ink:"#17402a", pop:"#b8245f", bits:["#ff7fae","#ffe066","#6cc070","#ffffff"], shapes:["flower","leaf","butterfly"]},
-  summer:      {name:"Summer", sky:["#ffcf33","#ff9a62"], on:"#3a1500", ink:"#3a1500", pop:"#b3320a", bits:["#ff5d47","#12b5b0","#ffffff","#ffb400"], shapes:["sun","ball","melon"]},
-  fall:        {name:"Fall", sky:["#7a2e12","#ad4b18"], on:"#ffffff", ink:"#3b1708", pop:"#a33c0d", bits:["#f59a3c","#ef5535","#f7cd62","#b0be52"], shapes:["leaf","acorn","leaf","pumpkin"]}
+  christmas:   {name:"Christmas", accent:"#ffd27a", bits:["#d8203a","#f4c653","#ffffff","#2fa766"], shapes:["ornament","tree","gift","star","cane"]},
+  newyear:     {name:"New Year's", accent:"#ffd86b", bits:["#ffd25e","#dfe6f5","#ff5fa2","#58d4ff"], shapes:["burst","star","ball","glass"], party:true},
+  mlk:         {name:"Martin Luther King Jr. Day", accent:"#e6d3ac", bits:["#d9c7a3","#f3ece0","#a9b7c4"], shapes:["column","candle"], quiet:true},
+  valentines:  {name:"Valentine's Day", accent:"#ffa3b8", bits:["#ff8fab","#ffffff","#ff4d74","#ffc2d1"], shapes:["heart","flower","heart","gift"]},
+  presidents:  {name:"Presidents' Day", accent:"#a9c8ff", bits:["#ffffff","#d13a4e","#6f9fe2","#e9c46a"], shapes:["star","column","tophat"]},
+  stpatricks:  {name:"St. Patrick's Day", accent:"#86e59c", bits:["#4fd070","#9be27a","#f5c542","#ffffff"], shapes:["clover","coin","tophat"]},
+  purim:       {name:"Purim", accent:"#ffd65c", bits:["#ffcf3f","#2fd0c4","#ff6f91","#ffffff"], shapes:["hamantasch","crown","mask","ball"], party:true},
+  passover:    {name:"Passover", accent:"#ecd6a4", bits:["#e6cf9b","#b03553","#ffffff","#8fc1d9"], shapes:["matzah","cup","magen"]},
+  easter:      {name:"Easter", accent:"#ffb3d4", bits:["#ff9cc4","#ffe27a","#8fd9b4","#b9a5f2"], shapes:["egg","flower","bunny","egg"]},
+  mothers:     {name:"Mother's Day", accent:"#ffb1c4", bits:["#ff6f95","#ffffff","#ffc46b","#7fbf7f"], shapes:["flower","heart","flower"]},
+  memorial:    {name:"Memorial Day", accent:"#b9c7e2", bits:["#c93444","#ffffff","#9aacc9"], shapes:["poppy","star"], quiet:true},
+  juneteenth:  {name:"Juneteenth", accent:"#f7c65c", bits:["#ffffff","#6f9ff0","#f0b93a"], shapes:["star","sunrise"], quiet:true},
+  fathers:     {name:"Father's Day", accent:"#7fdcd6", bits:["#e9ab45","#f2efe6","#4cc0bb","#e0694f"], shapes:["tie","mug","star"]},
+  july4:       {name:"Independence Day", accent:"#a8c4ff", bits:["#f0364e","#ffffff","#5c93ff","#ffd25e"], shapes:["burst","star","rocket"], party:true},
+  labor:       {name:"Labor Day", accent:"#ffc46b", bits:["#f2a52e","#e8e8e8","#ea6a3f","#8fc3ea"], shapes:["gear","hardhat","gear"]},
+  roshhashanah:{name:"Rosh Hashanah", accent:"#ffc266", bits:["#ea3c4e","#f3b33d","#c93a5c","#7fc069"], shapes:["apple","honey","pomegranate"]},
+  yomkippur:   {name:"Yom Kippur", accent:"#dfe6ee", bits:["#ffffff","#eef1f4","#f5e9c4"], shapes:["candle","orb"], quiet:true},
+  halloween:   {name:"Halloween", accent:"#ffa45c", bits:["#ff7a1a","#a56be6","#9be04a","#f2e9ff"], shapes:["pumpkin","ghost","bat","pumpkin"]},
+  veterans:    {name:"Veterans Day", accent:"#cfe3c9", bits:["#e9e2cf","#d0394a","#a9c9b9"], shapes:["star","poppy"], quiet:true},
+  thanksgiving:{name:"Thanksgiving", accent:"#ffbe6b", bits:["#f08c2e","#f5c95a","#e0552f","#a3b04a"], shapes:["pumpkin","leaf","acorn","pie"]},
+  hanukkah:    {name:"Hanukkah", accent:"#aecbff", bits:["#ffffff","#9cc4ff","#f5cf63","#6fa5ff"], shapes:["dreidel","candle","magen","coin"]},
+  winter:      {name:"Winter", accent:"#aab9ff", bits:["#4a6cff","#a8daf5","#ffffff","#7f96ff"], shapes:["snowflake","tree","snowflake","ball"]},
+  spring:      {name:"Spring", accent:"#ffb0cc", bits:["#ff7fae","#ffe066","#6cc070","#ffffff"], shapes:["flower","leaf","butterfly"]},
+  summer:      {name:"Summer", accent:"#ffd35c", bits:["#ff5d47","#12b5b0","#ffffff","#ffb400"], shapes:["sun","ball","melon"]},
+  fall:        {name:"Fall", accent:"#ffb070", bits:["#f59a3c","#ef5535","#f7cd62","#b0be52"], shapes:["leaf","acorn","leaf","pumpkin"]}
 };
 const WEATHERS = ["clear","cloudy","fog","rain","snow"];
 
@@ -423,6 +548,7 @@ const $ = id => document.getElementById(id);
 const root = document.documentElement;
 const store = { get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}, del(k){try{localStorage.removeItem(k)}catch(e){}} };
 const el = (tag, text, props={}) => Object.assign(document.createElement(tag), props, text==null?{}:{textContent:text});
+const streak = text => [el("i",null,{className:"streak"}), text];
 const safeUrl = u => { try { const x=new URL(u); return /^https?:$/.test(x.protocol) ? x.href : null; } catch(e){ return null; } };
 async function getJSON(url, ms=9000){
   const c = new AbortController(), t = setTimeout(()=>c.abort(), ms);
@@ -438,14 +564,10 @@ const today = () => pre.date || new Date();
 const state = { theme:null, weather:null, night:false, south:false, still:false };
 
 /* ============ APPLYING THE THEME ============ */
-const mix = (a,b,k) => "#"+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-k)+parseInt(b.substr(i,2),16)*k).toString(16).padStart(2,"0")).join("");
 function applyTheme(){
   const t = today(), list = holidays(t), key = pre.theme || list[0] || season(t, state.south), T = THEMES[key];
   const wx = pre.weather || state.weather;
-  /* Clouds, fog, rain and snow gray the sky a little: darker behind white text, lighter behind dark text. */
-  const gray = T.on==="#ffffff" ? "#39424c" : "#e2e7ea", k = {cloudy:.3,fog:.35,rain:.4,snow:.15}[wx]||0;
-  const vars = {"--top":mix(T.sky[0],gray,k),"--bot":mix(T.sky[1],gray,k),"--on":T.on,"--ink":T.ink,"--pop":T.pop};
-  for (const v in vars) root.style.setProperty(v, vars[v]);
+  root.style.setProperty("--accent", T.accent);
   root.dataset.theme = key; root.dataset.weather = wx||"";
   root.classList.toggle("snowing", wx==="snow");
   const isHoliday = pre.theme ? !/^(winter|spring|summer|fall)$/.test(key) : list.length>0;
@@ -473,7 +595,7 @@ function tick(){
   if (k!==dayKey){ const newDay = dayKey.slice(0,15)!==k.slice(0,15); dayKey=k; applyTheme(); if(newDay) daily(); }
   showTimer();
 }
-$("ring").innerHTML = Array.from({length:60},(_,i)=>`<path d="M0-92V-${i%5?84:80}" transform="rotate(${i*6+3})" stroke="currentColor" stroke-width="${i<15?5:1.6}" opacity="${i<15?1:.6}"/>`).join("");
+$("ring").innerHTML = Array.from({length:60},(_,i)=>`<path d="M0-92V-${i%5?84:80}" transform="rotate(${i*6+3})" stroke="${i<15?"var(--accent)":"currentColor"}" stroke-width="${i<15?5:1.6}" opacity="${i<15?1:.6}"/>`).join("");
 
 /* ============ 15 MINUTE TIMER ============ */
 const LONG = 15*60*1000;
@@ -490,10 +612,13 @@ function showTimer(){
   const ms = rest(), s = Math.ceil(ms/1000), txt = (s/60|0)+":"+String(s%60).padStart(2,"0");
   if (T15 && T15.end && ms<=0){ T15={done:true}; store.del("timer"); chime(); awake(false); $("said").textContent="Your 15 minutes are done. Have a good day."; }
   const on = !!(T15 && !T15.done);
-  $("left").hidden = $("reset").hidden = !on; $("left").textContent = txt;
-  $("go").textContent = !on ? (T15 ? "Start again" : "Start my 15 minutes") : T15.end ? "Pause" : "Keep going";
+  $("reset").hidden = !on; $("left").textContent = txt; $("arc").style.strokeDashoffset = 100-ms/LONG*100; $("juice").style.setProperty("--done", T15 ? 1-ms/LONG : 0);
+  $("goIcon").setAttribute("d", T15 && T15.end ? "M3 2h4v12H3zM9 2h4v12H9z" : "M4 2l10 6-10 6z");
+  $("goText").textContent = !on ? (T15 ? "Start again" : "Start my 15 minutes") : T15.end ? "Pause" : "Keep going";
   document.title = on ? txt+" left, 15 Minute Strategy" : "15 Minute Strategy";
   state.used = on ? 1-ms/LONG : null;
+  /* The first 15 marks on the clock fill in as the minutes pass. This line is for when 3D is off. */
+  [...$("ring").children].slice(0,15).forEach((p,i)=>p.style.opacity = !on || i<state.used*15 ? 1 : .35);
 }
 $("go").onclick = () => {
   if (!audio) { try { audio = new (window.AudioContext||window.webkitAudioContext)(); } catch(e){} }
@@ -510,14 +635,14 @@ let place = store.get("place") || NYC;
 const kind = c => c<=1 ? "clear" : c<=3 ? "cloudy" : c===45||c===48 ? "fog" : (c>=71&&c<=77)||c===85||c===86 ? "snow" : "rain";
 const says = c => ({0:"Clear",1:"Mostly clear",2:"Partly cloudy",3:"Cloudy",45:"Foggy",48:"Foggy"})[c] || (c>=95?"Thunderstorms":c===56||c===57||c===66||c===67?"Freezing rain":kind(c)==="snow"?"Snow":c<60?"Drizzle":"Rain");
 async function weather(){
-  const p = place; $("place").textContent = p.name;
+  const p = place; $("place").textContent = p.name; drawMap();
   try {
     const w = await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,snowfall_sum,rain_sum&temperature_unit=fahrenheit&timezone=auto&forecast_days=1`);
     if (p!==place) return;
     const c = w.current, d = w.daily, r = x => Math.round(x)+"°F", snow = d.snowfall_sum[0]>0, rain = d.rain_sum[0]>0;
     const what = snow&&rain ? "rain or snow" : snow||kind(c.weather_code)==="snow" ? "snow" : rain ? "rain" : d.temperature_2m_max[0]<=34 ? "snow" : "rain";
     const chance = d.precipitation_probability_max[0];
-    $("wx").replaceChildren(el("b",r(c.temperature_2m)), el("span",says(c.weather_code)), el("span","High "+r(d.temperature_2m_max[0])), el("span","Low "+r(d.temperature_2m_min[0])), el("span",chance==null?"Chance of rain unknown":chance+"% chance of "+what));
+    $("wx").replaceChildren(sign(kind(c.weather_code),!c.is_day), el("b",r(c.temperature_2m)), el("span",says(c.weather_code),{className:"says"}), el("span","High "+r(d.temperature_2m_max[0])), el("span","Low "+r(d.temperature_2m_min[0])), el("span",chance==null?"Chance of rain unknown":chance+"% chance of "+what,{className:"chance"}));
     state.weather = kind(c.weather_code); state.night = !c.is_day; state.south = p.lat<0;
   } catch(e) {
     if (p!==place) return;
@@ -527,6 +652,23 @@ async function weather(){
   }
   applyTheme();
 }
+/* The little weather picture */
+function sign(k, night){
+  const cloud='<path d="M16 38h25a9 9 0 0 0 1-18 13 13 0 0 0-25-2 10 10 0 0 0-1 20z" fill="#0f1a3d" stroke="#8fb4ff" stroke-width="2.4"/>', sun='<g stroke="#ffb35c" stroke-width="2.4" stroke-linecap="round">'+[0,45,90,135,180,225,270,315].map(a=>`<path d="M0-14v-4" transform="translate(CX CY) rotate(${a})"/>`).join("")+'<circle cx="CX" cy="CY" r="9" fill="#ff9a3c" stroke="none"/></g>', at=(s,x,y)=>s.replace(/CX/g,x).replace(/CY/g,y);
+  const moon='<path d="M36 34A15 15 0 0 1 24 8a15 15 0 1 0 12 26z" fill="#dfe6ff"/>', line=(d,c)=>`<path d="${d}" stroke="${c}" stroke-width="2.6" stroke-linecap="round" fill="none"/>`;
+  const pic={clear:night?moon:at(sun,28,22), cloudy:(night?"":at(sun,40,16))+cloud, fog:cloud+line("M12 44h32","#8fa0c8"), rain:cloud+line("M20 42l-2 5M30 42l-2 5M40 42l-2 5","#4c9bff"), snow:cloud+line("M20 44v.1M30 46v.1M40 44v.1","#fff")}[k];
+  const s=el("span",null,{className:"sign"}); s.setAttribute("aria-hidden","true"); s.innerHTML=`<svg viewBox="0 0 56 50" width="52" height="46">${pic}</svg>`; return s;
+}
+/* The live map tile. The pictures come free from OpenStreetMap, which asks that its name stay on the map.
+   If they can't load, a plain street pattern shows instead. */
+function drawMap(){
+  const box=$("map"), w=box.clientWidth, h=box.clientHeight, n=2**14, lat=Math.max(-85,Math.min(85,place.lat))*Math.PI/180, X=(place.lon+180)/360*n, Y=(1-Math.asinh(Math.tan(lat))/Math.PI)/2*n, x0=w*.74, y0=h*.27, key=[X,Y,w,h].join();
+  $("spot").textContent = `${Math.abs(place.lat).toFixed(2)}° ${place.lat<0?"S":"N"}, ${Math.abs(place.lon).toFixed(2)}° ${place.lon<0?"W":"E"}`;
+  if (box.dataset.key===key) return; box.dataset.key=key; box.replaceChildren();
+  for (let x=Math.floor(X-x0/256); x<=X+(w-x0)/256; x++) for (let y=Math.floor(Y-y0/256); y<=Y+(h-y0)/256; y++)
+    if (y>=0 && y<n) box.append(el("img",null,{alt:"",onerror(){ this.remove(); },src:`https://tile.openstreetmap.org/14/${(x%n+n)%n}/${y}.png`,style:`left:${x0+(x-X)*256}px;top:${y0+(y-Y)*256}px`}));
+}
+let mapWait; addEventListener("resize",()=>{ clearTimeout(mapWait); mapWait=setTimeout(drawMap,250); });
 function setPlace(p){ place=p; store.set("place",p); weather(); }
 function locate(asking){
   if (!navigator.geolocation) { if(asking) $("found").textContent="This browser can't share a location. Type a city above."; return; }
@@ -587,7 +729,7 @@ async function news(){
   const items = ((data&&data.items)||[]).filter(i=>i.title&&safeUrl(i.link)).slice(0,5);
   if (!items.length) {
     if ($("list").children.length) return;
-    $("newsNote").replaceChildren("The news can't load right now. ", el("button","Try again",{className:"plain",type:"button",onclick(){ $("newsNote").textContent="Getting the headlines"; news(); }}));
+    $("newsNote").replaceChildren("The news can't load right now. ", el("button","Try again",{className:"plain",type:"button",onclick(){ $("newsNote").replaceChildren(...streak("Getting the headlines")); news(); }}));
     return;
   }
   const txt = el("textarea"), clean = s => { txt.innerHTML=s; return txt.value; };
@@ -617,7 +759,7 @@ function player(){
   if (!ep) return;
   const fail = () => { $("player").replaceChildren(); $("player").style.minHeight=0; $("podNote").textContent="Spotify's player can't load here. Use the link above to open the episode in Spotify."; };
   clearTimeout(wait); wait = setTimeout(fail,12000);
-  $("player").style.minHeight=""; $("podNote").textContent="";
+  $("player").style.minHeight=""; $("podNote").textContent=""; if(!spotify) $("player").replaceChildren(el("i",null,{className:"streak"}));
   const make = () => { const box=el("div"); $("player").replaceChildren(box);
     spotify.createController(box,{uri:"spotify:episode:"+ep.id,width:"100%",height:152},c=>c.addListener("ready",()=>{ clearTimeout(wait); $("podNote").textContent=""; })); };
   if (spotify) return make();
@@ -630,12 +772,39 @@ new IntersectionObserver((e,o)=>{ if(e.some(x=>x.isIntersecting)){ near=true; o.
 const calm = matchMedia("(prefers-reduced-motion:reduce)");
 function motion(){
   const m = store.get("motion"); state.still = m==null ? calm.matches : !m;
-  root.classList.toggle("still",state.still);
+  root.classList.toggle("still",state.still); root.classList.toggle("moving",!state.still);
   $("motion").textContent = state.still ? "Turn animations on" : "Turn animations off";
   if (window.scene3d) scene3d.wake();
 }
 $("motion").onclick = () => { store.set("motion",state.still); motion(); };
 calm.addEventListener("change",motion);
+
+/* ============ MENU, PROGRESS BAR AND ICON BAR ============ */
+function setMenu(open){ $("links").classList.toggle("open",open); $("menu").setAttribute("aria-expanded",open); $("menu").setAttribute("aria-label",open?"Close menu":"Open menu"); $("menu").textContent=open?"✕":"☰"; }
+$("menu").onclick = () => setMenu(!$("links").classList.contains("open"));
+$("links").onclick = e => { if(e.target.closest("a")) setMenu(false); };
+document.addEventListener("click",e=>{ if(!e.target.closest("header nav")) setMenu(false); });
+addEventListener("keydown",e=>{ if(e.key==="Escape" && $("links").classList.contains("open")){ setMenu(false); $("menu").focus(); } });
+const ICONS = {
+  home:"M4 11l8-7 8 7v9h-5v-6H9v6H4z",
+  sun:"M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5",
+  clock:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5h5",
+  quote:"M10 7H5v6h5zM10 13c0 2-1 4-4 5M19 7h-5v6h5zM19 13c0 2-1 4-4 5",
+  news:"M4 5h16v14H4zM8 9h8M8 12h8M8 15h5",
+  walk:"M13 3.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM8 12l2-3 3-1 2 3 3 1M12.500 8l-1.500 6 3 3 1 4M11 14l-1 3-3 4",
+  star:"M12 3l2.700 5.600 6.300.900-4.500 4.300 1 6.200-5.500-2.900-5.500 2.900 1-6.200L3 9.500l6.300-.900z" };
+const parts = [...document.querySelectorAll("[data-label]")];
+$("rail").append(...parts.map(s=>{ const a=el("a",null,{href:"#"+s.id}); a.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[s.dataset.icon]||ICONS.star}"/></svg>`; a.append(el("span",s.dataset.label)); return a; }));
+let scrolling = false;
+function onScroll(){
+  scrolling = false;
+  $("progress").style.transform = `scaleX(${Math.min(1,scrollY/Math.max(1,root.scrollHeight-innerHeight))})`;
+  let now = 0; parts.forEach((s,i)=>{ if(s.getBoundingClientRect().top<=innerHeight/2) now=i; });
+  [...$("rail").children].forEach((a,i)=>{ a.classList.toggle("now",i===now); i===now ? a.setAttribute("aria-current","true") : a.removeAttribute("aria-current"); });
+}
+addEventListener("scroll",()=>{ if(!scrolling){ scrolling=true; requestAnimationFrame(onScroll); } },{passive:true});
+addEventListener("resize",onScroll);
+onScroll();
 
 /* ============ PREVIEW BAR ============ */
 if (["theme","weather","date","preview"].some(k=>asked.has(k)) || window.SHOW_PREVIEW) {
@@ -657,19 +826,20 @@ document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ tick();
 </script>
 
 <script type="module">
-/* ============ THE 3D SCENE ============
-   15 shapes, one for each minute. They sit on the clock's first quarter, then move into a new
-   arrangement for each section as you scroll. If 3D can't load, the page works without it. */
+/* ============ THE GLOWING DOTS ============
+   One cloud of dots. It starts as the clock with the first 15 minutes lit, then turns into a new shape
+   for each section as you scroll. If 3D can't load, the page works without it. */
 const LIB = "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js";
 const slow = navigator.connection && navigator.connection.saveData;
-if (!slow) (window.requestIdleCallback || (f=>setTimeout(f,200)))(() => start().catch(e => console.info("3D is off:", e.message)));
+if (!slow) (window.requestIdleCallback || (f=>setTimeout(f,200)))(() => { root.classList.add("waking"); start().catch(e => { root.classList.remove("waking"); console.info("3D is off:", e.message); }); });
 
 async function start(){
-  const X = await import(LIB), PI = Math.PI, canvas = document.getElementById("scene");
-  const R = new X.WebGLRenderer({canvas, alpha:true, antialias:true, powerPreference:"low-power"});
+  const X = await import(LIB), PI = Math.PI, TAU = PI*2, canvas = document.getElementById("scene");
+  X.ColorManagement.enabled = false;
+  const small = innerWidth<760, N = small ? 4200 : 9500;                /* how many dots */
+  const R = new X.WebGLRenderer({canvas, antialias:false, powerPreference:"low-power"});
+  R.outputColorSpace = X.LinearSRGBColorSpace; R.setClearColor(0x06070b,1);
   const S = new X.Scene(), cam = new X.PerspectiveCamera(40,1,.1,60); cam.position.z = 10;
-  S.add(new X.HemisphereLight(0xffffff,0x8890a0,2.1));
-  const sunL = new X.DirectionalLight(0xffffff,2.4); sunL.position.set(-4,6,7); S.add(sunL);
 
   /* ---- shape parts ---- */
   const G = {}, mats = {};
@@ -677,8 +847,8 @@ async function start(){
   const sph = () => geo("sph",()=>new X.SphereGeometry(1,28,20)), box = () => geo("box",()=>new X.BoxGeometry(1,1,1));
   const cyl = (a,b,n=24) => geo("cyl"+a+b+n,()=>new X.CylinderGeometry(a,b,1,n)), cone = (n=24) => geo("cone"+n,()=>new X.ConeGeometry(1,1,n));
   const tor = (r,n=40,a=PI*2) => geo("tor"+r+n+a,()=>new X.TorusGeometry(1,r,10,n,a));
-  const mat = c => mats[c] || (mats[c]=new X.MeshStandardMaterial({color:c,roughness:.42,metalness:.06}));
-  const m = (g,c,x=0,y=0,z=0,sx=1,sy=sx,sz=sx,rx=0,ry=0,rz=0) => { const o=new X.Mesh(g,mat(c)); o.position.set(x,y,z); o.scale.set(sx,sy,sz); o.rotation.set(rx,ry,rz); return o; };
+  const mat = c => mats[c] || (mats[c]=new X.MeshBasicMaterial({color:c}));
+  const m = (g,c,x=0,y=0,z=0,sx=1,sy=sx,sz=sx,rx=0,ry=0,rz=0) => { const o=new X.Mesh(g,mat(c)); o.userData.c=c; o.position.set(x,y,z); o.scale.set(sx,sy,sz); o.rotation.set(rx,ry,rz); return o; };
   const g = (...a) => { const o=new X.Group(); o.add(...a.flat()); return o; };
   const many = (n,f) => Array.from({length:n},(_,i)=>f(i,i/n*PI*2));
   const cut = (k,draw,depth=.3) => geo("cut"+k,()=>{ const s=new X.Shape(); draw(s); const e=new X.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelSize:.06,bevelThickness:.06,bevelSegments:2,curveSegments:14}); e.center(); return e; });
@@ -687,7 +857,7 @@ async function start(){
   const heartG = () => cut("heart",s=>{ s.moveTo(0,-.9); s.bezierCurveTo(-1.5,.1,-.8,1.15,0,.45); s.bezierCurveTo(.8,1.15,1.5,.1,0,-.9); });
   const leafG = () => cut("leaf",s=>{ s.moveTo(0,-1); s.bezierCurveTo(.95,-.35,.6,.6,0,1.05); s.bezierCurveTo(-.6,.6,-.95,-.35,0,-1); },.08);
   const lathe = (k,p) => geo("lathe"+k,()=>new X.LatheGeometry(p.map(q=>new X.Vector2(...q)),28));
-  const WOOD="#7b4a26", GREEN="#3f8f4a", GOLD="#f2c14e", DARK="#2b2230";
+  const WOOD="#c08a55", GREEN="#45b85c", GOLD="#f2c14e", DARK="hole"; /* DARK parts, like eyes, become gaps in the dots */ mats[DARK]=mat("#000000");
 
   /* ---- the shapes. c is the main color, d is the next color in the theme ---- */
   const SHAPES = {
@@ -703,21 +873,20 @@ async function start(){
     candle:c=>g(m(cyl(1,1),c,0,-.35,0,.3,1.2,.3),m(sph(),"#ffb52e",0,.52,0,.15,.3,.15),m(sph(),"#fff3b8",0,.47,.08,.08,.16,.08)),
     heart:c=>m(heartG(),c),
     flower:(c,d)=>g(many(6,(i,a)=>m(sph(),c,Math.cos(a)*.56,Math.sin(a)*.56,0,.38,.38,.16)),m(sph(),d===c?GOLD:"#ffd34d",0,0,.08,.34,.34,.22)),
-    tophat:(c,d)=>g(m(cyl(1,1),DARK,0,-.55,0,1,.1,1),m(cyl(1.05,.95),c==="#f5c542"?GREEN:c,0,.1,0,.62,1.25,.62),m(cyl(1,1),GOLD,0,-.33,0,.645,.24,.645)),
+    tophat:(c,d)=>g(m(cyl(1,1),c==="#f5c542"?GREEN:c,0,-.55,0,1,.1,1),m(cyl(1.05,.95),c==="#f5c542"?GREEN:c,0,.1,0,.62,1.25,.62),m(cyl(1,1),GOLD,0,-.33,0,.645,.24,.645)),
     clover:()=>g(many(4,(i,a)=>m(heartG(),"#5fdc7f",Math.cos(a+PI/4)*.52,Math.sin(a+PI/4)*.52,0,.55,.55,.5,0,0,a-PI/4)),m(cyl(1,1),"#5fdc7f",.12,-.75,0,.06,.8,.06,0,0,.25)),
     coin:()=>g(m(cyl(1,1,36),GOLD,0,0,0,.85,.16,.85,PI/2),m(tor(.08),"#d99a1c",0,0,.09,.66),m(tor(.08),"#d99a1c",0,0,-.09,.66)),
-    hamantasch:(c,d)=>g(m(cyl(1,1.15,3),"#e3b368",0,0,0,1,.4,1,PI/2),m(sph(),"#6b2340",0,0,.2,.42,.42,.16)),
+    hamantasch:(c,d)=>g(m(cyl(1,1.15,3),"#e3b368",0,0,0,1,.4,1,PI/2),m(sph(),"#d2477d",0,0,.2,.42,.42,.16)),
     crown:c=>g(m(cyl(1,1),GOLD,0,-.4,0,.8,.45,.8),many(7,(i,a)=>g(m(cone(4),GOLD,Math.cos(a)*.7,.12,Math.sin(a)*.7,.24,.75,.24),m(sph(),c,Math.cos(a)*.7,.55,Math.sin(a)*.7,.12)))),
     mask:(c,d)=>g(m(cut("mask",s=>{ s.moveTo(0,.25); s.bezierCurveTo(.5,.7,1.1,.6,1.2,.35); s.bezierCurveTo(1.1,-.5,.4,-.65,0,-.1); s.bezierCurveTo(-.4,-.65,-1.1,-.5,-1.2,.35); s.bezierCurveTo(-1.1,.6,-.5,.7,0,.25); },.12),c),m(sph(),DARK,-.55,.1,.1,.25,.14,.08),m(sph(),DARK,.55,.1,.1,.25,.14,.08)),
     matzah:()=>g(m(box(),"#e6cf9b",0,0,0,1.6,1.6,.12),many(16,i=>m(sph(),"#b98c4a",(i%4-1.5)*.38,((i>>2)-1.5)*.38,.06,.075,.075,.03)),many(16,i=>m(sph(),"#b98c4a",(i%4-1.5)*.38,((i>>2)-1.5)*.38,-.06,.075,.075,.03))),
-    cup:c=>g(m(lathe("cup",[[0,-.95],[.5,-.95],[.45,-.85],[.1,-.75],[.09,-.25],[.45,0],[.6,.5],[.55,.9],[.5,.9],[.5,.5],[0,.1]]),"#dfe4ec"),m(cyl(1,1),"#8b1e3f",0,.66,0,.52,.04,.52)),
+    cup:c=>g(m(lathe("cup",[[0,-.95],[.5,-.95],[.45,-.85],[.1,-.75],[.09,-.25],[.45,0],[.6,.5],[.55,.9],[.5,.9],[.5,.5],[0,.1]]),"#dfe4ec"),m(cyl(1,1),"#e0527c",0,.66,0,.52,.04,.52)),
     magen:c=>g(m(tor(.1,3),c,0,0,0,.98,.98,.98,0,0,PI/2),m(tor(.1,3),c,0,0,0,.98,.98,.98,0,0,-PI/2)),
     egg:(c,d)=>g(m(sph(),c,0,0,0,.72,.95,.72),m(tor(.07),d,0,.2,0,.71,.71,.9,PI/2),m(tor(.07),"#ffffff",0,-.2,0,.71,.71,.9,PI/2)),
-    bunny:()=>g(m(sph(),"#ffffff",0,-.3,0,.62),many(2,i=>m(sph(),"#ffffff",i?-.24:.24,.62,0,.15,.55,.12,0,0,i?.18:-.18)),many(2,i=>m(sph(),"#ff9cc4",i?-.24:.24,.62,.08,.08,.4,.07,0,0,i?.18:-.18)),many(2,i=>m(sph(),DARK,i?-.2:.2,-.18,.55,.07)),m(sph(),"#ff7aa8",0,-.36,.6,.08)),
-    poppy:()=>g(many(4,(i,a)=>m(sph(),"#c93444",Math.cos(a)*.42,Math.sin(a)*.42,0,.52,.52,.17)),m(sph(),"#1d1a1f",0,0,.13,.24,.24,.14)),
-    sunrise:(c,d)=>g(m(tor(.1,30,PI),c,0,-.35,0,.55),many(7,i=>{const a=(i+.5)/7*PI;return m(cone(4),d,Math.cos(a)*.92,-.35+Math.sin(a)*.92,0,.1,.42,.1,0,0,a-PI/2)}),m(box(),c,0,-.42,0,1.9,.1,.1)),
+    bunny:()=>g(m(sph(),"#ffffff",0,-.3,0,.62),many(2,i=>m(sph(),"#ffffff",i?-.24:.24,.62,0,.15,.55,.12,0,0,i?.18:-.18)),many(2,i=>m(sph(),"#ff9cc4",i?-.24:.24,.62,.08,.08,.4,.07,0,0,i?.18:-.18)),many(2,i=>m(sph(),"#4a6cff",i?-.22:.22,-.16,.58,.1)),m(sph(),"#ff7aa8",0,-.36,.6,.08)),
+    poppy:()=>g(many(4,(i,a)=>m(sph(),"#c93444",Math.cos(a)*.42,Math.sin(a)*.42,0,.52,.52,.17)),m(sph(),"#ffd9a0",0,0,.13,.24,.24,.14)),
     tie:c=>g(m(cut("tie",poly([[-.2,.65],[.2,.65],[.42,-.65],[0,-1.1],[-.42,-.65]]),.14),c,0,-.15,0),m(cut("knot",poly([[-.32,.2],[.32,.2],[.18,-.2],[-.18,-.2]]),.22),c,0,.82,0)),
-    mug:c=>g(m(cyl(1,1),c,0,0,0,.6,1.15,.6),m(cyl(1,1),"#4a2b18",0,.56,0,.52,.06,.52),m(tor(.2),c,.65,0,0,.34)),
+    mug:c=>g(m(cyl(1,1),c,0,0,0,.6,1.15,.6),m(cyl(1,1),"#c08a55",0,.56,0,.52,.06,.52),m(tor(.2),c,.65,0,0,.34)),
     rocket:c=>g(m(cyl(1,1),c,0,0,0,.28,1.2,.28),m(cone(),"#ffffff",0,.82,0,.36,.5,.36),m(cyl(1,1),"#d9b98a",.3,-.65,0,.05,1.1,.05)),
     gear:c=>g(m(tor(.28),c,0,0,0,.62),many(8,(i,a)=>m(box(),c,Math.cos(a)*.88,Math.sin(a)*.88,0,.3,.26,.3,0,0,a))),
     hardhat:c=>g(m(geo("dome",()=>new X.SphereGeometry(1,28,14,0,PI*2,0,PI/2)),"#ffc02e",0,-.2,0,.82,.85,.82),m(cyl(1,1),"#ffc02e",0,-.24,.08,1,.09,1.08),m(box(),"#e59e12",0,.28,0,.2,.95,1.2)),
@@ -726,139 +895,215 @@ async function start(){
     pomegranate:()=>g(m(sph(),"#c93a5c",0,-.1,0,.8),many(6,(i,a)=>m(cone(4),"#c93a5c",Math.cos(a)*.17,.8,Math.sin(a)*.17,.12,.38,.12))),
     orb:c=>m(sph(),c,0,0,0,.6),
     pumpkin:()=>g(many(7,(i,a)=>m(sph(),"#ff7a1a",Math.cos(a)*.4,-.1,Math.sin(a)*.4,.5,.66,.5)),m(cyl(.7,1,8),GREEN,0,.7,0,.12,.4,.12,0,0,.15)),
-    ghost:()=>g(m(sph(),"#f4eeff",0,.25,0,.62),m(cyl(1,1.15),"#f4eeff",0,-.3,0,.62,1.05,.62),many(6,(i,a)=>m(sph(),"#f4eeff",Math.cos(a)*.48,-.82,Math.sin(a)*.48,.24)),m(sph(),DARK,-.2,.28,.55,.09,.14,.08),m(sph(),DARK,.2,.28,.55,.09,.14,.08)),
+    ghost:()=>g(m(cut("ghost",s=>{ s.moveTo(-.62,-.9); s.lineTo(-.62,.3); s.absarc(0,.3,.62,PI,0,true); s.lineTo(.62,-.9); s.quadraticCurveTo(.42,-.55,.21,-.9); s.quadraticCurveTo(0,-.55,-.21,-.9); s.quadraticCurveTo(-.42,-.55,-.62,-.9); },.3),"#e4d8ff"),many(2,i=>m(sph(),DARK,i?-.22:.22,.36,0,.12,.18,.6)),m(sph(),DARK,0,.02,0,.1,.12,.6)),
     bat:()=>g(m(cut("bat",poly([[0,-.35],[.3,-.1],[.55,-.35],[.8,-.05],[1.25,-.2],[1,.4],[.5,.3],[.2,.3],[.15,.55],[0,.38],[-.15,.55],[-.2,.3],[-.5,.3],[-1,.4],[-1.25,-.2],[-.8,-.05],[-.55,-.35],[-.3,-.1]]),.12),"#a56be6")),
     leaf:c=>g(m(leafG(),c),m(cyl(1,1),WOOD,0,-.45,.02,.035,1.7,.1)),
-    acorn:()=>g(m(sph(),"#c98544",0,-.2,0,.52,.75,.52),m(sph(),"#6d4424",0,.22,0,.64,.36,.64),m(cyl(1,1),"#6d4424",0,.65,0,.06,.32,.06)),
+    acorn:()=>g(m(sph(),"#c98544",0,-.2,0,.52,.75,.52),m(sph(),"#a8703f",0,.22,0,.64,.36,.64),m(cyl(1,1),"#a8703f",0,.65,0,.06,.32,.06)),
     pie:()=>g(m(cyl(1,.8),"#d99a50",0,-.1,0,.95,.35,.95,.7),m(cyl(1,1),"#e8762c",0,.05,.13,.8,.08,.8,.7),m(sph(),"#ffffff",0,.14,.22,.22,.14,.22)),
     dreidel:(c,d)=>g(m(box(),c,0,.1,0,.95,.95,.95),m(cone(4),c,0,-.68,0,.67,.6,.67,PI,PI/4),m(cyl(1,1),d,0,.85,0,.1,.6,.1),m(box(),d,0,.1,0,.99,.12,.99)),
-    snowflake:c=>g(many(3,i=>m(box(),c,0,0,0,.13,2,.13,0,0,i*PI/3)),many(6,(i,a)=>g(m(box(),c,Math.cos(a+PI/2)*.66-Math.sin(a+PI/2)*.14,Math.sin(a+PI/2)*.66+Math.cos(a+PI/2)*.14,0,.09,.4,.1,0,0,a+.8),m(box(),c,Math.cos(a+PI/2)*.66+Math.sin(a+PI/2)*.14,Math.sin(a+PI/2)*.66-Math.cos(a+PI/2)*.14,0,.09,.4,.1,0,0,a-.8)))),
-    butterfly:(c,d)=>g(many(2,i=>g(m(sph(),c,i?-.5:.5,.28,0,.5,.42,.07,0,0,i?-.5:.5),m(sph(),d,i?-.4:.4,-.36,0,.34,.3,.07,0,0,i?.4:-.4))),m(sph(),DARK,0,0,0,.09,.55,.09)),
+    butterfly:(c,d)=>g(many(2,i=>g(m(sph(),c,i?-.5:.5,.28,0,.5,.42,.07,0,0,i?-.5:.5),m(sph(),d,i?-.4:.4,-.36,0,.34,.3,.07,0,0,i?.4:-.4))),m(sph(),"#ffffff",0,0,0,.09,.55,.09)),
     sun:()=>g(m(sph(),"#ffb400",0,0,0,.55),many(10,(i,a)=>m(cone(4),"#ff8a1f",Math.cos(a)*.87,Math.sin(a)*.87,0,.13,.42,.13,0,0,a-PI/2))),
     melon:()=>g(m(cut("melon",s=>{ s.moveTo(-1,.4); s.absarc(0,.4,1,PI,0,false); s.lineTo(-1,.4); },.26),"#2f9e4f"),m(cut("melon2",s=>{ s.moveTo(-.84,.4); s.absarc(0,.4,.84,PI,0,false); s.lineTo(-.84,.4); },.3),"#ff5d57",0,.09,0),many(5,i=>m(sph(),DARK,(i-2)*.28,.1-(i%2)*.24,.24,.05,.08,.03)))
   };
+  const rnd = (a,b) => a+Math.random()*(b-a), pickOne = a => a[Math.random()*a.length|0];
 
-  /* ---- clock ring and the 15 minute markers ---- */
-  const ring = new X.Group(), tick = new X.InstancedMesh(new X.BoxGeometry(1,1,1), new X.MeshStandardMaterial({roughness:.4,transparent:true}), 60);
-  ring.add(tick); S.add(ring);
-  const bits = new X.Group(), sky = new X.Group(); S.add(bits, sky);
-  const dum = new X.Object3D(), col = new X.Color();
-  const dot = (soft) => { const c=document.createElement("canvas"); c.width=c.height=64; const x=c.getContext("2d"), r=x.createRadialGradient(32,32,0,32,32,32); r.addColorStop(0,"#fff"); r.addColorStop(soft?.15:.6,soft?"#ffffffaa":"#fff"); r.addColorStop(1,"#fff0"); x.fillStyle=r; x.fillRect(0,0,64,64); return new X.CanvasTexture(c); };
-  const tDot = dot(false), tSoft = dot(true);
-  const tCloud = (()=>{ const c=document.createElement("canvas"); c.width=256; c.height=128; const x=c.getContext("2d"); [[70,80,44],[110,58,50],[160,66,46],[196,84,34],[128,88,40]].forEach(([a,b,r])=>{ const q=x.createRadialGradient(a,b,0,a,b,r); q.addColorStop(0,"#ffffffee"); q.addColorStop(.55,"#ffffffaa"); q.addColorStop(1,"#fff0"); x.fillStyle=q; x.fillRect(0,0,256,128); }); return new X.CanvasTexture(c); })();
-
-  let W=1, H=1, half=3.64, halfW=1, unit=1, phone=false, home={x:0,y:0,r:1}, marks=[], theme=null, wx="", anim=[], quality=1.75;
-  const rnd = (a,b) => a+Math.random()*(b-a);
-
-  function measure(){
-    const w=innerWidth, h=canvas.clientHeight||innerHeight;
-    if (w!==W || Math.abs(h-H)>2) { W=w; H=h; R.setPixelRatio(Math.min(devicePixelRatio||1,quality)); R.setSize(W,H,false); cam.aspect=W/H; cam.updateProjectionMatrix(); }
-    half = Math.tan(cam.fov*PI/360)*cam.position.z; halfW = half*W/H; unit = Math.min(half,halfW); phone = W<=820;
-    const b=document.getElementById("dial").getBoundingClientRect(), k=2*half/H;
-    home = {x:(b.left+b.width/2-W/2)*k, y:-(b.top+scrollY+b.height/2-H/2)*k, r:b.width/2*k};
-    marks = [...document.querySelectorAll("[data-scene]")].map((e,i)=>{ const q=e.getBoundingClientRect(); return {name:e.dataset.scene, at:i?Math.max(1,q.top+scrollY+q.height/2-innerHeight/2):0}; });
-    const end = document.documentElement.scrollHeight-innerHeight;
-    if (marks.length>1) marks[marks.length-1].at = Math.max(marks[marks.length-2].at+1, end);
+  /* ---- turning a shape into dots: scatter them over its surface ---- */
+  function fromShape(o){
+    o.updateMatrixWorld(true);
+    const list=[], balls=[], holes=[], a=new X.Vector3(), b=new X.Vector3(), c=new X.Vector3(), q=new X.Vector3();
+    o.traverse(e=>{ if(!e.isMesh) return;
+      const inv=e.matrixWorld.clone().invert(); if(e.userData.c===DARK){ holes.push(inv); return; }
+      const P=e.geometry.attributes.position, I=e.geometry.index, n=I?I.count:P.count, tri=[], sum=[]; let area=0;
+      for(let i=0;i<n;i+=3){ const t=[0,1,2].map(k=>new X.Vector3().fromBufferAttribute(P,I?I.getX(i+k):i+k).applyMatrix4(e.matrixWorld)); a.subVectors(t[1],t[0]); b.subVectors(t[2],t[0]); const f=c.crossVectors(a,b).length()/2; if(f>1e-7){ area+=f; tri.push([...t,c.clone().normalize()]); sum.push(area); } }
+      const it={e,tri,sum,area,w:Math.pow(area,.8),col:new X.Color(e.userData.c),box:e.geometry.type==="BoxGeometry"}; list.push(it);
+      if(e.geometry.type==="SphereGeometry") balls.push({e,inv}); });
+    const total=list.reduce((s,i)=>s+i.w,0), out=[];
+    const spot = () => { let r=Math.random()*total, k=0; while(k<list.length-1&&r>list[k].w) r-=list[k++].w; const it=list[k], p=new X.Vector3(), n=new X.Vector3();
+      if(it.box && Math.random()<.5){ const v=[rnd(-.5,.5),rnd(-.5,.5),rnd(-.5,.5)], f=Math.random()*3|0; [0,1,2].forEach(i=>{ if(i!==f) v[i]=Math.random()<.5?-.5:.5; }); p.set(...v).applyMatrix4(it.e.matrixWorld); v[f]=0; n.set(...v).transformDirection(it.e.matrixWorld); }
+      else { const r=Math.random()*it.area; let lo=0, hi=it.sum.length-1; while(lo<hi){ const m=lo+hi>>1; it.sum[m]<r?lo=m+1:hi=m; } const t=it.tri[lo]; let u=Math.random(), v=Math.random(); if(u+v>1){u=1-u;v=1-v;} p.copy(t[0]).addScaledVector(a.subVectors(t[1],t[0]),u).addScaledVector(b.subVectors(t[2],t[0]),v); n.copy(t[3]); }
+      return {p,n,it}; };
+    for(let i=0;i<N;i++){ let s, tries=0;
+      do s=spot(); while(tries++<8 && (holes.some(h=>q.copy(s.p).applyMatrix4(h).length()<1.25) || balls.some(w=>w.e!==s.it.e && q.copy(s.p).applyMatrix4(w.inv).length()<.95)));
+      out.push([s.p.x,s.p.y,s.p.z,s.n.x,s.n.y,s.n.z,s.it.col]); }
+    /* center it and make every shape the same size */
+    const box=new X.Box3(); out.forEach(d=>box.expandByPoint(q.set(d[0],d[1],d[2]))); const mid=box.getCenter(a), w=box.getSize(b), k=2/Math.max(w.y,Math.hypot(w.x,w.z*.8)*1.1);
+    out.forEach(d=>{ d[0]=(d[0]-mid.x)*k; d[1]=(d[1]-mid.y)*k; d[2]=(d[2]-mid.z)*k; });
+    return out;
   }
 
-  /* ---- where the 15 shapes go. Each returns x, y, z, size in screen units ---- */
-  const PLACE = {
-    dial:j=>{ const a=PI/2-(j+.5)/60*PI*2, r=home.r*.995; return [home.x+Math.cos(a)*r, home.y+Math.sin(a)*r, .15, home.r*.052*(j%3===1?1.5:1.12)]; },
-    grid:(j,s)=>[s.x+(j%3-1)*s.u*.5, (2-Math.floor(j/3))*s.u*.4, 0, s.u*.15],
-    wreath:(j,s)=>{ const a=j/15*PI*2+s.t*.12; return [s.x+Math.cos(a)*s.u*.72, Math.sin(a)*s.u*.72, 0, s.u*(j%2?.16:.11)]; },
-    list:(j,s)=> j<5 ? [s.x+Math.sin(j*1.9)*s.u*.14, (2-j)*s.u*.4, .4, s.u*.19] : [s.x+Math.cos(j*2.4+s.t*.1)*s.u*.95, Math.sin(j*2.4+s.t*.1)*s.u*.9, -2, s.u*.07],
-    path:(j,s)=>{ const z=((j/15*16 + s.walk*14) % 16) - 13; return [s.x*(10-z)/10+(j%2?1:-1)*s.u*(.62), -s.u*.35, z, s.u*.21]; },
-    sunrise:(j,s)=>{ const a=PI*(1-(j+.5)/15); return [s.x+Math.cos(a)*s.u*.92, s.u*(phone?.45:-.1)+Math.sin(a)*s.u*.72, 0, s.u*(j%2?.13:.09)]; }
+  /* ---- shapes drawn straight from dots. Each dot is x, y, z, the way it faces, and a color ---- */
+  const C = h => new X.Color(h), flat = (x,y,z,c) => [x,y,z,0,0,1,c];
+  const DRAW = {
+    dial(T){ const lit=[T.accent,...T.bits].map(C), dim=C(T.accent).lerp(C("#39415c"),.86), pale=C("#dfe4f5");
+      return Array.from({length:N},(_,i)=>{ const r=Math.random(); let n, rad, a, c;
+        if(r<.56){ n=i%15; a=(n+.5+rnd(-.36,.36))/60*TAU; rad=rnd(.79,.97); c=Math.random()<.5?lit[0]:lit[n%lit.length]; }           /* the first 15 minutes */
+        else if(r<.86){ n=15+i%45; a=(n+.5+rnd(-.07,.07))/60*TAU; rad=rnd(n%5?.87:.82,.95); c=dim; }                                /* the other 45 */
+        else { n=-1; a=Math.random()*TAU; rad=1.02+Math.pow(Math.random(),3)*.05; c=Math.random()<.2?pale:dim; }                    /* the outer edge */
+        return [...flat(Math.sin(a)*rad,Math.cos(a)*rad,rnd(-.03,.03),c),n]; }); },
+    sunrise(T){ const gold=C("#ffd27a"), ac=C(T.accent), bits=T.bits.map(C), y0=-.3;
+      return Array.from({length:N},()=>{ const r=Math.random();
+        if(r<.36){ const a=Math.random()*PI, q=Math.random()<.35?.5:.5*Math.sqrt(Math.random()); return flat(Math.cos(a)*q,y0+Math.sin(a)*q,Math.sqrt(.25-Math.min(.25,q*q)),gold); }
+        if(r<.68){ const j=Math.random()*11|0, a=(j+.5)/11*PI, q=rnd(.6,j%2?.86:1.05); return flat(Math.cos(a)*q+rnd(-.02,.02),y0+Math.sin(a)*q+rnd(-.02,.02),0,bits[j%bits.length]); }
+        if(r<.76) return flat(rnd(-1.15,1.15),y0-.03,rnd(-.1,.1),ac);
+        const j=1+(Math.random()*6|0), w=(j%2?.95:.7)-j*.07, x=rnd(-w,w); return flat(x,y0-.03-j*.1+Math.sin(x*11+j*2)*.014,rnd(-.15,.15),Math.abs(x)<.28?gold:ac); }); },
+    snowflake(T){ const bits=T.bits.map(C), L=[[0,0,0,1.15],[0,.42,.3,.72],[0,.42,-.3,.72],[0,.72,.24,.98],[0,.72,-.24,.98],[0,.18,.17,.3],[0,.18,-.17,.3]];
+      return Array.from({length:N},(_,i)=>{ const l=Math.random()<.42?L[0]:L[1+(Math.random()*6|0)], t=Math.random(), a=(i%6)/6*TAU, x=l[0]+(l[2]-l[0])*t+rnd(-.028,.028), y=l[1]+(l[3]-l[1])*t+rnd(-.028,.028); return flat(x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a),rnd(-.06,.06),bits[(i%6+(l===L[0]?0:1))%bits.length]); }); },
+    path(T){ const ac=C(T.accent), pale=C("#ffffff"), bits=T.bits.map(C), gold=C("#ffd27a");
+      const mid=t=>Math.sin(t*5.6+.4)*.5*(1-t*.75), wide=t=>.34*Math.pow(1-t,1.3)+.018, up=t=>-1+Math.pow(t,.8)*1.35;
+      return Array.from({length:N},()=>{ const r=Math.random(), t=1-Math.pow(Math.random(),.6);
+        if(r<.4) return flat(mid(t)+(Math.random()<.5?-1:1)*wide(t),up(t),-t,ac);
+        if(r<.6){ const k=Math.random()*15|0, s=1-Math.pow(1-(k+.5)/15,.8), w=wide(s), a=Math.random()*TAU, q=Math.sqrt(Math.random()); return flat(mid(s)+(k%2?.4:-.4)*w+Math.cos(a)*q*w*.2,up(s)+Math.sin(a)*q*w*.36,-s,pale); }          /* 15 footprints, one for each minute */
+        if(r<.76){ const s=Math.random(), side=Math.random()<.5?-1:1, x=mid(s)+side*(wide(s)+rnd(.03,.75)); return flat(Math.max(-1.1,Math.min(1.1,x)),up(s)+rnd(0,.05)*(1-s),-s,pickOne(bits)); }
+        if(r<.84){ const x=rnd(-1.1,1.1); return flat(x,.36+Math.sin(x*3+1)*.06,-1,ac); }
+        const a=Math.random()*TAU, q=Math.random()<.3?.24:.24*Math.sqrt(Math.random()); return flat(.42+Math.cos(a)*q,.76+Math.sin(a)*q,-1,gold); }); }
   };
 
+  /* ---- the cloud. The graphics chip moves the dots between two shapes, so phones stay fast ---- */
+  const U = {uK:{value:0},uT:{value:0},uPR:{value:1},uOp:{value:0},uDot:{value:1},uUsed:{value:-1},uSec:{value:-1},uDA:{value:0},uDB:{value:0},
+    uOA:{value:new X.Vector3()},uOB:{value:new X.Vector3()},uSA:{value:1},uSB:{value:1},uRA:{value:new X.Matrix3()},uRB:{value:new X.Matrix3()}};
+  const look = new X.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,blending:X.AdditiveBlending,uniforms:U,
+    vertexShader:`attribute vec3 pA,pB,nA,nB,cA,cB; attribute float aSize,aPh,aMin;
+      uniform float uK,uT,uPR,uDot,uUsed,uSec,uDA,uDB,uSA,uSB; uniform vec3 uOA,uOB; uniform mat3 uRA,uRB; varying vec3 vC; varying float vA;
+      void main(){
+        float burst=sin(uK*3.14159), dial=uDA*(1.-uK)+uDB*uK, size=aSize, a=1.;
+        vec3 p=mix(uRA*pA*uSA+uOA, uRB*pB*uSB+uOB, uK);
+        p+=vec3(cos(aPh)*sin(aPh*1.7),sin(aPh*2.3),cos(aPh*1.3))*burst*.8;
+        p+=vec3(sin(uT*.7+aPh),cos(uT*.6+aPh),0.)*mix(.022,.008,dial);
+        float nz=mix((uRA*nA).z,(uRB*nB).z,uK); a*=mix(.16,1.,smoothstep(-.3,.35,nz));
+        if(dial>.01 && aMin>-.5){
+          float now=1.-step(.5,abs(aMin-uSec));
+          if(aMin<14.5 && uUsed>=0.) a*=mix(1.,mix(.22,1.15,clamp(uUsed*15.-aMin,0.,1.)),dial);
+          a*=1.+now*dial*step(14.5,aMin)*1.2; size*=1.+now*dial*mix(.25,.7,step(14.5,aMin));
+        }
+        vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv; gl_PointSize=size*uDot*uPR*(31./-mv.z);
+        vC=mix(cA,cB,uK); vA=a; }`,
+    fragmentShader:`uniform float uOp; varying vec3 vC; varying float vA; void main(){ float d=length(gl_PointCoord-.5), a=smoothstep(.5,0.,d); gl_FragColor=vec4(vC,min(1.,a*a*vA*uOp)); }`});
+  const cloud = new X.Points(new X.BufferGeometry(),look); cloud.frustumCulled=false; cloud.renderOrder=2;
+  const sky = new X.Group(); S.add(sky,cloud);
+  const size=new Float32Array(N), phase=new Float32Array(N); for(let i=0;i<N;i++){ size[i]=(small?1:.75)+Math.random()*(Math.random()<.86?1.1:1.9); phase[i]=Math.random()*TAU; }
+
+  const paint = (w,h,f) => { const c=document.createElement("canvas"); c.width=w; c.height=h; f(c.getContext("2d")); return new X.CanvasTexture(c); };
+  const puff = (x,a,b,r,stops,w,h) => { const q=x.createRadialGradient(a,b,0,a,b,r); stops.forEach(([k,c])=>q.addColorStop(k,c)); x.fillStyle=q; x.fillRect(0,0,w,h); };
+  const tDot = paint(64,64,x=>puff(x,32,32,32,[[0,"#fff"],[.25,"#ffffffcc"],[1,"#fff0"]],64,64));
+  const tSoft = paint(128,128,x=>puff(x,64,64,64,[[0,"#ffffffcc"],[.2,"#ffffff66"],[.5,"#ffffff22"],[1,"#fff0"]],128,128));
+  const tCloud = paint(256,128,x=>[[70,80,44],[110,58,50],[160,66,46],[196,84,34],[128,88,40]].forEach(([a,b,r])=>puff(x,a,b,r,[[0,"#ffffffcc"],[.55,"#ffffff66"],[1,"#fff0"]],256,128)));
+
+  let W=0, H=1, half=3.64, halfW=1, narrow=false, home={x:0,y:0,r:1}, side={x:0,u:1}, marks=[], sets=[], pair="", theme=null, wx="", anim=[], quality=small?1.5:2, soft=0;
+
+  function measure(){
+    const w=root.clientWidth, h=canvas.clientHeight||innerHeight;
+    if (w!==W || Math.abs(h-H)>2) { W=w; H=h; const pr=Math.min(devicePixelRatio||1,quality); R.setPixelRatio(pr); U.uPR.value=pr; R.setSize(W,H,false); cam.aspect=W/H; cam.updateProjectionMatrix(); }
+    half = Math.tan(cam.fov*PI/360)*cam.position.z; halfW = half*W/H; narrow = W<=1000;
+    const k=2*half/H, b=document.getElementById("dial").getBoundingClientRect(), edge=document.querySelector(".band .card").getBoundingClientRect().right, open=W-edge-50;
+    home = {x:(b.left+b.width/2-W/2)*k, y:-(b.top+scrollY+b.height/2-H/2)*k, r:b.width/2*k*.97};
+    side = narrow ? {x:0, u:Math.min(half*.44,halfW*.8)} : {x:(edge+open/2-W/2)*k, u:Math.min(half*.66, open*k*.43)};
+    /* On wide screens a shape is ready when its card is centered. On narrow ones, when the gap above its card is centered. */
+    let above=0;
+    marks = [...document.querySelectorAll("[data-scene]")].map((e,i)=>{ const q=(e.querySelector(".card,.info")||e).getBoundingClientRect(), mid=narrow?(above+q.top)/2:q.top+q.height/2; above=q.bottom; return {name:e.dataset.scene, at:i?Math.max(1,mid+scrollY-innerHeight/2):0}; });
+    const end = root.scrollHeight-innerHeight; if (marks.length>1) marks[marks.length-1].at = Math.max(marks[marks.length-2].at+1, Math.min(end,marks[marks.length-1].at));
+  }
+
+  /* ---- build every shape for today's theme and weather ---- */
   function build(T, weather, night){
-    theme=T; wx=weather;
-    const on=T.on==="#ffffff";
-    for (let i=0;i<60;i++) tick.setColorAt(i, col.set(i<15 ? (on?"#ffffff":T.pop) : (on?mix(T.sky[1],"#ffffff",.45):mix(T.sky[1],T.on,.35))));
-    tick.instanceColor.needsUpdate=true;
-    bits.clear();
-    for (let j=0;j<15;j++){ const n=T.bits.length, s=SHAPES[T.shapes[j%T.shapes.length]](T.bits[j%n],T.bits[(j+1)%n]), h=g(s); h.userData.lit=1; bits.add(h); }
-    sky.traverse(o=>{ if(o.isMesh||o.isPoints||o.isLineSegments) o.geometry.dispose(); if(o.material) o.material.dispose(); }); sky.clear(); anim=[];
-    const light=on?"#ffffff":"#7d8b98", few=phone?.55:1;
-    if (wx==="snow") drops(520*few|0, new X.PointsMaterial({map:tDot,color:on?"#ffffff":"#7fa6cc",size:.105,transparent:true,depthWrite:false,opacity:.95}), .75, .35);
-    if (wx==="rain") rain(420*few|0, on?"#cfe3ff":"#476179");
-    if (wx==="cloudy"||wx==="rain"||wx==="snow") clouds(wx==="cloudy"?9:6, on?"#dfe6ee":"#ffffff", wx==="cloudy"?.55:.32, 1.05);
-    if (wx==="fog") clouds(12, on?"#c9d2da":"#ffffff", .3, -.15);
+    const same = theme===T && sets.length; theme=T; wx=weather; measure();
+    if (!same) {
+      const old=cloud.geometry, ge=cloud.geometry=new X.BufferGeometry(), done={}; sets.forEach((s,i)=>Object.keys(s).forEach(k=>{ if(s[k].isBufferAttribute) old.setAttribute("x"+k+i,s[k]); })); old.dispose();
+      let turn=0; const n=T.bits.length;
+      sets = marks.map(e=>{
+        let key=e.name; if(key==="holiday"){ key=T.shapes[turn%T.shapes.length]; const seen=T.shapes.indexOf(key)!==turn%T.shapes.length||turn>=T.shapes.length; e.mix=seen?turn:0; turn++; }
+        if (!DRAW[key] && !SHAPES[key]) key="star";
+        const id=key+"|"+(e.mix||0); if(done[id]) return done[id];
+        const j=(e.mix||0)+T.shapes.indexOf(key)+n, D=DRAW[key] ? DRAW[key](T) : fromShape(g(SHAPES[key](T.bits[j%n],T.bits[(j+1)%n])));
+        const p=new Float32Array(N*3), nn=new Float32Array(N*3), c=new Float32Array(N*3), min=new Float32Array(N).fill(-1);
+        const z=DRAW[key]&&key!=="dial"?.84:1;
+        D.forEach((d,i)=>{ p.set([d[0]*z,d[1]*z,d[2]*z],i*3); nn.set(d.slice(3,6),i*3); const l=key==="dial"?0:rnd(0,.28); c.set([d[6].r+(1-d[6].r)*l,d[6].g+(1-d[6].g)*l,d[6].b+(1-d[6].b)*l],i*3); if(d.length>7) min[i]=d[7]; });
+        return done[id]={p:new X.BufferAttribute(p,3),n:new X.BufferAttribute(nn,3),c:new X.BufferAttribute(c,3),min:new X.BufferAttribute(min,1),dial:key==="dial"};
+      });
+      ge.setAttribute("aSize",new X.BufferAttribute(size,1)); ge.setAttribute("aPh",new X.BufferAttribute(phase,1)); ge.setAttribute("aMin",sets[0].min); pair="";
+      Object.values(G).forEach(x=>x.dispose()); 
+    }
+    sky.traverse(o=>{ if(o.isPoints||o.isLineSegments) o.geometry.dispose(); if(o.material) o.material.dispose(); }); sky.clear(); anim=[];
+    const few=small?.5:1;
+    backlight(); dust(small?160:420);
+    if (wx==="snow") drops(480*few|0, new X.PointsMaterial({map:tDot,color:"#e6ecff",size:.1,transparent:true,depthWrite:false,opacity:.8,blending:X.AdditiveBlending}), .75, .35);
+    if (wx==="rain") rain(420*few|0, "#8fa9ff");
+    if (wx==="cloudy"||wx==="rain"||wx==="snow") clouds(wx==="cloudy"?10:6, "#8d9cc8", wx==="cloudy"?.3:.2, 1.05);
+    if (wx==="fog") clouds(13, "#8d9cc8", .2, -.15);
     if (wx==="clear") night ? stars() : sunshine();
     if (T.party && !T.quiet) confetti(T.bits, 110*few|0);
     wake();
   }
+
+  /* ---- weather ---- */
   function field(n){ const p=new Float32Array(n*3); for(let i=0;i<n;i++){ p[i*3]=rnd(-1,1)*halfW*1.5; p[i*3+1]=rnd(-1,1)*half*1.5; p[i*3+2]=rnd(-5,3); } return p; }
+  const pointsOf = (p,ma,c) => { const ge=new X.BufferGeometry(); ge.setAttribute("position",new X.BufferAttribute(p,3)); if(c) ge.setAttribute("color",new X.BufferAttribute(c,3)); const o=new X.Points(ge,ma); o.frustumCulled=false; sky.add(o); return ge.attributes.position; };
+  const glow = (color,sz,opacity) => new X.PointsMaterial({map:tDot,color,size:sz,transparent:true,depthWrite:false,opacity,blending:X.AdditiveBlending});
+  /* The soft blue, orange and violet light on the right side of the page */
+  function backlight(){ [["#1f5dff",1,.95,11,8,.42],["#ff7326",1.06,-.18,6.5,8,.5],["#7a2bd6",.98,-.95,9,6,.26]].forEach(([color,x,y,w,h,o])=>{ const b=new X.Sprite(new X.SpriteMaterial({map:tSoft,color,transparent:true,opacity:o*(theme.quiet?.6:1)*(narrow?.7:1),depthWrite:false,depthTest:false,blending:X.AdditiveBlending})), k=narrow?.62:1; b.scale.set(w*k,h*k,1); b.position.set(halfW*x,half*y,-.5); b.renderOrder=-1; sky.add(b); }); }
+  function dust(n){ const p=field(n); for(let i=0;i<n;i++) p[i*3+2]=rnd(-9,0); pointsOf(p,glow("#99adff",.05,.5)); }
   function drops(n,material,speed,sway){
-    const ge=new X.BufferGeometry(), p=field(n), v=Float32Array.from({length:n},()=>rnd(.6,1.4)); ge.setAttribute("position",new X.BufferAttribute(p,3)); const o=new X.Points(ge,material); o.frustumCulled=false; sky.add(o);
-    anim.push((dt,t)=>{ for(let i=0;i<n;i++){ p[i*3+1]-=v[i]*speed*dt; p[i*3]+=Math.sin(t*.8+i)*sway*dt; if(p[i*3+1]<-half*1.5) p[i*3+1]=half*1.5; } ge.attributes.position.needsUpdate=true; });
+    const p=field(n), v=Float32Array.from({length:n},()=>rnd(.6,1.4)), at=pointsOf(p,material);
+    anim.push((dt,t)=>{ for(let i=0;i<n;i++){ p[i*3+1]-=v[i]*speed*dt; p[i*3]+=Math.sin(t*.8+i)*sway*dt; if(p[i*3+1]<-half*1.5) p[i*3+1]=half*1.5; } at.needsUpdate=true; });
   }
   function rain(n,color){
     const ge=new X.BufferGeometry(), a=field(n), p=new Float32Array(n*6), v=Float32Array.from({length:n},()=>rnd(6,10)); ge.setAttribute("position",new X.BufferAttribute(p,3));
-    const o=new X.LineSegments(ge,new X.LineBasicMaterial({color,transparent:true,opacity:.6})); o.frustumCulled=false; sky.add(o);
-    const f=dt=>{ for(let i=0;i<n;i++){ a[i*3+1]-=v[i]*dt; if(a[i*3+1]<-half*1.5) a[i*3+1]=half*1.5; const x=a[i*3],y=a[i*3+1],z=a[i*3+2]; p.set([x,y,z,x+.03,y+.36,z],i*6); } ge.attributes.position.needsUpdate=true; }; f(0); anim.push(f);
+    const o=new X.LineSegments(ge,new X.LineBasicMaterial({color,transparent:true,opacity:.42,depthWrite:false,blending:X.AdditiveBlending})); o.frustumCulled=false; sky.add(o);
+    const f=dt=>{ for(let i=0;i<n;i++){ const j=i*3, x=a[j], z=a[j+2]; a[j+1]-=v[i]*dt; if(a[j+1]<-half*1.5) a[j+1]=half*1.5; const y=a[j+1], q=i*6; p[q]=x; p[q+1]=y; p[q+2]=z; p[q+3]=x+.03; p[q+4]=y+.36; p[q+5]=z; } ge.attributes.position.needsUpdate=true; }; f(0); anim.push(f);
   }
   function clouds(n,color,opacity,level){
-    for(let i=0;i<n;i++){ const o=new X.Sprite(new X.SpriteMaterial({map:tCloud,color,transparent:true,opacity:opacity*rnd(.6,1),depthWrite:false})), s=rnd(2.6,5); o.scale.set(s,s/2,1); o.position.set((i/n*2-1)*halfW*1.6, half*(level>0?rnd(.62,1.02):rnd(-.9,.9)), rnd(-4,-1)); sky.add(o); const v=rnd(.05,.16); anim.push(dt=>{ o.position.x+=v*dt; if(o.position.x>halfW*2) o.position.x=-halfW*2; }); }
+    for(let i=0;i<n;i++){ const o=new X.Sprite(new X.SpriteMaterial({map:tCloud,color,transparent:true,opacity:opacity*rnd(.6,1),depthWrite:false})), s=rnd(2.8,5.4); o.scale.set(s,s/2,1); o.position.set((i/n*2-1)*halfW*1.6, half*(level>0?rnd(.62,1.02):rnd(-.9,.9)), rnd(-4,-1)); sky.add(o); const v=rnd(.05,.16); anim.push(dt=>{ o.position.x+=v*dt; if(o.position.x>halfW*2) o.position.x=-halfW*2; }); }
   }
   function sunshine(){
-    [[7,.4],[2.6,.9]].forEach(([s,opacity])=>{ const o=new X.Sprite(new X.SpriteMaterial({map:tSoft,color:"#fff2c4",transparent:true,opacity:opacity*(theme.quiet?.5:1),depthWrite:false})); o.scale.set(s,s,1); o.position.set(-halfW*.98,half*1.02,-3); sky.add(o); });
+    [[9,.3],[3.2,.55]].forEach(([s,opacity])=>{ const o=new X.Sprite(new X.SpriteMaterial({map:tSoft,color:"#ffc56e",transparent:true,opacity:opacity*(theme.quiet?.5:1),depthWrite:false,blending:X.AdditiveBlending})); o.scale.set(s,s,1); o.position.set(-halfW*1.2,half*1.25,-3); sky.add(o); });
   }
   function stars(){
-    const n=170, ge=new X.BufferGeometry(), p=field(n); for(let i=0;i<n;i++) p[i*3+2]=-5; ge.setAttribute("position",new X.BufferAttribute(p,3));
-    const ma=new X.PointsMaterial({map:tDot,color:theme.on==="#ffffff"?"#ffffff":theme.on,size:.07,transparent:true,depthWrite:false,opacity:.8}); const o=new X.Points(ge,ma); o.frustumCulled=false; sky.add(o); anim.push((dt,t)=>{ ma.opacity=.7+Math.sin(t*.7)*.15; });
+    const n=260, p=field(n); for(let i=0;i<n;i++) p[i*3+2]=-5; const ma=glow("#ffffff",.085,.8); pointsOf(p,ma); anim.push((dt,t)=>{ ma.opacity=.75+Math.sin(t*.7)*.2; });
   }
   function confetti(colors,n){
-    const ge=new X.BufferGeometry(), p=field(n), c=new Float32Array(n*3); for(let i=0;i<n;i++) col.set(colors[i%colors.length]).toArray(c,i*3);
-    ge.setAttribute("position",new X.BufferAttribute(p,3)); ge.setAttribute("color",new X.BufferAttribute(c,3)); const o=new X.Points(ge,new X.PointsMaterial({size:.09,vertexColors:true})); o.frustumCulled=false; sky.add(o);
-    anim.push((dt,t)=>{ for(let i=0;i<n;i++){ p[i*3+1]-=(.35+i%5*.08)*dt; p[i*3]+=Math.sin(t*2+i)*.25*dt; if(p[i*3+1]<-half*1.5) p[i*3+1]=half*1.5; } ge.attributes.position.needsUpdate=true; });
+    const p=field(n), c=new Float32Array(n*3), col=new X.Color(); for(let i=0;i<n;i++) col.set(colors[i%colors.length]).toArray(c,i*3);
+    const at=pointsOf(p,new X.PointsMaterial({size:.075,vertexColors:true,transparent:true,opacity:.85}),c);
+    anim.push((dt,t)=>{ for(let i=0;i<n;i++){ p[i*3+1]-=(.35+i%5*.08)*dt; p[i*3]+=Math.sin(t*2+i)*.25*dt; if(p[i*3+1]<-half*1.5) p[i*3+1]=half*1.5; } at.needsUpdate=true; });
   }
 
-  const ease = x => { x=Math.min(1,Math.max(0,(x-.18)/.64)); return x*x*(3-2*x); };
-  let time=0;
+  /* ---- each frame ---- */
+  const ease = x => { x=Math.min(1,Math.max(0,(x-.2)/.6)); return x*x*x*(x*(x*6-15)+10); }, M4=new X.Matrix4(), EU=new X.Euler();
+  let time=0, mx=0, my=0, gx=0, gy=0;
+  addEventListener("pointermove",e=>{ if(e.pointerType==="mouse"){ mx=e.clientX/innerWidth-.5; my=e.clientY/innerHeight-.5; } },{passive:true});
+  function aim(i,off,rot){                      /* where shape i sits, how big it is and which way it faces */
+    if(sets[i].dial){ off.set(home.x,home.y+scrollY*2*half/H,0); rot.identity(); return home.r; }
+    const still=state.still, v=theme.quiet?.2:.42; off.set(side.x,0,0);
+    EU.set(.1+(still?0:Math.sin(time*v*.7+i)*.07+gy*.25), still?-.3:Math.sin(time*v+i*1.7)*.5+gx*.5, 0); rot.setFromMatrix4(M4.makeRotationFromEuler(EU)); return side.u;
+  }
   function draw(dt){
-    const still=state.still; time+=dt;
-    const y=still?0:scrollY, k=2*half/H;
-    let i=0; while(i<marks.length-2 && y>=marks[i+1].at) i++;
-    const A=marks[i], B=marks[i+1]||A, f=A===B?0:(y-A.at)/(B.at-A.at), e=ease(f);
-    const s={x:phone?0:halfW*.5, u:phone?unit*.95:Math.min(unit,halfW*.5)*.92, t:time, walk:y/H};
-    const spin=theme&&theme.quiet?.12:.45, used=state.used;
-    bits.children.forEach((o,j)=>{
-      const p=PLACE[A.name](j,s), q=PLACE[B.name](j,s); if(A.name==="dial") p[1]+=y*k; if(B.name==="dial") q[1]+=y*k;
-      const arc=Math.sin(e*PI)*(j%2?1:-1);
-      o.position.set(p[0]+(q[0]-p[0])*e+arc*.5, p[1]+(q[1]-p[1])*e, p[2]+(q[2]-p[2])*e+Math.abs(arc)*1.2);
-      const want=used==null?1:(j<used*15?1.18:.5); o.userData.lit+=(want-o.userData.lit)*(still?1:Math.min(1,dt*4));
-      o.scale.setScalar((p[3]+(q[3]-p[3])*e)*o.userData.lit);
-      const c=o.children[0]; c.rotation.y=still?-.35:Math.sin(time*spin+j)*.75+e*PI*2*(i%2?1:-1); c.rotation.x=still?.15:.12+Math.sin(time*spin*.7+j*2)*.12;
-    });
-    /* The ring tips back and flies past the camera as you leave the clock. */
-    const r=i===0?ease(f*1.15):1; ring.visible=r<.99;
-    if (ring.visible){
-      ring.position.set(home.x+(s.x-home.x)*r, home.y+y*k*(1-r*.5), r*5); ring.rotation.set(-r*1.25,r*.5,r*.6); tick.material.opacity=1-r*r;
-      const sec=still?-1:new Date().getSeconds();
-      for(let n=0;n<60;n++){ const a=PI/2-(n+.5)/60*PI*2, first=n<15, len=home.r*(n===sec?.13:first?.085:.06), rad=home.r*.84; dum.position.set(Math.cos(a)*rad,Math.sin(a)*rad,n===sec?.12:0); dum.rotation.set(0,0,a-PI/2); dum.scale.set(home.r*(first?.034:n===sec?.03:.014),len,home.r*.05); dum.updateMatrix(); tick.setMatrixAt(n,dum.matrix); }
-      tick.instanceMatrix.needsUpdate=true;
-    }
+    if(!sets.length) return;
+    const still=state.still; time+=dt; soft = still ? scrollY : soft+(scrollY-soft)*Math.min(1,dt*8); gx+=(mx-gx)*Math.min(1,dt*4); gy+=(my-gy)*Math.min(1,dt*4);
+    let i=0; while(i<marks.length-2 && soft>=marks[i+1].at) i++;
+    const j=Math.min(i+1,marks.length-1), f=i===j?0:(soft-marks[i].at)/(marks[j].at-marks[i].at), e=still?(f<.5?0:1):ease(f), A=sets[i], B=sets[j], ge=cloud.geometry;
+    if(pair!==i+"-"+j){ pair=i+"-"+j; ge.setAttribute("position",A.p); ge.setAttribute("pA",A.p); ge.setAttribute("nA",A.n); ge.setAttribute("cA",A.c); ge.setAttribute("pB",B.p); ge.setAttribute("nB",B.n); ge.setAttribute("cB",B.c); }
+    U.uSA.value=aim(i,U.uOA.value,U.uRA.value); U.uSB.value=aim(j,U.uOB.value,U.uRB.value);
+    U.uK.value=e; U.uT.value=time; U.uDA.value=A.dial?1:0; U.uDB.value=B.dial?1:0; U.uUsed.value=state.used==null?-1:state.used; U.uSec.value=still?-1:new Date().getSeconds();
+    const rest=narrow?.75:.95, d=(A.dial?1-e:0)+(B.dial?e:0); U.uOp.value=rest+(1-rest)*d; U.uDot.value=narrow?.85:Math.min(1.25,Math.max(.9,H/900));
     if(!still) anim.forEach(a=>a(dt,time));
     R.render(S,cam);
   }
 
   /* ---- run only while it can be seen, and lower the detail if the device is slow ---- */
   let raf=0, last=0, slowN=0;
-  function loop(now){ raf=0; const dt=Math.min(.05,(now-last)/1000); if(now-last>34) slowN++; else slowN=Math.max(0,slowN-1); last=now;
-    if(slowN>50&&quality>1){ quality=quality>1.3?1.3:1; slowN=0; W=0; measure(); }
+  function loop(now){ raf=0; const dt=Math.min(.05,Math.max(0,now-last)/1000); if(now-last>34) slowN++; else slowN=Math.max(0,slowN-1); last=now;
+    if(slowN>50){ slowN=0; if(quality>1){ quality=quality>1.3?1.3:1; W=0; measure(); } else cloud.geometry.setDrawRange(0,N*.55|0); }
     draw(dt); if(!state.still&&!document.hidden) raf=requestAnimationFrame(loop); }
   function wake(){ measure(); if(state.still) { cancelAnimationFrame(raf); raf=0; draw(0); } else if(!raf){ last=performance.now(); raf=requestAnimationFrame(loop); } }
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden) wake(); });
+  addEventListener("scroll",()=>{ if(state.still&&!raf) raf=requestAnimationFrame(()=>{ raf=0; draw(0); if(!state.still) wake(); }); },{passive:true});
   let rt; const later=()=>{ clearTimeout(rt); rt=setTimeout(wake,120); };
   addEventListener("resize",later); new ResizeObserver(later).observe(document.body);
   setInterval(()=>{ if(state.still&&state.used!=null) draw(0); },15000);
   canvas.addEventListener("webglcontextlost",e=>{ e.preventDefault(); canvas.classList.remove("on"); root.classList.remove("on3d"); });
   canvas.addEventListener("webglcontextrestored",()=>location.reload());
-  window.scene3d={build,wake,draw};
   await (document.fonts?document.fonts.ready:0);
-  measure(); build(THEMES[state.theme], pre.weather||state.weather, state.night);
-  canvas.classList.add("on"); root.classList.add("on3d");
+  soft=scrollY; build(THEMES[state.theme], pre.weather||state.weather, state.night);
+  window.scene3d={build,wake,draw};
+  canvas.classList.add("on"); root.classList.add("on3d"); root.classList.remove("waking");
 }
 </script>
 </body>

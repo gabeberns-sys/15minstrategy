@@ -2,1298 +2,441 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>15 Minute Strategy</title>
-<meta name="description" content="A home for the first 15 minutes of your day: a timer, the weather, a stretch, five headlines, a quote and a podcast for your walk.">
-<meta name="theme-color" content="#2f3860">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000000'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23f2f3f7' stroke-width='5'/%3E%3Cpath d='M32 32V11a21 21 0 0 1 21 21z' fill='%23aab9ff'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your first 15 minutes awake</title>
+<meta name="description" content="A calm, step by step page for your first 15 minutes awake: weather, a stretch, what to wear, the news, a podcast and morning light.">
+<meta name="theme-color" content="#0c0807">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://api.open-meteo.com https://geocoding-api.open-meteo.com https://en.wikipedia.org https://api.rss2json.com https://rss.nytimes.com; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c0807'/%3E%3Cpath d='M6 21a10 10 0 0 1 20 0z' fill='%23ffb59c'/%3E%3Cpath d='M4 25h24' stroke='%23c23a22' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300..600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* The page is black inside a sunrise colored frame. --accent is the one color that changes with the holiday
-   or season. It comes from the THEMES list in the script, so change it there. */
-:root{color-scheme:dark;--bg:#000;--ink:#f4f4f6;--mute:#a3a3ab;--row:#141416;--row2:#1e1e21;--on:#39393d;--blue:#3f5fe0;--accent:#aab9ff;--frame:14px;--head:72px;--dusk:linear-gradient(180deg,#2f3860 0,#46507c 34%,#6b87a0 56%,#c08e70 70%,#5a3a36 77%,#15131f 84%,#0c0c10)}
+/* ---------- Colors. Holidays, seasons and weather only change --main, --soft and --sky ---------- */
+:root{color-scheme:dark;--bg:#0c0807;--ink:#f8f2ee;--mute:#b9aaa3;--line:rgba(255,255,255,.11);--panel:rgba(16,10,9,.86);--row:rgba(255,255,255,.055);--main:#c23a22;--soft:#ffb59c;--sky:#8a4a35;--serif:Fraunces,Georgia,serif}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:calc(var(--head) + var(--frame));background:var(--bg)}
-html.still{scroll-behavior:auto}
-body{margin:0;color:var(--ink);font:400 16.5px/1.6 "Inter Tight",Inter,system-ui,sans-serif;overflow-x:clip}
-#scene{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:1;pointer-events:none;opacity:0;transition:opacity .8s;mix-blend-mode:screen}
-#scene.on{opacity:1}
-.still #scene{transition:none}
-/* The sunrise frame around the whole window. It sits on top and lets clicks through. */
-.frame{position:fixed;inset:-30px;z-index:7;border:calc(30px + var(--frame)) solid transparent;border-radius:calc(56px + var(--frame));background:var(--dusk) border-box;-webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) padding-box exclude,linear-gradient(#000 0 0);pointer-events:none}
-main,footer{position:relative;z-index:2}
-main:focus{outline:none}
-.wrap{width:100%;max-width:1300px;margin:0 auto;padding:0 clamp(22px,4vw,56px)}
-h1,h2{font-weight:400;letter-spacing:-.035em;line-height:1.08;margin:0;text-wrap:balance}
-h1{font-size:clamp(26px,min(2.5vw,4.4vh),36px)}
-h1 em{font-style:normal;color:var(--accent)}
-h2{font-size:clamp(28px,3vw,42px);margin-bottom:20px}
-p{margin:0 0 15px}
-a{color:inherit;text-underline-offset:.2em}
-button,input,select{font:inherit}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}
+h2{font:600 clamp(28px,5vw,38px)/1.1 var(--serif);text-wrap:balance}
+a{color:inherit}button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--soft);outline-offset:3px}
 [hidden]{display:none!important}
-:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px;border-radius:999px;border:0;background:var(--on);color:var(--ink);font-weight:500;cursor:pointer;transition:background .2s}
-.btn:hover{background:#4b4b50}
-.btn.main{background:#f2f2f3;color:#0b0b0d}
-.btn.main:hover{background:#fff}
-.btn svg{width:13px;height:13px;fill:currentColor;flex:none}
-/* The ring of little dots that turns while something loads */
-.streak{display:block;width:26px;height:26px;margin:6px 0;border-radius:50%;background:repeating-conic-gradient(currentColor 0 10deg,#0000 10deg 45deg);-webkit-mask:radial-gradient(#0000 9px,#000 9.5px);mask:radial-gradient(#0000 9px,#000 9.5px);animation:turn 3s linear infinite}
-@keyframes turn{to{transform:rotate(1turn)}}
-.still *,.still ::before,.still ::after{animation:none!important}
-.plain{min-height:44px;padding:0 .2em;border:0;background:none;color:var(--accent);font-weight:500;text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
-.plain:hover{color:var(--ink)}
-.skip{position:fixed;left:24px;top:-60px;z-index:10;padding:10px 16px;border-radius:999px;background:#fff;color:#000;font-weight:600;text-decoration:none;transition:top .2s}
-.skip:focus{top:24px}
+.skip{position:absolute;left:-999px;top:8px;z-index:9;background:var(--soft);color:#0c0807;padding:10px 16px;border-radius:99px}.skip:focus{left:8px}
+.mute{color:var(--mute)}.small{font-size:15px}
 
-/* Header, phone menu, progress bar and the icon bar on the right */
-.progress{position:fixed;top:0;left:0;right:0;height:3px;background:#ffd9b8;transform:scaleX(0);transform-origin:0 0;z-index:8}
-header{position:sticky;top:0;z-index:4;padding-top:var(--frame);background:linear-gradient(#000 72%,#0000)}
-header.top{background:none}
-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:var(--head)}
-.logo{display:flex;align-items:center;gap:10px;min-height:44px;font-size:19px;font-weight:500;letter-spacing:-.02em;text-decoration:none}
-.logo svg{width:26px;height:26px}
-.logo path{fill:var(--accent)}
-.links{display:flex;gap:6px}
-.links a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;color:var(--mute);font-size:15px;text-decoration:none}
-.links a:hover{color:var(--ink);background:var(--row2)}
-.menu{display:none;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:0;background:var(--row2);color:var(--ink);font-size:18px;cursor:pointer}
-.rail{position:fixed;right:calc(var(--frame) + 10px);top:50%;transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:999px;background:var(--row)}
-.rail a{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:#8d8d96;text-decoration:none}
-.rail svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.rail span{position:absolute;right:52px;padding:5px 14px;border-radius:999px;background:var(--on);color:var(--ink);font-size:13px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s}
-.rail a:hover{color:#fff}
-.rail a:hover span,.rail a:focus-visible span{opacity:1}
-.rail .now{background:var(--on);color:#fff}
+/* ---------- Background: glow orbs and the 3D sun ---------- */
+#sky{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg)}
+#sky i{position:absolute;border-radius:50%;transition:opacity 1s}
+#sky .a{width:120vmax;height:120vmax;left:50%;bottom:-88vmax;margin-left:-60vmax;background:radial-gradient(closest-side,var(--main),transparent);opacity:.42}
+#sky .b{width:70vmax;height:70vmax;right:-30vmax;top:-34vmax;background:radial-gradient(closest-side,var(--sky),transparent);opacity:.34}
+#sun{position:absolute;inset:0;width:100%;height:100%}
 
-/* First screen: the sunrise orb is the clock, the white orb is the timer, and the rows sit under them */
-.hero{min-height:calc(100vh - var(--head) - 2*var(--frame));min-height:calc(100svh - var(--head) - 2*var(--frame));display:grid;align-items:center;padding:0 0 26px}
-.hero .wrap{--big:min(56svh,37vw,520px);--mid:calc(var(--big)*.68);display:grid;grid-template:"line dial timer" auto "line charge charge" auto "line wx map" auto / minmax(0,1fr) var(--big) var(--mid);gap:10px 0;align-content:center}
-.info{display:contents}
-.lead{grid-area:line;align-self:end;max-width:340px;padding:0 28px 6px 0}
-.dial{grid-area:dial;container-type:inline-size;position:relative;width:var(--big);aspect-ratio:1;display:grid;place-content:center;text-align:center}
-.dial>*{position:relative}
-.dial>svg{position:absolute;inset:0;width:100%;height:100%}
-.on3d .dial>svg{visibility:hidden}
-/* The orb. --rise goes from 0 to 1 as the 15 minutes pass, and the light climbs with it. */
-.orb-sky{position:absolute;inset:11.5%;border-radius:50%;overflow:hidden;background:linear-gradient(180deg,#26305a 0,#3c4672 40%,#5b6c8d 62%,#7d98a5 80%,#c08a66);box-shadow:inset 0 0 0 1px #ffffff52,inset 0 0 34px #b9cbff3d}
-.orb-sky::before{content:"";position:absolute;left:-14%;right:-14%;top:calc(57% - var(--rise,0)*4%);height:72%;border-radius:50%;background:radial-gradient(closest-side,#0d0c17 0 57%,#3b1512 63%,#a93d1b 69%,#f0843f 76%,#f3b88c 84%,#93a9ad 93%,#7d98a500 100%);animation:breathe 9s ease-in-out infinite alternate}
-@keyframes breathe{to{transform:scale(1.035,1.06)}}
-.date{margin:3cqw 0 0;font-weight:500;font-size:clamp(13px,3.5cqw,18px);line-height:1.3}
-.time{font-weight:400;font-size:20cqw;line-height:1.02;letter-spacing:-.06em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.time small{margin-left:.25em;font-size:.2em;font-weight:500;letter-spacing:0}
-.sub{margin:9.5cqw auto 0;max-width:15em;min-height:1.4em;height:0;font-weight:500;font-size:clamp(12.5px,2.9cqw,15.5px);line-height:1.35;color:#fff;text-shadow:0 0 8px #0d0c17,0 0 3px #0d0c17}
-.dial .streak{display:none;position:absolute;left:50%;top:22%;margin:0 0 0 -13px}
-.waking .dial .streak{display:block}
-.tile{position:relative;padding:16px 24px;border-radius:42px;background:var(--row)}
-.timer.tile{grid-area:timer;align-self:center;width:100%;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:0;border-radius:50%;background:radial-gradient(90% 80% at 38% 18%,#fff 0 40%,#e4e4e7 70%,#b9b9c0);color:#0b0b0d;text-align:center}
-.timer :focus-visible{outline-color:#1b2f9c}
-.face{display:grid;place-items:center}
-.face svg{position:absolute;inset:2.5%;width:95%;height:95%;overflow:visible;transform:rotate(-90deg);pointer-events:none}
-.face circle{fill:none;stroke-width:2.4;stroke-linecap:round}
-.face .track{stroke:#0000001a}
-#arc{stroke:url(#warm)}
-.left{font-size:calc(var(--mid)*.2);letter-spacing:-.055em;line-height:1;font-variant-numeric:tabular-nums}
-.timer .btn.main{min-height:46px;padding:0 20px;background:#0b0b0d;color:#fff;font-size:15.5px;white-space:nowrap}
-.timer .btn.main:hover{background:#2a2a2e}
-.minor{display:flex;gap:14px;font-size:14px;line-height:1.2}
-.minor .plain{color:#26262b;padding:0}
-.minor .plain:hover{color:#000}
-#said:empty{display:none}#said{font-size:13px;line-height:1.3;max-width:12em;order:-1}
-.wx{grid-area:wx;margin-right:5px;font-size:14px;line-height:1.45;display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;align-content:center;min-height:136px}
-.wx .sign{width:46px;height:41px}.wx .sign svg{width:46px;height:41px}
-.wx b{font-size:34px;font-weight:400;letter-spacing:-.04em;line-height:1.15}
-.wx .says{font-weight:500;font-size:15px}
-.wx .hi,.wx .chance{color:var(--mute)}
-.wx .wear{flex-basis:100%;margin-top:5px;font-size:15.5px;font-weight:500;color:var(--accent)}
-.map{grid-area:map;margin-left:5px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;isolation:isolate;min-height:136px;padding-bottom:6px}
-#map{position:absolute;inset:0;z-index:-2;filter:grayscale(1) brightness(.55) contrast(5) brightness(.5);background:repeating-linear-gradient(24deg,#0000 0 21px,#fff 21px 23px),repeating-linear-gradient(114deg,#0000 0 33px,#fff 33px 35px),#e6e6e6}
-#map img{position:absolute;width:256px;height:256px;max-width:none}
-.map::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#14141600 15%,#141416f2 62%)}
-.pin{position:absolute;left:74%;top:27%;width:16px;height:16px;margin:-8px;border-radius:50%;border:3px solid #fff;background:#f0843f}
-.pin::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:1.5px solid #f3b88c;animation:ping 2.6s ease-out infinite}
-@keyframes ping{from{transform:scale(1);opacity:.9}to{transform:scale(3);opacity:0}}
-/* The bar that fills from 0 to 15 as the minutes pass */
-.charge{grid-area:charge;display:flex;flex-direction:column-reverse;gap:4px;padding:10px 14px 8px}
-.marks{display:flex;justify-content:space-between;margin:0 10px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;line-height:1.3}
-.track-bar{container-type:inline-size;height:26px;border-radius:999px;background:#000}
-#juice{width:max(26px,calc(var(--done,0)*100%));height:100%;border-radius:999px;background:linear-gradient(90deg,#3c4672,#7d98a5 40%,#f3b88c 68%,#f0843f) 0 0/100cqw 100% no-repeat;transition:width .4s}
-.place{margin:0;font-size:15px;font-weight:500;line-height:1.3}
-.spot{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
-.map .plain{align-self:flex-start;min-height:40px;font-size:14px;text-align:left}
-.osm{position:absolute;left:20px;top:9px;font-size:10.5px;line-height:1.4;color:#fff;background:#000000c4;padding:2px 8px;border-radius:8px}
-/* Pick your morning */
-.mood{margin-top:22px}
-.mood p{margin:0 0 9px;font-size:15px;color:var(--mute)}
-.mood div{display:flex;gap:6px}
-.mood button{flex:1;min-height:46px;padding:0 10px;border:0;border-radius:999px;background:var(--row2);color:var(--ink);font-size:15px;font-weight:500;cursor:pointer}
-.mood button:hover{background:var(--on)}
-.mood button[aria-pressed=true]{background:#f2f2f3;color:#0b0b0d}
-.mood #moodSays{margin:9px 0 0;font-size:14px;min-height:3.1em;line-height:1.45}
+/* ---------- Layout ---------- */
+.w,footer{width:min(760px,100% - 28px);margin-inline:auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:clamp(20px,4.5vw,36px);margin-bottom:clamp(70px,16vh,150px)}
+.panel>h2+p{margin-top:8px;color:var(--mute);max-width:56ch}
+.when{display:flex;align-items:center;gap:9px;color:var(--soft);font-weight:500;font-size:15px;margin-bottom:8px}
+.when::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--soft);box-shadow:0 0 14px 3px var(--main)}
 
-/* Every section below the clock is a .band with a .card in it. */
-.globe{position:fixed;z-index:0;border-radius:50%;opacity:0;pointer-events:none;overflow:hidden;background:linear-gradient(180deg,#1a2040,#232b4d 55%,#34435a 78%,#6d5148);box-shadow:inset 0 0 0 1px #ffffff40,inset 0 0 60px #b9cbff1f}
-.globe::before{content:"";position:absolute;left:-10%;right:-10%;top:70%;height:60%;border-radius:50%;background:radial-gradient(closest-side,#0a0910 0 58%,#3b1512 66%,#8e3517 74%,#c4713f 81%,#7b6a68 90%,#0000)}
-.band{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:13vh 0}
-.card{position:relative;width:min(620px,100%);padding:clamp(24px,3.2vw,42px);border-radius:48px;background:#0d0d0f}
-.card a{color:var(--accent);font-weight:500}
-.card a:hover{color:var(--ink)}
-.card p{color:#b9b9c0}
-.card strong{color:var(--ink);font-weight:600}
-.card>:last-child{margin-bottom:0}
-.kick{margin-bottom:14px;color:var(--accent);font-weight:500;font-size:15px}
-#sunNow{padding:12px 22px;border-radius:26px;background:var(--row2);color:var(--ink)}
-.snowing .card::before{content:"";position:absolute;left:44px;right:44px;top:-6px;height:12px;background:radial-gradient(ellipse 13px 6px at 50% 50%,#eef3ffe6 88%,#eef3ff00) 0 0/23px 12px round}
-blockquote{margin:0 0 20px;font-size:clamp(28px,3.4vw,46px);line-height:1.14;letter-spacing:-.035em;text-wrap:balance}
-/* The pill shaped rows that news, stretches and episodes share */
-.rows{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:4px}
-.row,.rows li>a{display:flex;align-items:center;gap:14px;width:100%;min-height:66px;padding:9px 22px 9px 10px;border:0;border-radius:36px;background:var(--row);color:var(--ink);font-size:16px;font-weight:400;line-height:1.28;text-align:left;text-decoration:none;cursor:pointer;transition:background .2s}
-.row:hover,.rows li>a:hover,.row[aria-checked=true],.row[aria-current=step]{background:var(--on);color:var(--ink)}
-.row small,.rows small{display:block;margin-top:2px;font-size:13.5px;color:#b4b4bc}
-.row>span:nth-child(2),.rows a>span:nth-child(2){flex:1}
-.badge{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;font-size:13px;font-weight:600;letter-spacing:-.02em;color:#fff;background:radial-gradient(75% 55% at 50% 100%,#0d0c17 0 45%,#a93d1b 58%,#f0843f 68%,#0000 100%),linear-gradient(#26305a,#66788f);box-shadow:inset 0 0 0 1px #ffffff40}
-.badge svg{width:42px;height:42px;fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
-.badge svg circle{fill:#fff;stroke:none}
-.badge.txt{padding-bottom:12px}
-.row time{font-variant-numeric:tabular-nums;font-size:19px;letter-spacing:-.02em}
-.year{margin:0 0 14px!important;font-size:clamp(72px,9vw,128px);font-weight:300;line-height:.9;letter-spacing:-.07em;color:var(--ink)!important}
-#dayText{font-size:clamp(18px,1.6vw,21px);line-height:1.45;color:var(--ink)}
-.acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
-.small{font-size:14.5px}
-.acts{margin-bottom:12px}
-#player{min-height:152px;margin:0 0 14px;display:grid;align-items:center}
-#player>.streak{margin:auto}
-#player iframe{display:block;border:0;width:100%;border-radius:12px;color-scheme:light}
-footer .band{min-height:92vh;min-height:92svh}
-.credits{padding:26px 0 calc(30px + var(--frame));background:#000;color:var(--mute)}
-.credits p{margin:0;max-width:105ch}
+.pill,.go{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:9px 18px;border-radius:99px;border:1px solid var(--line);background:var(--row);cursor:pointer;text-decoration:none;font-weight:500}
+.pill:hover{border-color:var(--soft)}
+.go{background:var(--soft);border-color:var(--soft);color:#0c0807;font-weight:600}
+.go:hover{filter:brightness(1.08)}
+.set{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 
-/* The boxes that open on top of the page, and the preview bar */
-dialog{width:min(90vw,440px);padding:30px;border:0;border-radius:42px;background:#161618;color:var(--ink)}
-dialog::backdrop{background:#000c}
-dialog h2{font-size:28px;margin-bottom:16px}
-dialog form{display:flex;gap:8px;margin-bottom:12px}
-dialog input,.bar select{min-height:48px;font-size:16px;border:1px solid #77777f;border-radius:999px;background:#000;color:var(--ink);padding:0 18px}
-dialog input{flex:1}
-dialog .plain{margin-right:16px}
-#found button{display:block;width:100%;text-align:left}
-/* Phone-down mode */
-#down{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border-radius:0;background:#000;color:#77777f;text-align:center}
-#down[open]{display:grid;place-content:center;justify-items:center;gap:6px}
-#down::backdrop{background:#000}
-#downTime{font-size:clamp(84px,24vw,300px);font-weight:300;line-height:1;letter-spacing:-.06em;font-variant-numeric:tabular-nums;animation:wander 80s ease-in-out infinite alternate}
-@keyframes wander{from{transform:translate(-6px,-10px)}to{transform:translate(6px,10px)}}
-#down p{margin:0;font-size:17px}
-#down .btn{margin-top:28px;background:#161618;color:#8d8d96}
-.bar{position:fixed;left:var(--frame);right:var(--frame);bottom:var(--frame);z-index:6;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:8px 22px;border-radius:0 0 26px 26px;background:#1e1e21;font-size:14.5px}
-.bar select{min-height:44px;max-width:44vw}
+.rows{display:grid;gap:9px;margin-top:20px}
+.row{display:flex;align-items:center;gap:14px;min-height:58px;padding:11px 20px;border-radius:30px;background:var(--row);border:1px solid transparent;text-decoration:none}
+a.row:hover{border-color:var(--soft)}
+.row b{font-weight:500;flex:1;line-height:1.35}
+.row span{color:var(--mute);font-size:15px;flex:none}
+.row em{font-style:normal;flex:none;width:86px;color:var(--soft);font-size:15px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--soft)}
+.rows>li:nth-child(3n+2) .dot{background:var(--main)}.rows>li:nth-child(3n) .dot{background:var(--dot3,#f8f2ee)}
 
-@media(min-width:1001px){.hero .wrap{padding-right:max(56px,calc(104px - max(0px,(100vw - 1300px)/2)))}}
-@media(max-width:1180px) and (min-width:821px){.timer .btn.main{padding:0 14px;font-size:14px;min-height:44px}.minor{gap:10px;font-size:13px}.lead{padding-right:16px}.mood button{padding:0 4px;font-size:14px}}
-@media(max-width:1000px){.rail{display:none}.card{background:#0d0d0ff2}}
-@media(max-width:820px){
-  :root{--frame:7px;--head:62px}
-  .menu{display:inline-flex}
-  .links{display:none;position:absolute;top:calc(var(--head) + var(--frame));left:var(--frame);right:var(--frame);flex-direction:column;gap:4px;padding:8px 14px 16px;background:#000}
-  .links.open{display:flex}
-  .links a{min-height:54px;padding:0 22px;font-size:18px;color:var(--ink);background:var(--row)}
-  .hero{padding:0 0 26px;align-items:start}
-  .hero .wrap{--big:min(86vw,44svh);--mid:200px;grid-template:"dial" auto "timer" auto "charge" auto "wx" auto "map" auto "line" auto / minmax(0,1fr);justify-items:center;gap:8px}
-  .lead{max-width:560px;width:100%;padding:20px 8px 0}
-  h1{font-size:clamp(26px,7vw,34px)}
-  .tile{width:100%;border-radius:36px}
-  .timer.tile{aspect-ratio:auto;flex-direction:row;flex-wrap:wrap;gap:0 14px;padding:10px 14px;border-radius:44px}
-  .face{position:relative;width:66px;height:66px}.face svg{inset:0;width:100%;height:100%}.face circle{stroke-width:7}
-  .left{font-size:18px;font-weight:500;letter-spacing:-.03em}
-  .minor{flex-basis:100%;justify-content:center;gap:24px}
-  #said{order:0;max-width:none;flex-basis:100%;margin-top:6px}
-  .wx,.map{margin:0;min-height:128px}
-  .card{border-radius:36px;padding:26px 20px}
-  .row,.rows li>a{padding-right:16px}
-  .band{min-height:0;padding:23vh 0}
-  .main-first{padding-top:42vh}
-  footer .band{min-height:0;padding:40vh 0 14vh}
-}
-@media(max-width:960px) and (max-height:500px){
-  .hero .wrap{--big:min(78svh,40vw);--mid:200px;grid-template:"dial timer" auto "dial charge" auto "wx map" auto "line line" auto / var(--big) minmax(0,1fr);gap:8px 14px}
-  .hero{align-items:start}.dial{align-self:start}.timer.tile{aspect-ratio:auto;flex-direction:row;flex-wrap:wrap;gap:0 14px;padding:10px 14px;border-radius:44px}
-  .face{position:relative;width:60px;height:60px}.face svg{inset:0;width:100%;height:100%}.face circle{stroke-width:7}.left{font-size:16px}
-  .lead{max-width:none;padding:14px 0 0}.wx,.map{margin:0}
-}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}html:not(.moving) *,html:not(.moving) ::before,html:not(.moving) ::after{animation:none!important}}
+/* ---------- Top ---------- */
+#top{padding:clamp(18px,4vh,40px) 0 clamp(46px,10vh,90px)}
+#hello{font:400 clamp(20px,4vw,26px)/1.3 var(--serif);color:var(--mute)}
+#clock{font:400 clamp(84px,25vw,176px)/.95 var(--serif);letter-spacing:-.045em;font-variant-numeric:tabular-nums;margin:6px 0 8px -4px}
+#clock small{font-size:.22em;letter-spacing:0;color:var(--mute);margin-left:.25em}
+#wx{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;font-size:18px;min-height:56px;align-content:flex-start}
+#wx strong{font:600 30px/1.2 var(--serif)}
+.link{background:none;border:0;padding:10px 0;min-height:44px;color:var(--soft);text-decoration:underline;text-underline-offset:4px;cursor:pointer;font-size:15px}
+.links{display:flex;flex-wrap:wrap;gap:0 20px}
+#place{margin-top:8px;padding:16px;border-radius:24px;background:var(--panel);border:1px solid var(--line)}
+#place form{display:flex;flex-wrap:wrap;gap:10px}
+#place label{width:100%;font-size:15px}
+#city{flex:1 1 170px;min-height:46px;padding:9px 18px;border-radius:99px;border:1px solid #8b7a73;background:#0c0807}
+#moods{border:0;margin:26px 0 0;padding:0}
+#moods legend{font:600 24px/1.2 var(--serif);padding:0 0 12px}
+#moods div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#moods label{position:relative;display:grid;place-items:center;min-height:62px;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-weight:600;cursor:pointer}
+#moods input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+#moods label:has(:checked){background:var(--soft);color:#0c0807;border-color:var(--soft)}
+#moods label:has(:focus-visible){outline:3px solid var(--soft);outline-offset:3px}
+#moodline{margin-top:12px;color:var(--mute)}
+
+/* ---------- Minute bar ---------- */
+#bar{position:sticky;top:0;z-index:5;background:var(--bg);border-block:1px solid var(--line);margin-bottom:34px}
+#bar ol{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;width:min(840px,100%);margin-inline:auto;padding:9px 14px}
+#bar li{flex:none}
+#bar a{display:flex;align-items:center;min-height:44px;padding:6px 15px;border-radius:99px;white-space:nowrap;text-decoration:none;color:var(--mute);font-size:15px;font-weight:500}
+#bar a[aria-current]{background:var(--row);color:var(--ink);box-shadow:inset 0 0 0 1px var(--soft)}
+
+/* ---------- Pieces ---------- */
+#moves li{border:1px solid transparent}#moves li.on{border-color:var(--soft)}#moves li.done b{color:var(--mute);text-decoration:line-through}
+#moves b small{display:block;color:var(--mute);font-weight:400;font-size:15px}
+#mvstat{margin-top:14px;min-height:27px;color:var(--soft)}
+blockquote{margin:0;font:400 clamp(25px,5.2vw,36px)/1.28 var(--serif);text-wrap:pretty}
+#qby{margin-top:14px;color:var(--mute)}
+.sub{margin:34px 0 0;font:600 22px/1.2 var(--serif)}
+#light .panel{margin-bottom:0}
+#end{min-height:96vh;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;gap:18px;padding-bottom:12vh}
+#lightnow{font-size:19px;margin-top:14px}
+footer{padding:26px 0 46px;color:var(--mute);font-size:15px}footer p+p{margin-top:8px}
+
+/* ---------- Phone-down mode ---------- */
+dialog{border:0;margin:0;padding:24px;width:100vw;height:100dvh;max-width:none;max-height:none;background:#050302;color:var(--ink);text-align:center}
+dialog[open]{display:grid;place-content:center;justify-items:center;gap:14px}
+dialog::backdrop{background:#050302}
+#left{font:400 clamp(90px,28vw,220px)/1 var(--serif);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+#pdstep{font:400 clamp(22px,5vw,30px)/1.3 var(--serif);max-width:24ch;min-height:2.6em}
+#pdrun{display:grid;justify-items:center;gap:14px}dialog p{max-width:42ch}dialog .set{justify-content:center}
+
+@media(max-width:480px){.row{padding:11px 16px;gap:11px;border-radius:24px}.row em{width:70px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<a class="skip" href="#top">Skip to content</a>
-<div class="globe" id="globe" aria-hidden="true"></div>
-<canvas id="scene" aria-hidden="true"></canvas>
-<div class="frame" aria-hidden="true"></div>
-<div class="progress" id="progress"></div>
+<a class="skip" href="#stretch">Skip to the first step</a>
+<div id="sky" aria-hidden="true"><i class="a"></i><i class="b"></i><canvas id="sun"></canvas></div>
 
-<header>
-  <div class="wrap">
-    <a class="logo" href="/" title="15 Minute Strategy home">
-      <!-- Logo: a clock face with the first 15 minutes filled in -->
-      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="4"/><path d="M20 20V3a17 17 0 0 1 17 17z"/></svg>
-      15 Minute Strategy
-    </a>
-    <nav aria-label="Sections">
-      <div class="links" id="links"><a href="#sun">Sunlight</a><a href="#quote">Quote</a><a href="#news">News</a><a href="#walk">Walk</a></div>
-      <button class="menu" id="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="links">☰</button>
-    </nav>
+<main>
+<div class="w">
+<section id="top" aria-label="Right now">
+  <h1 id="hello">Good morning</h1>
+  <div id="clock" role="timer" aria-live="off">0:00</div>
+  <div id="wx" aria-live="polite"><span class="mute">Checking the weather</span></div>
+  <div class="links">
+    <button class="link" id="placebtn" aria-expanded="false" aria-controls="place">Change location</button>
+    <button class="link" id="unit">Show °C</button>
   </div>
-</header>
-<nav class="rail" id="rail" aria-label="Section dots"></nav>
-
-<main id="top" tabindex="-1">
-<section class="hero" id="clock" data-scene="dial" data-label="Clock" data-icon="home">
-  <div class="wrap">
-    <div class="lead">
-      <h1>The <em>first 15 minutes</em> of your morning are the most important of the day.</h1>
-      <div class="mood" role="group" aria-labelledby="moodT">
-        <p id="moodT">Pick your morning</p>
-        <div id="moods"></div>
-        <p id="moodSays" role="status"></p>
-      </div>
-    </div>
-    <div class="dial" id="dial">
-      <div class="orb-sky" id="orb" aria-hidden="true"></div>
-      <svg id="ring" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
-      <p class="date" id="date">&nbsp;</p>
-      <div class="time" id="time" role="timer" aria-live="off">--:--</div>
-      <p class="sub" id="sub"></p>
-      <i class="streak" aria-hidden="true"></i>
-    </div>
-    <div class="info">
-      <div class="tile timer">
-        <div class="face">
-          <svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="warm" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d98a5"/><stop offset="1" stop-color="#f0641e"/></linearGradient></defs><circle class="track" cx="50" cy="50" r="46"/><circle id="arc" cx="50" cy="50" r="46" pathLength="100" stroke-dasharray="100 200"/></svg>
-          <span class="left" id="left">15:00</span>
-        </div>
-        <button class="btn main" id="go" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="goIcon" d="M4 2l10 6-10 6z"/></svg><span id="goText">Start my 15 minutes</span></button>
-        <div class="minor"><button class="plain" id="reset" type="button" hidden>Start over</button><button class="plain" id="dim" type="button">Phone down</button></div>
-        <span id="said" role="status"></span>
-      </div>
-      <div class="tile wx" id="wx" aria-live="polite"><i class="streak" aria-hidden="true"></i>Getting the weather</div>
-      <div class="tile charge" aria-hidden="true">
-        <div class="marks"><span>0</span><span>5</span><span>10</span><span>15</span></div>
-        <div class="track-bar"><div id="juice"></div></div>
-      </div>
-      <div class="tile map today">
-        <div id="map" aria-hidden="true"></div><i class="pin" aria-hidden="true"></i>
-        <a class="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
-        <p class="place" id="place">New York, New York</p>
-        <span class="spot" id="spot"></span>
-        <button class="plain" id="move" type="button">Change location</button>
-      </div>
-    </div>
+  <div id="place" hidden>
+    <form id="cityform">
+      <label for="city">City or ZIP code</label>
+      <input id="city" autocomplete="address-level2" maxlength="60" required>
+      <button class="go">Find</button>
+      <button type="button" class="pill" id="geo">Use my location</button>
+    </form>
+    <div class="set" id="cities"></div>
+    <p class="small mute" id="placemsg" role="status"></p>
   </div>
+  <fieldset id="moods"><legend>Pick your morning</legend><div>
+    <label><input type="radio" name="mood" value="calm">Calm</label>
+    <label><input type="radio" name="mood" value="energy">Energy</label>
+    <label><input type="radio" name="mood" value="focus">Focus</label>
+  </div></fieldset>
+  <p id="moodline" aria-live="polite"></p>
+  <div class="set"><a class="go" href="#stretch">Start with a stretch</a><button class="pill" id="pdopen">Put my phone down</button></div>
+</section>
+</div>
+
+<nav id="bar" aria-label="Your 15 minutes"><ol>
+  <li><a href="#top">0 Wake</a></li><li><a href="#stretch">1 Stretch</a></li><li><a href="#wear">4 Get dressed</a></li><li><a href="#news">6 News</a></li><li><a href="#think">8 Think</a></li><li><a href="#walk">9 Pick a podcast</a></li><li><a href="#light">10 Get light</a></li>
+</ol></nav>
+
+<div class="w">
+<section class="panel" id="stretch">
+  <p class="when">Minute 1 to 4</p><h2>Stretch</h2><p id="mvintro"></p>
+  <ol class="rows" id="moves"></ol>
+  <p id="mvstat" role="status"></p>
+  <div class="set" style="margin-top:6px"><button class="go" id="mvgo">Start 3 minute timer</button></div>
+  <p class="small mute" style="margin-top:14px">Go easy, and stop if anything hurts.</p>
 </section>
 
-<!-- TO ADD A SECTION: copy one whole block from <section> to </section>, give it a new id, and change
-     what is inside the card. data-label is its name in the icon bar on the right side of the screen, and
-     data-icon is its picture there. Choices: home, sun, clock, quote, news, walk, stretch, history, star.
-     data-scene picks what the glowing dots turn into beside it.
-     Choices: holiday (the next shape in that day's theme), sunrise, path, or the name of any one shape,
-     like heart, star, mug or pumpkin.
-     To choose where it lands in Calm, Energy and Focus, add its id to the MORNINGS list in the script. -->
-
-<section class="band" id="sun" data-scene="sunrise" data-label="Sunlight" data-icon="sun">
-  <div class="wrap"><div class="card">
-    <div class="kick">Sunlight</div>
-    <h2>Get sunlight first thing</h2>
-    <p>Go outside soon after you wake up and let the morning light reach your eyes. Neuroscientist Andrew Huberman comes back to this again and again on the Huberman Lab podcast, and he puts it in his top five habits for health. <a href="https://www.hubermanlab.com/newsletter/using-light-for-health" target="_blank" rel="noopener">His guide to light</a> says 5 to 10 minutes on a sunny morning, or at least 15 to 20 when it's overcast. He also says to skip the sunglasses, and that light through a window won't do the job.</p>
-    <p id="sunNow" hidden></p>
-    <p><strong>Never look straight at the sun.</strong> Face toward it, blink whenever you need to, and look away if it hurts.</p>
-    <p class="small">The research: a <a href="https://pubmed.ncbi.nlm.nih.gov/31220690/" target="_blank" rel="noopener">sleep lab study</a> found that bright light in the first hour awake raised the body's natural morning rise in cortisol more than dim light did. <a href="https://pubmed.ncbi.nlm.nih.gov/20484692/" target="_blank" rel="noopener">Another study</a> found bright light lowered cortisol, so the science isn't settled.</p>
-  </div></div>
+<section class="panel" id="wear">
+  <p class="when">Minute 4 to 6</p><h2>What to wear</h2><p id="wearline">Waiting on the weather.</p>
+  <ul class="rows" id="wearlist"></ul>
 </section>
 
-<section class="band" id="stretch" data-scene="stretch" data-label="Stretch" data-icon="stretch">
-  <div class="wrap"><div class="card">
-    <div class="kick">Stretch</div>
-    <h2>Five easy stretches</h2>
-    <ol class="rows" id="moves"></ol>
-    <div class="acts"><button class="btn main" id="moveGo" type="button">Start stretching</button><span class="small" id="moveSays" role="status"></span></div>
-    <p class="small">Go slowly, and stop if anything hurts.</p>
-  </div></div>
+<section class="panel" id="news">
+  <p class="when">Minute 6 to 8</p><h2>Top 5 news stories</h2><p id="newsline">Getting today's headlines.</p>
+  <ol class="rows" id="newslist"></ol>
+  <div class="set"><button class="pill" id="newsshow" hidden>Show the headlines</button></div>
 </section>
 
-<section class="band" id="why" data-scene="holiday" data-label="Why 15" data-icon="clock">
-  <div class="wrap"><div class="card">
-    <div class="kick">Why 15</div>
-    <h2>Why the first 15</h2>
-    <p>Before the messages and the to-do list, there is a short stretch of morning that belongs to you. This site is built on the idea that how you spend it matters more than any other 15 minutes. That is an opinion, and you can test it on yourself.</p>
-    <p>If you wake up foggy, that part is well studied. It is called sleep inertia, and researchers report that it <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7155753" target="_blank" rel="noopener">usually takes 15 to 30 minutes to clear</a>. A slow start is normal.</p>
-    <p>So start the timer, get some daylight, read a line, and see what happened in the world.</p>
-  </div></div>
+<section class="panel" id="think">
+  <p class="when">Minute 8 to 9</p><h2 style="margin-bottom:18px">Today's quote</h2>
+  <blockquote id="qt"></blockquote><p id="qby"></p>
+  <h3 class="sub">On this day</h3>
+  <ul class="rows" id="otd"></ul>
+  <p class="small mute" style="margin-top:12px">From <a id="otdlink" href="https://en.wikipedia.org/wiki/Main_Page" target="_blank" rel="noopener">Wikipedia</a>, shared under CC BY-SA.</p>
 </section>
 
-<section class="band" id="quote" data-scene="holiday" data-label="Quote" data-icon="quote">
-  <div class="wrap"><div class="card">
-    <div class="kick">Quote</div>
-    <blockquote id="q"></blockquote>
-    <p id="by"></p>
-  </div></div>
+<section class="panel" id="walk">
+  <p class="when">Minute 9 to 10</p><h2>Go for a walk today</h2><p id="walkline"></p>
+  <ul class="rows" id="pods"></ul>
 </section>
 
-<section class="band" id="history" data-scene="holiday" data-label="On this day" data-icon="history">
-  <div class="wrap"><div class="card">
-    <div class="kick">On this day</div>
-    <p class="year" id="dayYear" hidden></p>
-    <p id="dayText" role="status"><i class="streak" aria-hidden="true"></i>Looking up today in history</p>
-    <p class="small" id="dayMore"></p>
-  </div></div>
-</section>
-
-<section class="band" id="news" data-scene="holiday" data-label="News" data-icon="news">
-  <div class="wrap"><div class="card">
-    <div class="kick">News</div>
-    <h2>Five headlines for today</h2>
-    <ol class="rows" id="list"></ol>
-    <p class="small" id="newsNote" role="status"><i class="streak" aria-hidden="true"></i>Getting the headlines</p>
-  </div></div>
-</section>
-
-<section class="band" id="walk" data-scene="path" data-label="Walk" data-icon="walk">
-  <div class="wrap"><div class="card">
-    <div class="kick">Walk</div>
-    <h2>Don't forget to go for a walk today</h2>
-    <p>Save this for after your 15 minutes, or for later in the day. Today's episode runs about <span id="mins">30</span> minutes, so press play and head out for a 30 minute walk.</p>
-    <div class="rows" id="pods" role="radiogroup" aria-label="Pick an episode"></div>
-    <div id="player"></div>
-    <p id="pod"></p>
-    <p class="small" id="podNote" role="status"></p>
-  </div></div>
-</section>
+<section id="light"><div class="panel">
+  <p class="when">Minute 10 to 15</p><h2>Get morning light</h2>
+  <p id="lightnow"></p>
+  <ul class="rows">
+    <li class="row"><i class="dot"></i><b>Sunny morning</b><span>5 to 10 min</span></li>
+    <li class="row"><i class="dot"></i><b>Cloudy morning</b><span>15 to 20 min</span></li>
+    <li class="row"><i class="dot"></i><b>Skip the sunglasses. Regular glasses and contacts are fine.</b></li>
+    <li class="row"><i class="dot"></i><b>Go outside. A window filters out light you want.</b></li>
+    <li class="row"><i class="dot"></i><b>Never look straight at the sun.</b></li>
+  </ul>
+  <p style="margin-top:18px">This is Andrew Huberman's idea. He ranks morning sunlight in his top five habits for mental health, physical health and performance. <a href="https://www.hubermanlab.com/newsletter/using-light-for-health" target="_blank" rel="noopener">Read his original post</a>.</p>
+  <div class="set"><button class="go" id="pdopen2">Put my phone down and go</button></div>
+</div></section>
+<section id="end" aria-label="Done"><h2>That's your first 15 minutes.</h2><p>The rest of the day is yours.</p><a class="pill" href="#top">Back to the top</a></section>
+</div>
 </main>
 
 <footer>
-  <div class="band" data-scene="holiday"><div class="wrap"><div class="card">
-  <h2>See you tomorrow morning.</h2>
-  <button class="btn" id="motion" type="button">Turn animations off</button>
-  </div></div></div>
-  <div class="credits"><div class="wrap">
-  <p class="small">Weather by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). Quotes come from books on <a href="https://www.gutenberg.org/" target="_blank" rel="noopener">Project Gutenberg</a>. History comes from <a href="https://en.wikipedia.org/wiki/Wikipedia:Selected_anniversaries" target="_blank" rel="noopener">Wikipedia</a> (CC BY-SA 4.0). Headlines belong to the outlets named beside them. They load through rss2json.com. Your location, timer and choices stay in this browser; your rounded location is sent to Open-Meteo to look up the forecast and to OpenStreetMap to draw the map.</p>
-  </div></div>
+  <p>Weather by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. Your location stays in this browser and is only sent to the weather service.</p>
+  <p id="themeline"></p>
+  <p>Made by <a href="https://gavrielbernstein.com" target="_blank" rel="noopener">Gabe Bernstein</a>.</p>
 </footer>
 
-<dialog id="where" aria-labelledby="whereT">
-  <h2 id="whereT">Your location</h2>
-  <form id="cityForm"><input id="city" type="text" placeholder="City" aria-label="City" autocomplete="off" required><button class="btn main">Search</button></form>
-  <div id="found" role="status"></div>
-  <button class="plain" id="locate" type="button">Use my current location</button>
-  <button class="plain" id="shut" type="button">Close</button>
+<dialog id="pd" aria-labelledby="pdtitle">
+  <h2 id="pdtitle">Put your phone down</h2>
+  <div id="pdpick"><p class="mute">Set a time and put it face up somewhere you can hear it. It chimes at each step and at the end.</p>
+    <div class="set"><button class="go" data-min="15">15 minutes</button><button class="pill" data-min="10">10 minutes</button><button class="pill" data-min="5">5 minutes</button></div></div>
+  <div id="pdrun" hidden><div id="left" role="timer">15:00</div><p id="pdstep" aria-live="polite"></p></div>
+  <p class="small mute" id="pdnote"></p>
+  <button class="pill" id="pdclose">Close</button>
 </dialog>
-
-<dialog id="down" aria-label="Phone-down mode">
-  <div id="downTime"></div>
-  <p id="downLeft"></p>
-  <button class="btn" id="downOff" type="button">Come back</button>
-</dialog>
-
-<div class="bar" id="bar" hidden>
-  <span>Preview</span>
-  <label>Theme <select id="pTheme"></select></label>
-  <label>Weather <select id="pWx"></select></label>
-  <a href="/" id="leave">Exit preview</a>
-</div>
+<noscript><p style="padding:20px">This page needs JavaScript turned on for the clock, weather and news.</p></noscript>
 
 <script>
+{
 "use strict";
-/* PODCAST LIST
-   One line per episode. The site shows a different one each day and starts over at the end.
-   To add one: on Spotify, open the episode, click Share, then Copy link. The id is the
-   22 letters and numbers after /episode/ in that link. Copy a line below and change the parts in quotes.
-   min = the run time in minutes. Keep it between 25 and 35 so it fits a 30 minute walk. */
-window.PODCASTS = [
-  { id: "47jYY4YxTGQgJtQ3Ej78Nu", min: 34, show: "Philosophize This!", title: "Meditations, by Marcus Aurelius" },
-  { id: "2dV6aEOkfxHZD7OkjUutXw", min: 34, show: "The Happiness Lab", title: "Finding the Magic in Everyday Life with Thoreau and Eric Weiner" },
-  { id: "24QGIGKU6HulVwHRKEKNZE", min: 33, show: "Speaking of Psychology", title: "How to become more patient, with Sarah Schnitker, PhD" },
-  { id: "34edzHK4EvBFvb5VHhBza5", min: 33, show: "Twenty Thousand Hertz", title: "Golden: Finding silence in a world of noise" },
-  { id: "0wCJ6EhH1ljN4B3MsJYffU", min: 31, show: "Choiceology", title: "Hooked on Streaks" },
-  { id: "6VvqiU3uMqvJcb01Zmy6ws", min: 32, show: "99% Invisible", title: "The Borrowed Nature of Biomimicry" },
-  { id: "0MBjQ4N2xN8N8vYBSUbGBj", min: 32, show: "Speaking of Psychology", title: "How to be happier, with Sonja Lyubomirsky, PhD" },
-  { id: "2ZJlMsxpoBIawZPeLNp9yf", min: 33, show: "The Happiness Lab", title: "How to Break Up with Your Bad Habits" },
-  { id: "22nLd144h97VnDswZiINIU", min: 28, show: "Twenty Thousand Hertz", title: "The Deaf Composer: How Beethoven wrote music he couldn't hear" },
-  { id: "7aUJ4C4YpnWetq1UmRcCtH", min: 33, show: "Philosophize This!", title: "Ralph Waldo Emerson, Self Reliance" },
-  { id: "64afgFZvPVwVZJgWIuECED", min: 35, show: "Choiceology", title: "The Commuter's Paradox: Why We Misjudge Social Connection" },
-  { id: "49Rl4pCudWUHvn3vjhIMpo", min: 32, show: "99% Invisible", title: "The Longest Fence in the World" },
-  { id: "6LT9k3qmxyF1eGaqgSBcGB", min: 34, show: "Speaking of Psychology", title: "Time going too fast? How to slow it down, with Ruth Ogden, PhD" },
-  { id: "4ffVaiDnwR2zQh9QQ3leuz", min: 26, show: "The Happiness Lab", title: "You're Actually Not Bothering People Enough" },
-  { id: "3QX6OPP5VK0ohYRjO83wRP", min: 33, show: "Twenty Thousand Hertz", title: "Solar Symphony: Listening to the Sun's hidden music" },
-  { id: "5zzxE7j3oWpoQGfg58VoFM", min: 31, show: "Choiceology", title: "Obstacle Illusions" },
-  { id: "4wzeNw6qMyKLesUoMXpTMG", min: 33, show: "Philosophize This!", title: "The Philosophy of Alan Watts: What is reality?" },
-  { id: "5AAt5iAZ9G6jzmWIK7kS6U", min: 28, show: "99% Invisible", title: "100 Objects #11: Brannock Device" },
-  { id: "09DHasVbXJdBAFBDrTyrNm", min: 32, show: "Speaking of Psychology", title: "It takes courage to be creative, with Zorana Ivcevic Pringle, PhD" },
-  { id: "7FM7qH1y5Wop1JZK3cfmDT", min: 31, show: "The Happiness Lab", title: "The Surprising Science of Creativity, with Dr. George Newman" },
-  { id: "31sesthl3DZ5tbIDzcLYRq", min: 30, show: "Twenty Thousand Hertz", title: "Lofi Girl: The story behind beats to relax/study to" },
-  { id: "78HAkhndo4tMRyMbcy1dBQ", min: 34, show: "Choiceology", title: "Playing the Long Game: The Power of Self-Control" },
-  { id: "6hmr0QTKkvnCyksdv9BJ8n", min: 33, show: "99% Invisible", title: "The Finnish Baby Box" },
-  { id: "75sYJh9JnW8H9TAapTChbu", min: 30, show: "Speaking of Psychology", title: "Why is it so hard for adults to make friends? With Marisa Franco, PhD" },
-  { id: "3eCVbzwX4rZvwmcrGwmhHs", min: 28, show: "Philosophize This!", title: "Ralph Waldo Emerson, Nature and Other Things" },
-  { id: "3AUrPLECUagiv4u8TZ0IRi", min: 30, show: "Twenty Thousand Hertz", title: "Recalculating: The surprising lives of GPS voices" },
-  { id: "7jTCbIUlA8flvPYqfwcQ1q", min: 32, show: "The Happiness Lab", title: "Twelve Sayings That Could Change Your Life" },
-  { id: "0dr49IHYfANYgAIKJqrAIV", min: 26, show: "Choiceology", title: "The Power of Do-Overs" },
-  { id: "4lapHCSqDCgl14FNRjrCTs", min: 35, show: "99% Invisible", title: "The Giant Thanksgiving Balloons" },
-  { id: "6dhNVTEWvIWhbolhdGyxZl", min: 32, show: "Speaking of Psychology", title: "Why nostalgia is good for you, with Tim Wildschut, PhD" }
-];
+/* ================= CONTENT YOU CAN EDIT ================= */
+const DEFAULT_PLACE={name:"New York",lat:40.71,lon:-74.01};
 
-/* QUOTE LIST
-   One line per quote. The site shows a different one each day and starts over at the end.
-   src = the number of the book on Project Gutenberg, a free library of old books. The site links to it,
-   so anyone can check the quote. Add your own by copying a line and changing the parts in quotes. */
-window.QUOTES = [
-  { q: "Only that day dawns to which we are awake.", by: "Henry David Thoreau", from: "Walden", src: 205 },
-  { q: "The years teach much which the days never know.", by: "Ralph Waldo Emerson", from: "Essays, Second Series", src: 2945 },
-  { q: "To travel hopefully is a better thing than to arrive.", by: "Robert Louis Stevenson", from: "Virginibus Puerisque", src: 386 },
-  { q: "I will honour Christmas in my heart, and try to keep it all the year.", by: "Charles Dickens", from: "A Christmas Carol", src: 46 },
-  { q: "Look within. Within is the fountain of good.", by: "Marcus Aurelius", from: "Meditations, translated by George Long", src: 15877 },
-  { q: "Looking forward to things is half the pleasure of them.", by: "L. M. Montgomery", from: "Anne of Green Gables", src: 45 },
-  { q: "Optimism is the faith that leads to achievement.", by: "Helen Keller", from: "Optimism", src: 31622 },
-  { q: "Morning is when I am awake and there is a dawn in me.", by: "Henry David Thoreau", from: "Walden", src: 205 },
-  { q: "Work is love made visible.", by: "Kahlil Gibran", from: "The Prophet", src: 58585 },
-  { q: "Habit is habit, and not to be flung out of the window by any man, but coaxed down-stairs a step at a time.", by: "Mark Twain", from: "Pudd'nhead Wilson", src: 102 },
-  { q: "The only way to have a friend is to be one.", by: "Ralph Waldo Emerson", from: "Essays, First Series", src: 2944 },
-  { q: "I'm not afraid of storms, for I'm learning how to sail my ship.", by: "Louisa May Alcott", from: "Little Women", src: 514 },
-  { q: "The universe is transformation: life is opinion.", by: "Marcus Aurelius", from: "Meditations, translated by George Long", src: 15877 },
-  { q: "There is no duty we so much underrate as the duty of being happy.", by: "Robert Louis Stevenson", from: "Virginibus Puerisque", src: 386 },
-  { q: "Where you tend a rose, my lad, a thistle cannot grow.", by: "Frances Hodgson Burnett", from: "The Secret Garden", src: 17396 },
-  { q: "Heaven is under our feet as well as over our heads.", by: "Henry David Thoreau", from: "Walden", src: 205 },
-  { q: "Nothing great was ever achieved without enthusiasm.", by: "Ralph Waldo Emerson", from: "Essays, First Series", src: 2944 },
-  { q: "I am no bird; and no net ensnares me.", by: "Charlotte Brontë", from: "Jane Eyre", src: 1260 },
-  { q: "The journey of a thousand li commenced with a single step.", by: "Lao Tzu", from: "Tao Teh King, translated by James Legge", src: 216 },
-  { q: "Few things are impossible to diligence and skill.", by: "Samuel Johnson", from: "Rasselas", src: 652 },
-  { q: "I'm so glad I live in a world where there are Octobers.", by: "L. M. Montgomery", from: "Anne of Green Gables", src: 45 },
-  { q: "Confine thyself to the present.", by: "Marcus Aurelius", from: "Meditations, translated by George Long", src: 15877 },
-  { q: "Things do not change; we change.", by: "Henry David Thoreau", from: "Walden", src: 205 },
-  { q: "The great affair is to move.", by: "Robert Louis Stevenson", from: "Travels with a Donkey in the Cévennes", src: 535 },
-  { q: "Trust thyself: every heart vibrates to that iron string.", by: "Ralph Waldo Emerson", from: "Essays, First Series", src: 2944 },
-  { q: "Hope is the thing with feathers that perches in the soul.", by: "Emily Dickinson", from: "Poems", src: 12242 },
-  { q: "What do we live for, if it is not to make life less difficult to each other?", by: "George Eliot", from: "Middlemarch", src: 145 },
-  { q: "Your daily life is your temple and your religion.", by: "Kahlil Gibran", from: "The Prophet", src: 58585 },
-  { q: "Take nothing on its looks; take everything on evidence.", by: "Charles Dickens", from: "Great Expectations", src: 1400 },
-  { q: "To affect the quality of the day, that is the highest of arts.", by: "Henry David Thoreau", from: "Walden", src: 205 },
-  { q: "He who overcomes others is strong; he who overcomes himself is mighty.", by: "Lao Tzu", from: "Tao Teh King, translated by James Legge", src: 216 },
-  { q: "Insist on yourself; never imitate.", by: "Ralph Waldo Emerson", from: "Essays, First Series", src: 2944 },
-  { q: "There is nothing like staying at home for real comfort.", by: "Jane Austen", from: "Emma", src: 158 },
-  { q: "It's delightful when your imaginations come true, isn't it?", by: "L. M. Montgomery", from: "Anne of Green Gables", src: 45 },
-  { q: "Life is a series of surprises.", by: "Ralph Waldo Emerson", from: "Essays, Second Series", src: 2945 },
-  { q: "You give but little when you give of your possessions.", by: "Kahlil Gibran", from: "The Prophet", src: 58585 },
-  { q: "Time is but the stream I go a-fishing in.", by: "Henry David Thoreau", from: "Walden", src: 205 },
-  { q: "I am rising to the work of a human being.", by: "Marcus Aurelius", from: "Meditations, translated by George Long", src: 15877 },
-  { q: "Heaven knows we need never be ashamed of our tears.", by: "Charles Dickens", from: "Great Expectations", src: 1400 },
-  { q: "The reward of a thing well done, is to have done it.", by: "Ralph Waldo Emerson", from: "Essays, Second Series", src: 2945 },
-  { q: "If I can stop one heart from breaking, I shall not live in vain.", by: "Emily Dickinson", from: "Poems", src: 12242 },
-  { q: "Let there be spaces in your togetherness.", by: "Kahlil Gibran", from: "The Prophet", src: 58585 },
-  { q: "The sun is but a morning star.", by: "Henry David Thoreau", from: "Walden", src: 205 },
-  { q: "I would always rather be happy than dignified.", by: "Charlotte Brontë", from: "Jane Eyre", src: 1260 },
-  { q: "I am large, I contain multitudes.", by: "Walt Whitman", from: "Leaves of Grass", src: 1322 },
-  { q: "Rise free from care before the dawn, and seek adventures.", by: "Henry David Thoreau", from: "Walden", src: 205 },
-  { q: "Few things are harder to put up with than the annoyance of a good example.", by: "Mark Twain", from: "Pudd'nhead Wilson", src: 102 },
-  { q: "To be great is to be misunderstood.", by: "Ralph Waldo Emerson", from: "Essays, First Series", src: 2944 },
-  { q: "When we try to pick out anything by itself, we find it hitched to everything else in the universe.", by: "John Muir", from: "My First Summer in the Sierra", src: 32540 },
-  { q: "Love is the only thing that we can carry with us when we go.", by: "Louisa May Alcott", from: "Little Women", src: 514 },
-  { q: "For my part, I travel not to go anywhere, but to go.", by: "Robert Louis Stevenson", from: "Travels with a Donkey in the Cévennes", src: 535 },
-  { q: "Our life is frittered away by detail.", by: "Henry David Thoreau", from: "Walden", src: 205 },
-  { q: "Think only of the past as its remembrance gives you pleasure.", by: "Jane Austen", from: "Pride and Prejudice", src: 1342 },
-  { q: "Men are disturbed not by things, but by the views which they take of things.", by: "Epictetus", from: "The Enchiridion, translated by Thomas Wentworth Higginson", src: 45109 },
-  { q: "I went to the woods because I wished to live deliberately.", by: "Henry David Thoreau", from: "Walden", src: 205 },
-  { q: "Nothing can bring you peace but yourself.", by: "Ralph Waldo Emerson", from: "Essays, First Series", src: 2944 },
-  { q: "Afoot and light-hearted I take to the open road.", by: "Walt Whitman", from: "Leaves of Grass", src: 1322 },
-  { q: "Henceforth I ask not good-fortune, I myself am good-fortune.", by: "Walt Whitman", from: "Leaves of Grass", src: 1322 },
-  { q: "It was a glorious resurrection, from the tomb of slavery, to the heaven of freedom.", by: "Frederick Douglass", from: "Narrative of the Life of Frederick Douglass", src: 23 },
-  { q: "In Wildness is the preservation of the World.", by: "Henry David Thoreau", from: "Walking", src: 1022 },
-  { q: "Kindred spirits are not so scarce as I used to think.", by: "L. M. Montgomery", from: "Anne of Green Gables", src: 45 },
-  { q: "The growing good of the world is partly dependent on unhistoric acts.", by: "George Eliot", from: "Middlemarch", src: 145 },
-  { q: "The earth delights to feel your bare feet and the winds long to play with your hair.", by: "Kahlil Gibran", from: "The Prophet", src: 58585 },
-  { q: "Demand not that events should happen as you wish; but wish them to happen as they do happen.", by: "Epictetus", from: "The Enchiridion, translated by Thomas Wentworth Higginson", src: 45109 },
-  { q: "There is nothing in the world so irresistibly contagious as laughter and good-humour.", by: "Charles Dickens", from: "A Christmas Carol", src: 46 }
-];
-
-/* ============ THEMES ============
-   The page stays black all year. A theme changes these parts:
-   accent: the color of links, small labels, the lit words and the section dots. Keep it light so it reads on black.
-   bits: colors of the glowing dots. shapes: what the dots turn into as you scroll, in order.
-   quiet: true means no party effects and slower movement. party: true adds confetti. */
-const THEMES = {
-  christmas:   {name:"Christmas", accent:"#ffd27a", bits:["#d8203a","#f4c653","#ffffff","#2fa766"], shapes:["ornament","tree","gift","star","cane"]},
-  newyear:     {name:"New Year's", accent:"#ffd86b", bits:["#ffd25e","#dfe6f5","#ff5fa2","#58d4ff"], shapes:["burst","star","ball","glass"], party:true},
-  mlk:         {name:"Martin Luther King Jr. Day", accent:"#e6d3ac", bits:["#d9c7a3","#f3ece0","#a9b7c4"], shapes:["column","candle"], quiet:true},
-  valentines:  {name:"Valentine's Day", accent:"#ffa3b8", bits:["#ff8fab","#ffffff","#ff4d74","#ffc2d1"], shapes:["heart","flower","heart","gift"]},
-  presidents:  {name:"Presidents' Day", accent:"#a9c8ff", bits:["#ffffff","#d13a4e","#6f9fe2","#e9c46a"], shapes:["star","column","tophat"]},
-  stpatricks:  {name:"St. Patrick's Day", accent:"#86e59c", bits:["#4fd070","#9be27a","#f5c542","#ffffff"], shapes:["clover","coin","tophat"]},
-  purim:       {name:"Purim", accent:"#ffd65c", bits:["#ffcf3f","#2fd0c4","#ff6f91","#ffffff"], shapes:["hamantasch","crown","mask","ball"], party:true},
-  passover:    {name:"Passover", accent:"#ecd6a4", bits:["#e6cf9b","#b03553","#ffffff","#8fc1d9"], shapes:["matzah","cup","magen"]},
-  easter:      {name:"Easter", accent:"#ffb3d4", bits:["#ff9cc4","#ffe27a","#8fd9b4","#b9a5f2"], shapes:["egg","flower","bunny","egg"]},
-  mothers:     {name:"Mother's Day", accent:"#ffb1c4", bits:["#ff6f95","#ffffff","#ffc46b","#7fbf7f"], shapes:["flower","heart","flower"]},
-  memorial:    {name:"Memorial Day", accent:"#b9c7e2", bits:["#c93444","#ffffff","#9aacc9"], shapes:["poppy","star"], quiet:true},
-  juneteenth:  {name:"Juneteenth", accent:"#f7c65c", bits:["#ffffff","#6f9ff0","#f0b93a"], shapes:["star","sunrise"], quiet:true},
-  fathers:     {name:"Father's Day", accent:"#7fdcd6", bits:["#e9ab45","#f2efe6","#4cc0bb","#e0694f"], shapes:["tie","mug","star"]},
-  july4:       {name:"Independence Day", accent:"#a8c4ff", bits:["#f0364e","#ffffff","#5c93ff","#ffd25e"], shapes:["burst","star","rocket"], party:true},
-  labor:       {name:"Labor Day", accent:"#ffc46b", bits:["#f2a52e","#e8e8e8","#ea6a3f","#8fc3ea"], shapes:["gear","hardhat","gear"]},
-  roshhashanah:{name:"Rosh Hashanah", accent:"#ffc266", bits:["#ea3c4e","#f3b33d","#c93a5c","#7fc069"], shapes:["apple","honey","pomegranate"]},
-  yomkippur:   {name:"Yom Kippur", accent:"#dfe6ee", bits:["#ffffff","#eef1f4","#f5e9c4"], shapes:["candle","orb"], quiet:true},
-  halloween:   {name:"Halloween", accent:"#ffa45c", bits:["#ff7a1a","#a56be6","#9be04a","#f2e9ff"], shapes:["pumpkin","ghost","bat","pumpkin"]},
-  veterans:    {name:"Veterans Day", accent:"#cfe3c9", bits:["#e9e2cf","#d0394a","#a9c9b9"], shapes:["star","poppy"], quiet:true},
-  thanksgiving:{name:"Thanksgiving", accent:"#ffbe6b", bits:["#f08c2e","#f5c95a","#e0552f","#a3b04a"], shapes:["pumpkin","leaf","acorn","pie"]},
-  hanukkah:    {name:"Hanukkah", accent:"#aecbff", bits:["#ffffff","#9cc4ff","#f5cf63","#6fa5ff"], shapes:["dreidel","candle","magen","coin"]},
-  winter:      {name:"Winter", accent:"#aab9ff", bits:["#4a6cff","#a8daf5","#ffffff","#7f96ff"], shapes:["snowflake","tree","snowflake","ball"]},
-  spring:      {name:"Spring", accent:"#ffb0cc", bits:["#ff7fae","#ffe066","#6cc070","#ffffff"], shapes:["flower","leaf","butterfly"]},
-  summer:      {name:"Summer", accent:"#ffd35c", bits:["#ff5d47","#12b5b0","#ffffff","#ffb400"], shapes:["sun","ball","melon"]},
-  fall:        {name:"Fall", accent:"#ffb070", bits:["#f59a3c","#ef5535","#f7cd62","#b0be52"], shapes:["leaf","acorn","leaf","pumpkin"]}
+const MOODS={
+ calm:{line:"Slow start. Softer stretches, a gentler podcast first, and the news stays hidden until you ask.",
+  intro:"Slow and easy. Breathe out longer than you breathe in.",
+  moves:[["Neck and shoulders","Drop one ear to your shoulder, then switch sides"],["Seated forward fold","Sit on the bed and let your arms hang"],["Slow breathing","In through your nose for 4, out for 6"]]},
+ energy:{line:"Quick start. Bigger moves and a livelier podcast first.",
+  intro:"Get your blood moving.",
+  moves:[["Arm circles","30 seconds forward, 30 seconds back"],["Easy squats","Hold a chair if you want one"],["March in place","Knees up, swing your arms"]]},
+ focus:{line:"Clear start. A posture reset and a podcast about how people decide.",
+  intro:"Undo last night's sleeping position and clear your head.",
+  moves:[["Chest opener","Clasp your hands behind you and lift a little"],["Standing side reach","One arm overhead, lean, then switch"],["Balance on one leg","30 seconds each side, near a wall"]]}
 };
-const WEATHERS = ["clear","cloudy","fog","rain","snow"];
 
-/* ============ HOLIDAY DATES ============ */
-const day = (y,m,d,h=12) => new Date(y,m-1,d,h);
-const add = (t,n) => day(t.getFullYear(), t.getMonth()+1, t.getDate()+n);
-const nth = (y,m,wd,n) => 1 + (wd - day(y,m,1).getDay() + 7) % 7 + (n-1)*7;
-const lastMon = (y,m) => { const e = day(y,m+1,0); return e.getDate() - (e.getDay()+6)%7; };
-function easter(y){
-  const a=y%19,b=y/100|0,c=y%100,d=b>>2,e=b%4,g=(8*b+13)/25|0,h=(19*a+b-d-g+15)%30,i=c>>2,k=c%4,l=(32+2*e+2*i-h-k)%7,m=(a+11*h+22*l)/451|0,n=h+l-7*m+114;
-  return [n/31|0, n%31+1];
-}
-let heb; try { heb = new Intl.DateTimeFormat("en-u-ca-hebrew",{day:"numeric",month:"long"}); } catch(e){}
-function hebrew(t){
-  if (!heb) return ["",0];
-  const p = heb.formatToParts(t), g = k => (p.find(x=>x.type===k)||{}).value||"";
-  return [g("month"), +g("day")];
-}
-/* Jewish holidays begin the evening before, so the theme starts at 5 pm local time that day. */
-function jewish(t, test){ return test(...hebrew(day(t.getFullYear(),t.getMonth()+1,t.getDate()))) || (t.getHours()>=17 && test(...hebrew(add(t,1)))); }
-
-/* Order matters: when two holidays land on the same day, the first one here sets the look. */
-const CALENDAR = [
-  ["yomkippur",   t=>jewish(t,(m,d)=>/^Tishr/.test(m)&&d===10)],
-  ["roshhashanah",t=>jewish(t,(m,d)=>/^Tishr/.test(m)&&d<=2&&d>0)],
-  ["purim",       t=>jewish(t,(m,d)=>(m==="Adar"||m==="Adar II")&&d===14)],
-  ["mlk",         (t,y,m,d)=>m===1&&d===nth(y,1,1,3)],
-  ["memorial",    (t,y,m,d)=>m===5&&d===lastMon(y,5)],
-  ["juneteenth",  (t,y,m,d)=>m===6&&d===19],
-  ["veterans",    (t,y,m,d)=>m===11&&d===11],
-  ["presidents",  (t,y,m,d)=>m===2&&d===nth(y,2,1,3)],
-  ["valentines",  (t,y,m,d)=>m===2&&(d===13||d===14)],
-  ["stpatricks",  (t,y,m,d)=>m===3&&d===17],
-  ["easter",      (t,y,m,d)=>{const e=easter(y);return m===e[0]&&d===e[1]}],
-  ["mothers",     (t,y,m,d)=>m===5&&d===nth(y,5,0,2)],
-  ["fathers",     (t,y,m,d)=>m===6&&d===nth(y,6,0,3)],
-  ["july4",       (t,y,m,d)=>m===7&&(d===3||d===4)],
-  ["labor",       (t,y,m,d)=>m===9&&d===nth(y,9,1,1)],
-  ["halloween",   (t,y,m,d)=>m===10&&d>=25],
-  ["thanksgiving",(t,y,m,d)=>{const x=nth(y,11,4,4);return m===11&&d>=x-3&&d<=x}],
-  ["christmas",   (t,y,m,d)=>m===12&&d>=24&&d<=26],
-  ["newyear",     (t,y,m,d)=>(m===12&&d===31)||(m===1&&d===1)],
-  ["hanukkah",    t=>jewish(t,()=>false)||[0,1,2,3,4,5,6,7].some(n=>{const f=x=>{const [m,d]=hebrew(add(x,-n));return /^Kislev/.test(m)&&d===25};return f(t)||(t.getHours()>=17&&f(add(t,1)))})],
-  ["passover",    t=>jewish(t,(m,d)=>m==="Nisan"&&d>=15&&d<=22)],
-  ["christmas",   (t,y,m,d)=>m===12&&d<=23]
-];
-function season(t, south){
-  const k = Math.floor((t.getMonth()+1)%12/3);
-  return ["winter","spring","summer","fall"][south ? (k+2)%4 : k];
-}
-function holidays(t){
-  const y=t.getFullYear(), m=t.getMonth()+1, d=t.getDate();
-  return [...new Set(CALENDAR.filter(c=>c[1](t,y,m,d)).map(c=>c[0]))];
-}
-function note(key, t){
-  const m=t.getMonth()+1, d=t.getDate();
-  if (key==="christmas" && m===12){
-    if (d<24) return (25-d)+" days until Christmas";
-    return d===24 ? "Christmas Eve" : d===25 ? "Merry Christmas" : "The day after Christmas";
-  }
-  if (key==="newyear") return m===12 ? "New Year's Eve" : "Happy New Year";
-  if (key==="valentines" && d===13) return "Valentine's Day is tomorrow";
-  if (key==="july4" && d===3) return "July 4th is tomorrow";
-  if (key==="halloween") return d===31 ? "Happy Halloween" : d===30 ? "Halloween is tomorrow" : (31-d)+" days until Halloween";
-  if (key==="thanksgiving"){ const n=(4-t.getDay()+7)%7; return n===0?"Happy Thanksgiving":n===1?"Thanksgiving is tomorrow":n+" days until Thanksgiving"; }
-  if (key==="memorial") return "Memorial Day. Remembering those who died in service.";
-  if (key==="veterans") return "Veterans Day. Thank you to those who served.";
-  return THEMES[key].name;
-}
-
-/* ============ SMALL HELPERS ============ */
-const $ = id => document.getElementById(id);
-const root = document.documentElement;
-const store = { get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}, del(k){try{localStorage.removeItem(k)}catch(e){}} };
-const el = (tag, text, props={}) => Object.assign(document.createElement(tag), props, text==null?{}:{textContent:text});
-const streak = text => [el("i",null,{className:"streak"}), text];
-const safeUrl = u => { try { const x=new URL(u); return /^https?:$/.test(x.protocol) ? x.href : null; } catch(e){ return null; } };
-async function getJSON(url, ms=9000){
-  const c = new AbortController(), t = setTimeout(()=>c.abort(), ms);
-  try { const r = await fetch(url,{signal:c.signal}); if(!r.ok) throw new Error("HTTP "+r.status); return await r.json(); }
-  finally { clearTimeout(t); }
-}
-
-/* ============ PREVIEW: ?theme=halloween  ?weather=snow  ?date=2027-07-04  ?preview ============ */
-const asked = new URLSearchParams(location.search);
-const pre = { theme: THEMES[asked.get("theme")] ? asked.get("theme") : null, weather: WEATHERS.includes(asked.get("weather")) ? asked.get("weather") : null, date: null };
-{ const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(asked.get("date")||""); if (m && day(+m[1],+m[2],+m[3]).getDate()===+m[3]) pre.date = day(+m[1],+m[2],+m[3]); }
-const today = () => pre.date || new Date();
-const state = { theme:null, weather:null, night:false, south:false, still:false };
-
-/* ============ APPLYING THE THEME ============ */
-function applyTheme(){
-  const t = today(), list = holidays(t), key = pre.theme || list[0] || season(t, state.south), T = THEMES[key];
-  const wx = pre.weather || state.weather;
-  root.style.setProperty("--accent", T.accent);
-  root.dataset.theme = key; root.dataset.weather = wx||"";
-  root.classList.toggle("snowing", wx==="snow");
-  const isHoliday = pre.theme ? !/^(winter|spring|summer|fall)$/.test(key) : list.length>0;
-  const also = pre.theme ? [] : list.slice(1);
-  $("sub").textContent = !isHoliday ? "" : (pre.theme && !list.includes(key) ? T.name : note(key,t)) + (also.length ? ". Also "+also.map(x=>THEMES[x].name).join(" and ")+"." : "");
-  /* The sunlight tip follows the visitor's weather, using the times in Huberman's guide. */
-  const night = state.weather && state.night && !pre.weather;
-  $("sunNow").hidden = !wx;
-  $("sunNow").textContent = !wx ? "" : night ? "It's dark outside right now. His advice for dark mornings is to turn on bright lights, then go out once the sun is up." : wx==="clear" ? "It's clear outside right now, so 5 to 10 minutes would do it." : "It isn't clear outside right now, so plan on at least 15 to 20 minutes.";
-  const sig = key+"|"+wx+"|"+state.night;
-  if (sig!==state.sig){ state.sig=sig; state.theme=key; if (window.scene3d) scene3d.build(T, wx, state.night); }
-}
-
-/* ============ CLOCK ============ */
-const hm = new Intl.DateTimeFormat(undefined,{hour:"numeric",minute:"2-digit"});
-const full = new Intl.DateTimeFormat(undefined,{weekday:"long",month:"long",day:"numeric"});
-let dayKey = "";
-function tick(){
-  const n = new Date();
-  $("time").textContent = hm.formatToParts(n).filter(p=>/hour|minute/.test(p.type)||(p.type==="literal"&&p.value.trim())).map(p=>p.value.trim()).join("");
-  const ap = (hm.formatToParts(n).find(p=>p.type==="dayPeriod")||{}).value;
-  if (ap) $("time").append(el("small",ap));
-  $("downTime").textContent = $("time").firstChild.textContent;
-  $("date").textContent = full.format(today());
-  const k = today().toDateString()+n.getHours();
-  if (k!==dayKey){ const newDay = dayKey.slice(0,15)!==k.slice(0,15); dayKey=k; applyTheme(); if(newDay) { daily(); history15(); } }
-  showTimer();
-}
-/* The 60 marks around the orb. They show when 3D is off. */
-$("ring").innerHTML = Array.from({length:60},(_,i)=>`<path d="M0-92V-${i%5?84:80}" transform="rotate(${i*6+3})" stroke="${i<15?"var(--accent)":"currentColor"}" stroke-width="${i<15?5:1.6}" opacity="${i<15?1:.6}"/>`).join("");
-
-/* ============ 15 MINUTE TIMER ============ */
-const LONG = 15*60*1000;
-let T15 = store.get("timer"), audio, lock;          /* {end} while running, {rest} while paused, {done} after */
-if (T15 && T15.end && Date.now()-T15.end > 3600e3) T15 = null;
-const rest = () => !T15 ? LONG : T15.end ? Math.max(0,T15.end-Date.now()) : T15.rest ?? 0;
-function chime(){
-  if (!audio) return;
-  try { [523,659,784].forEach((f,i)=>{ const o=audio.createOscillator(), g=audio.createGain(), s=audio.currentTime+i*.35; o.frequency.value=f; g.gain.setValueAtTime(0,s); g.gain.linearRampToValueAtTime(.2,s+.03); g.gain.exponentialRampToValueAtTime(.001,s+1.4); o.connect(g).connect(audio.destination); o.start(s); o.stop(s+1.5); }); } catch(e){}
-}
-async function awake(on){ try { if(on) lock = await navigator.wakeLock.request("screen"); else if(lock){ lock.release(); lock=null; } } catch(e){} }
-function setTimer(v){ T15=v; v ? store.set("timer",v) : store.del("timer"); showTimer(); }
-function showTimer(){
-  const ms = rest(), s = Math.ceil(ms/1000), txt = (s/60|0)+":"+String(s%60).padStart(2,"0");
-  if (T15 && T15.end && ms<=0){ T15={done:true}; store.del("timer"); chime(); awake(false); if($("down").open) $("down").close(); $("said").textContent="Your 15 minutes are done. Have a good day."; }
-  const on = !!(T15 && !T15.done);
-  $("orb").style.setProperty("--rise", T15 ? 1-ms/LONG : 0); $("downLeft").textContent = txt+" left";
-  $("reset").hidden = !on; $("left").textContent = txt; $("arc").style.strokeDashoffset = 100-ms/LONG*100; $("juice").style.setProperty("--done", T15 ? 1-ms/LONG : 0);
-  $("goIcon").setAttribute("d", T15 && T15.end ? "M3 2h4v12H3zM9 2h4v12H9z" : "M4 2l10 6-10 6z");
-  $("goText").textContent = !on ? (T15 ? "Start again" : "Start my 15 minutes") : T15.end ? "Pause" : "Keep going";
-  document.title = on ? txt+" left, 15 Minute Strategy" : "15 Minute Strategy";
-  state.used = on ? 1-ms/LONG : null;
-  /* The first 15 marks on the clock fill in as the minutes pass. This line is for when 3D is off. */
-  [...$("ring").children].slice(0,15).forEach((p,i)=>p.style.opacity = !on || i<state.used*15 ? 1 : .35);
-}
-$("go").onclick = () => {
-  if (!audio) { try { audio = new (window.AudioContext||window.webkitAudioContext)(); } catch(e){} }
-  if (audio && audio.state==="suspended") audio.resume();
-  $("said").textContent = "";
-  if (T15 && T15.end) { setTimer({rest:rest()}); awake(false); }
-  else { setTimer({end:Date.now()+(T15&&T15.rest ? T15.rest : LONG)}); awake(true); }
+const QUOTES={
+ calm:[
+  ["Every morning was a cheerful invitation to make my life of equal simplicity, and I may say innocence, with Nature herself.","Henry David Thoreau","Walden"],
+  ["Let us spend one day as deliberately as Nature, and not be thrown off the track by every nutshell and mosquito's wing that falls on the rails.","Henry David Thoreau","Walden"],
+  ["However mean your life is, meet it and live it; do not shun it and call it hard names.","Henry David Thoreau","Walden"],
+  ["Things do not change; we change.","Henry David Thoreau","Walden"],
+  ["I exist as I am, that is enough","Walt Whitman","Leaves of Grass"],
+  ["To me every hour of the light and dark is a miracle","Walt Whitman","Leaves of Grass"],
+  ["You cannot waste to-morrow; it is kept for you.","Arnold Bennett","How to Live on 24 Hours a Day"],
+  ["Allow for human nature, especially your own.","Arnold Bennett","How to Live on 24 Hours a Day"]],
+ energy:[
+  ["Morning is when I am awake and there is a dawn in me.","Henry David Thoreau","Walden"],
+  ["Only that day dawns to which we are awake.","Henry David Thoreau","Walden"],
+  ["To be awake is to be alive.","Henry David Thoreau","Walden"],
+  ["The sun is but a morning star.","Henry David Thoreau","Walden"],
+  ["Henceforth I ask not good-fortune, I myself am good-fortune","Walt Whitman","Leaves of Grass"],
+  ["I am large, I contain multitudes","Walt Whitman","Leaves of Grass"],
+  ["You wake up in the morning, and lo! your purse is magically filled with twenty-four hours of the unmanufactured tissue of the universe of your life!","Arnold Bennett","How to Live on 24 Hours a Day"],
+  ["Little strokes fell great oaks","Benjamin Franklin","The Way to Wealth"]],
+ focus:[
+  ["To affect the quality of the day, that is the highest of arts.","Henry David Thoreau","Walden"],
+  ["Our life is frittered away by detail.","Henry David Thoreau","Walden"],
+  ["If you have built castles in the air, your work need not be lost; that is where they should be. Now put the foundations under them.","Henry David Thoreau","Walden"],
+  ["I know of no more encouraging fact than the unquestionable ability of man to elevate his life by a conscious endeavor.","Henry David Thoreau","Walden"],
+  ["Resolve to perform what you ought; perform without fail what you resolve.","Benjamin Franklin","Autobiography"],
+  ["Human felicity is produced not so much by great pieces of good fortune that seldom happen, as by little advantages that occur every day.","Benjamin Franklin","Autobiography"],
+  ["Keep the faculty of effort alive in you by a little gratuitous exercise every day.","William James","Talks to Teachers on Psychology"],
+  ["You can turn over a new leaf every hour if you choose.","Arnold Bennett","How to Live on 24 Hours a Day"]]
 };
-/* After a refresh the timer keeps running. Browsers only allow sound after a tap or a key press, so the
-   first one on the page gets the chime ready again. */
-["pointerdown","keydown"].forEach(k=>addEventListener(k,()=>{ if(!audio && ((T15 && T15.end) || pose.end)) { try { audio = new (window.AudioContext||window.webkitAudioContext)(); } catch(e){} } },{passive:true}));
-if (T15 && T15.end) awake(true);
-/* Phone-down mode: a black screen with only the clock. It starts the timer if it isn't running, and it
-   closes by itself when the 15 minutes are up. */
-$("dim").onclick = () => { if(!(T15 && T15.end)) $("go").click(); state.dim=true; $("down").showModal(); if(root.requestFullscreen) root.requestFullscreen().catch(()=>{}); };
-$("downOff").onclick = () => $("down").close();
-$("down").addEventListener("close",()=>{ state.dim=false; if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); if(window.scene3d) scene3d.wake(); });
-document.addEventListener("fullscreenchange",()=>{ if(!document.fullscreenElement && $("down").open) $("down").close(); });
-$("reset").onclick = () => { setTimer(null); awake(false); $("go").focus(); };
 
-/* ============ WEATHER ============ */
-const NYC = {name:"New York, New York", lat:40.71, lon:-74.01};
-let place = store.get("place") || NYC;
-const kind = c => c<=1 ? "clear" : c<=3 ? "cloudy" : c===45||c===48 ? "fog" : (c>=71&&c<=77)||c===85||c===86 ? "snow" : "rain";
-const says = c => ({0:"Clear",1:"Mostly clear",2:"Partly cloudy",3:"Cloudy",45:"Foggy",48:"Foggy"})[c] || (c>=95?"Thunderstorms":c===56||c===57||c===66||c===67?"Freezing rain":kind(c)==="snow"?"Snow":c<60?"Drizzle":"Rain");
-/* What to wear, from how warm it feels. Each line is: up to this many degrees, wear this. */
-const WEAR = [[20,"Heavy coat, hat and gloves"],[34,"Coat and gloves"],[46,"Warm jacket"],[58,"Light jacket"],[68,"Long sleeves"],[80,"T-shirt weather"],[200,"Light clothes and water"]];
-function wear(feels, k, chance, what){
-  const wet = k==="snow" || (chance>=50 && what==="snow") ? " Wear boots." : k==="rain" || chance>=50 ? " Bring an umbrella." : "";
-  return WEAR.find(w=>feels<=w[0])[1]+", it feels like "+Math.round(feels)+"°."+wet;
-}
-async function weather(){
-  const p = place; $("place").textContent = p.name; drawMap();
-  try {
-    const w = await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&current=temperature_2m,apparent_temperature,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,snowfall_sum,rain_sum&temperature_unit=fahrenheit&timezone=auto&forecast_days=1`);
-    if (p!==place) return;
-    const c = w.current, d = w.daily, r = x => Math.round(x)+"°F", snow = d.snowfall_sum[0]>0, rain = d.rain_sum[0]>0;
-    const what = snow&&rain ? "rain or snow" : snow||kind(c.weather_code)==="snow" ? "snow" : rain ? "rain" : d.temperature_2m_max[0]<=34 ? "snow" : "rain";
-    const chance = d.precipitation_probability_max[0];
-    $("wx").replaceChildren(sign(kind(c.weather_code),!c.is_day), el("b",r(c.temperature_2m)), el("span",says(c.weather_code),{className:"says"}), el("span","High "+r(d.temperature_2m_max[0]),{className:"hi"}), el("span","Low "+r(d.temperature_2m_min[0]),{className:"hi"}), el("span",chance==null?"Chance of rain unknown":chance+"% chance of "+what,{className:"chance"}), el("span",wear(c.apparent_temperature??c.temperature_2m,kind(c.weather_code),chance,what),{className:"wear"}));
-    state.weather = kind(c.weather_code); state.night = !c.is_day; state.south = p.lat<0;
-  } catch(e) {
-    if (p!==place) return;
-    state.weather = null;
-    const b = el("button","Try again",{className:"plain",type:"button",onclick:weather});
-    $("wx").replaceChildren(el("span","The weather can't load right now."), b);
-  }
-  applyTheme();
-}
-/* The little weather picture */
-function sign(k, night){
-  const cloud='<path d="M16 38h25a9 9 0 0 0 1-18 13 13 0 0 0-25-2 10 10 0 0 0-1 20z" fill="#3c4672" stroke="#c9d3ea" stroke-width="2.4"/>', sun='<g stroke="#ffb35c" stroke-width="2.4" stroke-linecap="round">'+[0,45,90,135,180,225,270,315].map(a=>`<path d="M0-14v-4" transform="translate(CX CY) rotate(${a})"/>`).join("")+'<circle cx="CX" cy="CY" r="9" fill="#ff9a3c" stroke="none"/></g>', at=(s,x,y)=>s.replace(/CX/g,x).replace(/CY/g,y);
-  const moon='<path d="M36 34A15 15 0 0 1 24 8a15 15 0 1 0 12 26z" fill="#dfe6ff"/>', line=(d,c)=>`<path d="${d}" stroke="${c}" stroke-width="2.6" stroke-linecap="round" fill="none"/>`;
-  const pic={clear:night?moon:at(sun,28,22), cloudy:(night?"":at(sun,40,16))+cloud, fog:cloud+line("M12 44h32","#8fa0c8"), rain:cloud+line("M20 42l-2 5M30 42l-2 5M40 42l-2 5","#4c9bff"), snow:cloud+line("M20 44v.1M30 46v.1M40 44v.1","#fff")}[k];
-  const s=el("span",null,{className:"sign"}); s.setAttribute("aria-hidden","true"); s.innerHTML=`<svg viewBox="0 0 56 50" width="52" height="46">${pic}</svg>`; return s;
-}
-/* The live map tile. The pictures come free from OpenStreetMap, which asks that its name stay on the map.
-   If they can't load, a plain street pattern shows instead. */
-function drawMap(){
-  const box=$("map"), w=box.clientWidth, h=box.clientHeight, n=2**14, lat=Math.max(-85,Math.min(85,place.lat))*Math.PI/180, X=(place.lon+180)/360*n, Y=(1-Math.asinh(Math.tan(lat))/Math.PI)/2*n, x0=w*.74, y0=h*.27, key=[X,Y,w,h].join();
-  $("spot").textContent = `${Math.abs(place.lat).toFixed(2)}° ${place.lat<0?"S":"N"}, ${Math.abs(place.lon).toFixed(2)}° ${place.lon<0?"W":"E"}`;
-  if (box.dataset.key===key) return; box.dataset.key=key; box.replaceChildren();
-  for (let x=Math.floor(X-x0/256); x<=X+(w-x0)/256; x++) for (let y=Math.floor(Y-y0/256); y<=Y+(h-y0)/256; y++)
-    if (y>=0 && y<n) box.append(el("img",null,{alt:"",onerror(){ this.remove(); },src:`https://tile.openstreetmap.org/14/${(x%n+n)%n}/${y}.png`,style:`left:${x0+(x-X)*256}px;top:${y0+(y-Y)*256}px`}));
-}
-let mapWait; addEventListener("resize",()=>{ clearTimeout(mapWait); mapWait=setTimeout(drawMap,250); });
-function setPlace(p){ place=p; store.set("place",p); weather(); }
-function locate(asking){
-  if (!navigator.geolocation) { if(asking) $("found").textContent="This browser can't share a location. Type a city above."; return; }
-  if (asking) $("found").textContent = "Finding you";
-  navigator.geolocation.getCurrentPosition(
-    g => { setPlace({name:"Your location", lat:+g.coords.latitude.toFixed(2), lon:+g.coords.longitude.toFixed(2)}); if($("where").open) $("where").close(); },
-    () => { if(asking) $("found").textContent="Your browser didn't share a location. Type a city above."; },
-    {timeout:12000, maximumAge:36e5});
-}
-$("move").onclick = () => { $("found").textContent=""; $("where").showModal(); $("city").focus(); };
-$("shut").onclick = () => $("where").close();
-$("locate").onclick = () => locate(true);
-$("cityForm").onsubmit = async e => {
-  e.preventDefault();
-  const full = $("city").value.trim(), box = $("found"); if(!full) return;
-  box.textContent = "Searching";
-  try {
-    const find = async n => (await getJSON("https://geocoding-api.open-meteo.com/v1/search?count=20&language=en&format=json&name="+encodeURIComponent(n))).results || [];
-    /* "Austin, TX" or "Austin, Texas": look up the city, then prefer matches for the part after the comma. */
-    const [city,...more] = full.split(",").map(x=>x.trim()), region = more.join(" ").toLowerCase();
-    let hits = await find(city);
-    if (region){ const st = STATES[region.toUpperCase()]||region, m = hits.filter(h=>[h.admin1,h.country,h.country_code].some(x=>(x||"").toLowerCase()===st.toLowerCase())); if(m.length) hits=m; }
-    if (!hits.length) { box.textContent = "No city found with that name. Check the spelling, or search the city name alone."; return; }
-    box.replaceChildren(...hits.slice(0,5).map(h => { const n=[h.name,h.admin1&&h.admin1!==h.name?h.admin1:(h.country_code==="US"?h.admin1:null),h.country_code==="US"?null:h.country].filter(Boolean).join(", ");
-      return el("button",n,{className:"plain",type:"button",onclick(){ setPlace({name:n,lat:h.latitude,lon:h.longitude}); $("where").close(); $("city").value=""; }}); }));
-  } catch(err) { box.textContent = "City search can't load right now. Try again in a minute."; }
+/* Spotify episodes: [episode id, title, minutes]. One from each list shows per day, so 14 per list = 14 days. */
+const PODS={
+ calm:{show:"The Happiness Lab",eps:[["2dV6aEOkfxHZD7OkjUutXw","Finding the Magic in Everyday Life with Thoreau and Eric Weiner",33],["4cCnRcQn8DiOEITQ7L4DTz","The Art of Doing Nothing",35],["7zvC1RwFhiXz5MF1kw7C1w","How to Find Joy in an Imperfect Life with Dr. Kate Bowler",35],["4ffVaiDnwR2zQh9QQ3leuz","You're Actually Not Bothering People Enough",26],["3Tn8yoxeUjtOQCIf942jOY","Why “No Regrets” Is Bad Advice",30],["7dIyhAOImtUJiP59M5LnuC","Why More Stuff Doesn’t Make You Happier",26],["7xF4C4r55qoEt6iPrbECNR","Why Being Grateful Makes Us Feel Great",27],["1nQeQqc55HvWHNyWZAzFdx","“Birds Are Like My Afternoon Martini” (Birding with Lili Taylor)",32],["0LHR8ztDVgP9GMRlReBkhF","How Dogs Changed my Life (with The Dogist)",35],["61ocClmN7uU1tm6nMXWicE","How to Think Like a Child (with David Yeager)",35],["1iSBqARwIi89HFYl1C5NLv","How to Build Resilience (with Ben Walter)",35],["7jTCbIUlA8flvPYqfwcQ1q","Twelve Sayings That Could Change Your Life",31],["2e72FawFLnZZlRACceqYI7","Want to Be Happier? Spend Money on Someone Else",35],["5soP1OOKvocRij83SzLD5P","How to be Awesome - With Almost no Effort (with John Green)",31]]},
+ energy:{show:"Planet Money",eps:[["5wCMFC6JPZtKXgn4rvOOy8","The rise of gift guides and the shop slop industrial complex",30],["3Gi5QBziHHEQtuu9jtpgHG","How to steal a truckload of bourbon and not get caught",26],["4nWFqJfsXUGb8krxJ9vDBB","Inside the insurance industry’s destruction lab",32],["1pHHFomZq3B65UnS7Xbpyi","Charles Ponzi's scheme (plus a new scam)",25],["6cntflMsLtwvZ8ghx05l05","Where all those weird new drinks are coming from",29],["5jTmFftKIhDR9KQz7sd47m","The Domino’s Pizza Tracker Theory of Everything",32],["3PFZ1WmY7ThoVm2eSkLg7u","Branded fruit: How produce got “Honeycrisp-ified”",33],["0HRlavgSd4Ro4FFRuovLul","What makes a toy go viral",25],["6nyTd5HcpdbxV4SOgjN4j6","Seven allegedly fake Chanel bags vs The RealReal",25],["1fNuTLvkUw5vyiaWxwiZbu","We almost had a smartphone in the 90s. Why did it fail?",26],["3zVxQmQU6VT2B0AJBJhscc","It’s my tree. Why can’t I cut it down?",25],["0A599qCq19CHQHrP3EC9RJ","There's no business like dough business",27],["6kUZhUcdAHgXwHoHiJwG8l","The secret meeting that launched OPEC",27],["5z4Kz950c9zaFGPyIPEHur","How we got free agents in baseball",28]]},
+ focus:{show:"Choiceology",eps:[["78HAkhndo4tMRyMbcy1dBQ","Playing the Long Game: The Power of Self-Control",34],["60x4AtoRXPHeHD04HdrWV8","How Mindset Shapes Success",35],["0wCJ6EhH1ljN4B3MsJYffU","Hooked on Streaks",31],["5zzxE7j3oWpoQGfg58VoFM","Obstacle Illusions",30],["7l3pJIeRbeLEdgB7VLnBc8","The Invisible Rules of Time: Language and Behavior",33],["5qpq5dmN5qf80pQ5An9QOj","Better Off Later: Our Preference for Improving Sequences",32],["64afgFZvPVwVZJgWIuECED","The Commuter's Paradox: Why We Misjudge Social Connection",34],["3yzvyc3UalKtxKtq8cIpvp","When Sunk Costs Take Flight",35],["2VCs9BlFk5hiBtV26qJgRK","The Buddy System",29],["0AMXkhQANDYw1sho5wbZWm","Little Bits of Happiness",28],["2FV6xIRiWN8G2lyY49JwzD","To Know What You Know",27],["7mAbyE4tPr5rZgHg2mHtw1","How a Single Source of Information Can Seem Like Several",28],["2FWT95za0r4pNx9WCdiiAa","The Illusion of Number One",33],["4DULP0Vw1tuuH5Mb4flIBy","Repeat After Me",34]]}
 };
-const STATES = Object.fromEntries("AL Alabama|AK Alaska|AZ Arizona|AR Arkansas|CA California|CO Colorado|CT Connecticut|DE Delaware|DC District of Columbia|FL Florida|GA Georgia|HI Hawaii|ID Idaho|IL Illinois|IN Indiana|IA Iowa|KS Kansas|KY Kentucky|LA Louisiana|ME Maine|MD Maryland|MA Massachusetts|MI Michigan|MN Minnesota|MS Mississippi|MO Missouri|MT Montana|NE Nebraska|NV Nevada|NH New Hampshire|NJ New Jersey|NM New Mexico|NY New York|NC North Carolina|ND North Dakota|OH Ohio|OK Oklahoma|OR Oregon|PA Pennsylvania|RI Rhode Island|SC South Carolina|SD South Dakota|TN Tennessee|TX Texas|UT Utah|VT Vermont|VA Virginia|WA Washington|WV West Virginia|WI Wisconsin|WY Wyoming".split("|").map(s=>[s.slice(0,2),s.slice(3)]));
 
-/* ============ NEWS ============
-   The page reads each outlet's own public headline feed live, through the free service rss2json.com.
-   To change an outlet, edit this list: name first, then its RSS feed address. */
-const FEEDS = [["NPR","https://feeds.npr.org/1001/rss.xml"],["BBC News","https://feeds.bbci.co.uk/news/rss.xml"],["CBS News","https://www.cbsnews.com/latest/rss/main"],["PBS News","https://www.pbs.org/newshour/feeds/rss/headlines"],["ABC News","https://abcnews.go.com/abcnews/topstories"]];
-const bigWords = s => new Set((s.toLowerCase().match(/[a-z0-9]{3,}/g)||[]).filter(w=>!/^(about|after|amid|from|have|into|more|over|says|that|their|they|this|what|when|will|with|your)$/.test(w)));
-function pick(lists){
-  const out=[]; lists=lists.map(l=>[...l]);
-  while (out.length<5 && lists.some(l=>l.length)) for (const l of lists) while (l.length && out.length<5) {
-    const it=l.shift(), w=bigWords(it.title);
-    if (out.every(o=>[...bigWords(o.title)].filter(x=>w.has(x)).length<3)) { out.push(it); break; }
-  }
-  return out;
-}
-async function liveNews(){
-  const got = await Promise.allSettled(FEEDS.map(async([source,url]) => {
-    const j = await getJSON("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(url));
-    if (j.status!=="ok") throw new Error("feed");
-    return j.items.map(i=>({title:i.title,source,link:i.link,date:i.pubDate.replace(" ","T")+"Z"})).filter(i=>i.title&&!/^live\b/i.test(i.title)&&Date.now()-new Date(i.date)<30*36e5);
-  }));
-  const items = pick(got.filter(g=>g.status==="fulfilled").map(g=>g.value));
-  if (!items.length) throw new Error("no news");
-  return {updated:new Date().toISOString(), items};
-}
-async function news(){
-  let data = store.get("news");
-  if (!data || !data.items || Date.now()-new Date(data.updated) > 30*60e3) {
-    try { data = await liveNews(); store.set("news",data); } catch(e){ /* keep the last headlines, if there are any */ }
-  }
-  const items = ((data&&data.items)||[]).filter(i=>i.title&&safeUrl(i.link)).slice(0,5);
-  if (!items.length) {
-    if ($("list").children.length) return;
-    $("newsNote").replaceChildren("The news can't load right now. ", el("button","Try again",{className:"plain",type:"button",onclick(){ $("newsNote").replaceChildren(...streak("Getting the headlines")); news(); }}));
-    return;
-  }
-  const txt = el("textarea"), clean = s => { txt.innerHTML=s; return txt.value; };
-  $("list").replaceChildren(...items.map(i => { const li=el("li"), a=el("a",null,{href:safeUrl(i.link),target:"_blank",rel:"noopener"}), t=el("span",clean(i.title)); t.append(el("small",i.source)); const b=el("span",i.source.split(" ")[0],{className:"badge txt"}); b.setAttribute("aria-hidden","true"); a.append(b,t); li.append(a); return li; }));
-  const u = new Date(data.updated), old = Date.now()-u > 6*36e5;
-  $("newsNote").textContent = (old ? "These headlines are old because the news didn't refresh. Last updated " : "Updated ") + u.toLocaleString(undefined,{weekday:"long",hour:"numeric",minute:"2-digit",...(old?{month:"long",day:"numeric"}:{})}) + ".";
-}
+/* ================= HELPERS ================= */
+const $=id=>document.getElementById(id);
+const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+const store={get(k){try{return JSON.parse(localStorage.getItem("f15-"+k))}catch{return null}},set(k,v){try{localStorage.setItem("f15-"+k,JSON.stringify(v))}catch{}}};
+const load=async(url,type="json")=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error("Status "+r.status);return await r[type]()}finally{clearTimeout(t)}};
+const safe=u=>{try{const x=new URL(u);return x.protocol==="https:"?x.href:null}catch{return null}};
+const pad=n=>String(n).padStart(2,"0");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const dayNo=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const row=(title,right,href,left)=>{const r=el(href?"a":"div",{className:"row"});if(href)Object.assign(r,{href,target:"_blank",rel:"noopener"});r.append(left?el("em",{textContent:left}):el("i",{className:"dot"}),el("b",{textContent:title}));if(right)r.append(el("span",{textContent:right}));return el("li",{},r)};
+const calmMotion=matchMedia("(prefers-reduced-motion:reduce)");
 
-/* ============ QUOTE AND PODCAST OF THE DAY ============ */
-const dayNumber = t => Math.floor(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())/864e5);
-let spotify, near=false, ep=null, wait;
-/* Three episodes to pick from each day: today's, plus two from different shows further down the list. */
-function threePods(P,n){
-  const out=[P[n%P.length]];
-  for (const jump of [1,2]) { let i=n+Math.round(P.length*jump/3), tries=0; while(tries++<P.length && out.some(o=>o===P[i%P.length]||o.show===P[i%P.length].show)) i++; if(!out.includes(P[i%P.length])) out.push(P[i%P.length]); }
-  return out;
-}
-function choosePod(e, start){
-  ep=e; $("mins").textContent = ep.min;
-  [...$("pods").children].forEach(b=>{ const on=b.dataset.id===ep.id; b.setAttribute("aria-checked",on); b.tabIndex=on?0:-1; });
-  $("pod").replaceChildren(el("a",ep.title,{href:"https://open.spotify.com/episode/"+ep.id,target:"_blank",rel:"noopener"}), ` from ${ep.show}, ${ep.min} minutes`);
-  if (start) player();
-}
-$("pods").addEventListener("keydown",e=>{ const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key], all=[...$("pods").children], i=all.indexOf(document.activeElement); if(!d||i<0) return; e.preventDefault(); const b=all[(i+d+all.length)%all.length]; b.focus(); b.click(); });
-function daily(){
-  const n = dayNumber(today()), Q = window.QUOTES||[], P = window.PODCASTS||[];
-  if (Q.length) {
-    const q = Q[n%Q.length];
-    $("q").textContent = q.q;
-    $("by").replaceChildren(q.by+", ", el("a",q.from,{href:"https://www.gutenberg.org/ebooks/"+q.src,target:"_blank",rel:"noopener"}));
-  } else $("q").textContent = "Today's quote can't load. Refresh the page to try again.";
-  if (P.length) {
-    const three=threePods(P,n), saved=store.get("pod");
-    $("pods").replaceChildren(...three.map(e=>{ const b=el("button",null,{className:"row",type:"button",onclick(){ store.set("pod",{day:n,id:e.id}); if(ep!==e) choosePod(e,true); }}); b.setAttribute("role","radio"); b.dataset.id=e.id;
-      const t=el("span",e.title); t.append(el("small",e.show)); const m=el("span",e.min+"m",{className:"badge txt"}); b.append(m,t); return b; }));
-    choosePod((saved&&saved.day===n&&three.find(e=>e.id===saved.id))||three[0], near);
-  } else $("podNote").textContent = "Today's podcast can't load. Refresh the page to try again.";
-}
-function player(){
-  if (!ep) return;
-  const fail = () => { $("player").replaceChildren(); $("player").style.minHeight=0; $("podNote").textContent="Spotify's player can't load here. Use the link above to open the episode in Spotify."; };
-  clearTimeout(wait); wait = setTimeout(fail,12000);
-  $("player").style.minHeight=""; $("podNote").textContent=""; if(!spotify) $("player").replaceChildren(el("i",null,{className:"streak"}));
-  const make = () => { const box=el("div"); $("player").replaceChildren(box);
-    spotify.createController(box,{uri:"spotify:episode:"+ep.id,width:"100%",height:152},c=>c.addListener("ready",()=>{ clearTimeout(wait); $("podNote").textContent=""; })); };
-  if (spotify) return make();
-  window.onSpotifyIframeApiReady = api => { spotify=api; make(); };
-  document.head.append(el("script",null,{src:"https://open.spotify.com/embed/iframe-api/v1",async:true,onerror(){ clearTimeout(wait); fail(); }}));
-}
-new IntersectionObserver((e,o)=>{ if(e.some(x=>x.isIntersecting)){ near=true; o.disconnect(); player(); } },{rootMargin:"600px"}).observe($("walk"));
-
-/* ============ ON THIS DAY ============
-   One event a day from Wikipedia's own "on this day" list. It passes over events about war, death and
-   disasters by looking for the words below, so an odd one can still slip through. */
-const GRIM = /\b(kill|dead|death|die[sd]?\b|murder|massacre|assassin|execut|bomb|attack|war\b|wars\b|battle|invad|invasion|troops|army|armies|naval|siege|crash|disaster|earthquake|tsunami|hurricane|epidemic|plague|shoot|shot\b|terror|genocide|hostage|slave|riot|coup\b|rebel|revolt|victim|casualt|sank|sinking|fire\b|explo|injur|prison|convict|rape|abus|suicid|nazi|hang(ed|ing)|surrender|uprising|militar|airstrike|gunm[ae]n|deport)/i;
-async function history15(){
-  const t=today(), key=(t.getMonth()+1)+"-"+t.getDate()+"-"+t.getFullYear(), two=x=>String(x).padStart(2,"0");
-  let h=store.get("history");
-  if (!h || h.key!==key) {
-    $("dayYear").hidden=true; $("dayMore").replaceChildren(); $("dayText").replaceChildren(...streak("Looking up today in history"));
-    try {
-      const get=async type=>((await getJSON(`https://en.wikipedia.org/api/rest_v1/feed/onthisday/${type}/${two(t.getMonth()+1)}/${two(t.getDate())}`))[type]||[]).filter(e=>e.text&&e.year&&!GRIM.test(e.text));
-      let list=await get("selected"); if(!list.length) list=await get("events"); if(!list.length) throw new Error("none");
-      const e=list[t.getFullYear()%list.length], page=(e.pages||[])[0];
-      h={key,year:e.year,text:e.text.replace(/\s*\((?:pictured|[^()]*pictured[^()]*)\)/gi,""),link:page&&page.content_urls&&page.content_urls.desktop.page,title:page&&page.titles&&page.titles.normalized};
-      store.set("history",h);
-    } catch(err) { $("dayText").replaceChildren("Today in history can't load right now. ", el("button","Try again",{className:"plain",type:"button",onclick:history15})); return; }
-  }
-  $("dayYear").hidden=false; $("dayYear").textContent = h.year<0 ? -h.year+" BC" : h.year; $("dayText").textContent=h.text;
-  const link=safeUrl(h.link); $("dayMore").replaceChildren(...(link?[el("a","Read about "+(h.title||"this"),{href:link,target:"_blank",rel:"noopener"}), " on Wikipedia"]:["From Wikipedia"]));
-}
-
-/* ============ STRETCHES ============
-   Five moves, a minute each. how = the instructions. head and lines are the drawing, as points on a
-   100 by 100 square. The dots beside the card use the same drawing. */
-const MOVES = [
-  {name:"Neck tilt", how:"Ear toward your shoulder. Switch sides halfway.", head:[59,18], lines:[[[50,58],[50,34],[55,27]],[[50,36],[36,42],[33,60]],[[50,36],[64,42],[67,60]],[[50,58],[42,76],[41,94]],[[50,58],[58,76],[59,94]]]},
-  {name:"Reach up", how:"Both arms overhead, stand tall, breathe slowly.", head:[50,24], lines:[[[50,60],[50,36]],[[50,38],[36,24],[37,5]],[[50,38],[64,24],[63,5]],[[50,60],[42,77],[40,95]],[[50,60],[58,77],[60,95]]]},
-  {name:"Side bend", how:"One arm over, lean away. Switch sides halfway.", head:[66,28], lines:[[[46,60],[50,46],[59,37]],[[58,39],[67,14],[87,18]],[[56,41],[42,46],[46,60]],[[46,60],[38,77],[34,95]],[[46,60],[54,77],[58,95]]]},
-  {name:"Forward fold", how:"Knees soft, hang your arms and head down.", head:[33,65], lines:[[[63,47],[50,43],[39,54]],[[41,52],[40,72],[38,87]],[[63,47],[60,70],[64,94]],[[64,94],[53,94]]]},
-  {name:"Calf stretch", how:"Hands on a wall, back heel down. Switch halfway.", head:[40,24], lines:[[[56,56],[45,36]],[[45,37],[32,43],[17,38]],[[56,56],[38,68],[39,93]],[[39,93],[30,93]],[[56,56],[70,75],[84,93]],[[84,93],[75,94]],[[13,10],[13,95]]]}
-];
-const MOVE_TIME = 60e3, pose = {i:0, end:0, rest:0};
-$("moves").append(...MOVES.map((m,i)=>{ const li=el("li"), b=el("button",null,{className:"row",type:"button",onclick(){ goMove(i); }}), d=el("span",null,{className:"badge"}), t=el("span",m.name);
-  d.setAttribute("aria-hidden","true"); d.innerHTML=`<svg viewBox="0 0 100 100"><circle cx="${m.head[0]}" cy="${m.head[1]}" r="9"/>${m.lines.map(l=>`<path d="M${l.map(p=>p.join(" ")).join("L")}"/>`).join("")}</svg>`;
-  t.append(el("small",m.how)); b.append(d,t,el("time","1:00")); li.append(b); return li; }));
-function beep(){ if(!audio) return; try { const o=audio.createOscillator(), g=audio.createGain(), s=audio.currentTime; o.frequency.value=659; g.gain.setValueAtTime(0,s); g.gain.linearRampToValueAtTime(.15,s+.03); g.gain.exponentialRampToValueAtTime(.001,s+.8); o.connect(g).connect(audio.destination); o.start(s); o.stop(s+.9); } catch(e){} }
-function showMove(){
-  const left = pose.end ? Math.max(0,pose.end-Date.now()) : pose.rest || MOVE_TIME, active = pose.end || pose.rest;
-  [...$("moves").children].forEach((li,i)=>{ const b=li.firstChild, on=active&&i===pose.i; on ? b.setAttribute("aria-current","step") : b.removeAttribute("aria-current"); const s=Math.ceil((on?left:MOVE_TIME)/1000); b.lastChild.textContent=(s/60|0)+":"+String(s%60).padStart(2,"0"); });
-  $("moveGo").textContent = pose.end ? "Pause" : pose.rest ? "Keep going" : "Start stretching";
-}
-function goMove(i){ pose.i=i; pose.rest=0; pose.end=Date.now()+MOVE_TIME; $("moveSays").textContent=MOVES[i].name; if(window.scene3d) scene3d.pose(i); showMove(); }
-$("moveGo").onclick = () => { if(!audio) { try { audio = new (window.AudioContext||window.webkitAudioContext)(); } catch(e){} }
-  if(pose.end){ pose.rest=Math.max(1,pose.end-Date.now()); pose.end=0; showMove(); } else if(pose.rest){ pose.end=Date.now()+pose.rest; pose.rest=0; showMove(); } else goMove(0); };
-setInterval(()=>{ if(!pose.end) return; if(Date.now()>=pose.end){ beep(); if(pose.i<MOVES.length-1) goMove(pose.i+1); else { pose.end=pose.rest=0; $("moveSays").textContent="All five done. Nice work."; showMove(); } } else showMove(); },250);
-
-/* ============ MOTION SWITCH ============ */
-const calm = matchMedia("(prefers-reduced-motion:reduce)");
-function motion(){
-  const m = store.get("motion"); state.still = m==null ? calm.matches : !m;
-  root.classList.toggle("still",state.still); root.classList.toggle("moving",!state.still);
-  $("motion").textContent = state.still ? "Turn animations on" : "Turn animations off";
-  if (window.scene3d) scene3d.wake();
-}
-$("motion").onclick = () => { store.set("motion",state.still); motion(); };
-calm.addEventListener("change",motion);
-
-/* ============ MENU, PROGRESS BAR AND ICON BAR ============ */
-function setMenu(open){ $("links").classList.toggle("open",open); $("menu").setAttribute("aria-expanded",open); $("menu").setAttribute("aria-label",open?"Close menu":"Open menu"); $("menu").textContent=open?"✕":"☰"; }
-$("menu").onclick = () => setMenu(!$("links").classList.contains("open"));
-$("links").onclick = e => { if(e.target.closest("a")) setMenu(false); };
-document.addEventListener("click",e=>{ if(!e.target.closest("header nav")) setMenu(false); });
-addEventListener("keydown",e=>{ if(e.key==="Escape" && $("links").classList.contains("open")){ setMenu(false); $("menu").focus(); } });
-const ICONS = {
-  home:"M4 11l8-7 8 7v9h-5v-6H9v6H4z",
-  sun:"M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5",
-  clock:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5h5",
-  quote:"M10 7H5v6h5zM10 13c0 2-1 4-4 5M19 7h-5v6h5zM19 13c0 2-1 4-4 5",
-  news:"M4 5h16v14H4zM8 9h8M8 12h8M8 15h5",
-  walk:"M13 3.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM8 12l2-3 3-1 2 3 3 1M12.500 8l-1.500 6 3 3 1 4M11 14l-1 3-3 4",
-  stretch:"M12 3.500a1.700 1.700 0 1 0 0 3.400 1.700 1.700 0 0 0 0-3.400zM5 4l3.500 5h7L19 4M12 9v6M12 15l-3 6M12 15l3 6",
-  history:"M4 12a8 8 0 1 0 2.500-5.800M4 4v4h4M12 8v4l3 2",
-  star:"M12 3l2.700 5.600 6.300.900-4.500 4.300 1 6.200-5.500-2.900-5.500 2.900 1-6.200L3 9.500l6.300-.900z" };
-let parts = [];
-function fillRail(){
-  parts = [...document.querySelectorAll("[data-label]")];
-  $("rail").replaceChildren(...parts.map(s=>{ const a=el("a",null,{href:"#"+s.id}); a.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[s.dataset.icon]||ICONS.star}"/></svg>`; a.append(el("span",s.dataset.label)); s.setAttribute("aria-label",s.dataset.label); return a; }));
-}
-fillRail();
-let scrolling = false;
-function onScroll(){
-  scrolling = false;
-  $("progress").style.transform = `scaleX(${Math.min(1,scrollY/Math.max(1,root.scrollHeight-innerHeight))})`;
-  document.querySelector("header").classList.toggle("top",scrollY<8);
-  let now = 0; parts.forEach((s,i)=>{ if(s.getBoundingClientRect().top<=innerHeight/2) now=i; });
-  [...$("rail").children].forEach((a,i)=>{ a.classList.toggle("now",i===now); i===now ? a.setAttribute("aria-current","true") : a.removeAttribute("aria-current"); });
-}
-addEventListener("scroll",()=>{ if(!scrolling){ scrolling=true; requestAnimationFrame(onScroll); } },{passive:true});
-addEventListener("resize",onScroll);
-onScroll();
-
-/* ============ PICK YOUR MORNING ============
-   Each choice is a list of section ids in the order they should appear. A section that isn't in a list goes
-   last. says = the line shown under the buttons. */
-const MORNINGS = {
-  "":     {order:["sun","stretch","why","quote","history","news","walk"], says:"This changes the order of the page."},
-  calm:   {name:"Calm", order:["quote","sun","stretch","walk","why","history","news"], says:"A quote and some light first. Headlines come last."},
-  energy: {name:"Energy", order:["stretch","sun","walk","news","history","quote","why"], says:"Stretch first, then get outside and walk."},
-  focus:  {name:"Focus", order:["why","sun","stretch","quote","walk","history","news"], says:"Why this matters first. Headlines come last."}
+/* ================= CLOCK ================= */
+let shownDay=today();
+const tick=()=>{const d=new Date(),h=d.getHours();
+ const p=new Intl.DateTimeFormat(undefined,{hour:"numeric",minute:"2-digit"}).formatToParts(d);
+ const ap=p.find(x=>x.type==="dayPeriod")?.value||"",t=p.filter(x=>x.type!=="dayPeriod").map(x=>x.value).join("").trim();
+ if($("clock").dataset.t!==t+ap){$("clock").dataset.t=t+ap;$("clock").replaceChildren(t,...(ap?[el("small",{textContent:ap})]:[]));
+  $("hello").textContent=(h<4?"You're up late":h<12?"Good morning":h<17?"Good afternoon":"Good evening")+". It's "+d.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})+"."}
+ if(today()!==shownDay){shownDay=today();daily()}
 };
-$("moods").append(...Object.entries(MORNINGS).filter(([k])=>k).map(([k,v])=>{ const b=el("button",v.name,{type:"button",onclick(){ const m=store.get("morning")===k?"":k; store.set("morning",m); setMorning(m); }}); b.dataset.mood=k; return b; }));
-function setMorning(m){
-  if(!MORNINGS[m]) m=""; const list=MORNINGS[m].order, place=s=>{ const i=list.indexOf(s.id); return i<0?99:i; }, main=$("top"), stay=$("walk");
-  const all=[...main.querySelectorAll(".band")].sort((a,b)=>place(a)-place(b)), at=all.indexOf(stay);
-  /* The walk section itself never moves, the others move around it. Moving it would stop a playing podcast. */
-  all.forEach((s,i)=>{ if(i<at) main.insertBefore(s,stay); else if(i>at) main.append(s); s.classList.toggle("main-first",i===0); });
-  document.querySelectorAll("#moods button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mood===m)); $("moodSays").textContent=MORNINGS[m].says;
-  fillRail(); onScroll(); if(window.scene3d) scene3d.build(THEMES[state.theme], pre.weather||state.weather, state.night);
-}
-setMorning(store.get("morning")||"");
 
-/* ============ PREVIEW BAR ============ */
-if (["theme","weather","date","preview"].some(k=>asked.has(k)) || window.SHOW_PREVIEW) {
-  $("bar").hidden=false; document.body.style.paddingBottom="60px";
-  const fill=(s,list,now)=>{ s.append(el("option","Automatic",{value:""}),...list.map(([v,n])=>el("option",n,{value:v}))); s.value=now||""; };
-  fill($("pTheme"),Object.entries(THEMES).map(([k,v])=>[k,v.name]),pre.theme);
-  fill($("pWx"),WEATHERS.map(w=>[w,w[0].toUpperCase()+w.slice(1)]),pre.weather);
-  $("pTheme").onchange=e=>{ pre.theme=e.target.value||null; applyTheme(); };
-  $("pWx").onchange=e=>{ pre.weather=e.target.value||null; applyTheme(); };
-}
+/* ================= THEME: accents and dots only ================= */
+const easter=y=>{const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114;return new Date(y,Math.floor(n/31)-1,n%31+1)};
+const nth=(y,m,wd,n)=>new Date(y,m,1+(wd-new Date(y,m,1).getDay()+7)%7+(n-1)*7);
+const isHanukkah=d=>{try{for(let i=0;i<8;i++){const p=new Intl.DateTimeFormat("en-u-ca-hebrew",{day:"numeric",month:"long"}).formatToParts(new Date(d.getFullYear(),d.getMonth(),d.getDate()-i,12));if(p.find(x=>x.type==="month").value==="Kislev"&&+p.find(x=>x.type==="day").value===25)return true}}catch{}return false};
+const pickTheme=(d,south)=>{const y=d.getFullYear(),m=d.getMonth()+1,n=d.getDate(),k=m*100+n,near=(x,b,a)=>{const g=Math.round((Date.UTC(y,m-1,n)-Date.UTC(x.getFullYear(),x.getMonth(),x.getDate()))/864e5);return g>=-b&&g<=a};
+ if(k>=1231||k<=101)return["New Year's","#c08a2c","#ffe2a0","#f8f2ee"];
+ if(k>=1218&&k<=1226)return["Christmas","#c2292e","#a5dcae","#f8f2ee"];
+ if(isHanukkah(d))return["Hanukkah","#3f63c4","#cfdcff","#f3cf7a"];
+ if(k>=212&&k<=214)return["Valentine's Day","#c9305b","#ffb6c8","#f8f2ee"];
+ if(k===317)return["St. Patrick's Day","#2c8a4b","#a9e8b8","#f3cf7a"];
+ if(near(easter(y),2,0))return["Easter","#a565b8","#ffe7a6","#ffc2dc"];
+ if(k>=702&&k<=704)return["the Fourth of July","#c4303a","#dbe5ff","#6f8fe0"];
+ if(k>=1025&&k<=1031)return["Halloween","#d2561a","#ffbd80","#b48be0"];
+ if(near(nth(y,10,4,4),3,1))return["Thanksgiving","#b35a1c","#f4c37c","#d9583b"];
+ const s=(Math.floor(m%12/3)+(south?2:0))%4;
+ return[["winter","#c23a22","#ffb59c","#f8f2ee"],["spring","#c4486b","#ffc4d0","#c9e6a4"],["summer","#cf7a1c","#ffd58a","#ff9d7a"],["fall","#b9501c","#ffbd86","#e0a93f"]][s]};
+const SKIES={clear:"#c4702c",cloud:"#6d5a55",fog:"#77706c",rain:"#3f666b",snow:"#9a908c",storm:"#66457a"};
+const theme=(kind,lat)=>{const t=pickTheme(new Date(),lat<0),s=document.documentElement.style;s.setProperty("--main",t[1]);s.setProperty("--soft",t[2]);s.setProperty("--dot3",t[3]);if(kind)s.setProperty("--sky",SKIES[kind]);
+ $("themeline").textContent="Today's colors: "+t[0]+(kind?", with "+({clear:"clear sky",cloud:"cloud",fog:"fog",rain:"rain",snow:"snow",storm:"storm"})[kind]+" glow":"")+".";sun.colors(t[1],t[2],t[3])};
 
-/* ============ START ============ */
-motion(); tick(); setInterval(tick,1000);
-weather(); news();
-if (!store.get("place") && !store.get("askedPlace")) { store.set("askedPlace",true); locate(false); }
-setInterval(()=>{ if(!document.hidden) weather(); }, 20*60e3);
-setInterval(()=>{ if(!document.hidden) news(); }, 30*60e3);
-document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ tick(); if(T15&&T15.end) awake(true); } });
-</script>
+/* ================= WEATHER, CLOTHES, LIGHT ================= */
+let place=store.get("place")||DEFAULT_PLACE,wx=null,wxAt=0,wxTry=0;
+let metric=store.get("metric")??!/^en-US|^en$/.test(navigator.language||"en-US");
+const deg=f=>Math.round(metric?(f-32)*5/9:f)+"°";
+const CODES=c=>c===0?["Clear","clear"]:c===1?["Mostly clear","clear"]:c===2?["Partly cloudy","cloud"]:c===3?["Cloudy","cloud"]:c<=48?["Foggy","fog"]:c<=57?["Drizzle","rain"]:c<=67?["Rain","rain"]:c<=77?["Snow","snow"]:c<=82?["Rain showers","rain"]:c<=86?["Snow showers","snow"]:["Thunderstorms","storm"];
+const hhmm=s=>{const[h,m]=s.slice(11,16).split(":").map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"})};
 
-<script type="module">
-/* ============ THE GLOWING DOTS ============
-   One cloud of dots. It starts as the clock with the first 15 minutes lit, then turns into a new shape
-   for each section as you scroll. If 3D can't load, the page works without it. */
-const LIB = "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js";
-const slow = navigator.connection && navigator.connection.saveData;
-if (!slow) (window.requestIdleCallback || (f=>setTimeout(f,200)))(() => { root.classList.add("waking"); start().catch(e => { root.classList.remove("waking"); console.info("3D is off:", e.message); }); });
+const wear=()=>{const L=$("wearlist");
+ if(!wx){$("wearline").textContent="The weather didn't load, so check outside first. This works most days:";L.replaceChildren(row("T-shirt with a layer you can take off","",null,"Top"),row("Jeans or comfortable pants","",null,"Bottom"),row("Shoes you can walk in","",null,"Feet"));return}
+ const f=wx.current.apparent_temperature,hi=wx.daily.temperature_2m_max[0],lo=wx.daily.temperature_2m_min[0],pop=wx.daily.precipitation_probability_max[0]??0,kind=CODES(wx.current.weather_code)[1],wet=["rain","storm"].includes(kind)||pop>=50,snow=kind==="snow";
+ const b=f<20?["Thermal layer and a thick sweater","Heavy winter coat","Lined or thick pants"]:f<35?["Long sleeves and a sweater","Warm winter coat","Jeans or thick pants"]:f<50?["Long sleeves","Coat or thick jacket","Jeans or pants"]:f<62?["Long sleeves or a hoodie","Light jacket","Jeans or pants"]:f<73?["T-shirt","Bring a light layer","Pants or jeans"]:f<84?["T-shirt","","Shorts or light pants"]:["Light, loose shirt","","Shorts"];
+ const x=[];if(f<35)x.push("Hat and gloves");if(wet)x.push("Umbrella");if(wx.current.wind_speed_10m>=20)x.push("Something windproof");if(!wet&&!snow&&f>=84)x.push("Water");
+ $("wearline").textContent="Feels like "+deg(f)+" now. Today runs from "+deg(lo)+" to "+deg(hi)+(pop>=20?" with a "+pop+"% chance of rain or snow.":" and should stay dry.")+(hi-f>=18?" It warms up, so dress in layers.":"");
+ L.replaceChildren(...[["Top",b[0]],["Over it",wet&&f>=50?"Rain jacket":b[1]],["Bottom",b[2]],["Feet",snow?"Boots":wet?"Shoes that can get wet":f<35?"Warm socks and closed shoes":"Shoes you can walk in"],["Bring",x.join(", ")]].filter(r=>r[1]).map(r=>row(r[1],"",null,r[0])))};
 
-async function start(){
-  const X = await import(LIB), PI = Math.PI, TAU = PI*2, canvas = document.getElementById("scene");
-  X.ColorManagement.enabled = false;
-  const small = innerWidth<760, N = small ? 4200 : 9500;                /* how many dots */
-  const R = new X.WebGLRenderer({canvas, antialias:false, powerPreference:"low-power"});
-  R.outputColorSpace = X.LinearSRGBColorSpace; R.setClearColor(0x000000,1);
-  const S = new X.Scene(), cam = new X.PerspectiveCamera(40,1,.1,60); cam.position.z = 10;
+const light=()=>{let t="Step outside for a few minutes. Cloudy counts too, it just takes longer.",w="Pick one, put your shoes on and go. Each is about 30 minutes.";
+ if(wx){const now=wx.current.time,up=wx.daily.sunrise[0],down=wx.daily.sunset[0],k=CODES(wx.current.weather_code)[1];
+  if(k==="storm"){t="There are thunderstorms, so stay in. Turn on bright indoor lights and go out once it clears.";w="Thunderstorms right now. Save the walk for later, or do laps inside."}
+  else if(now<up)t="The sun comes up at "+hhmm(up)+". Turn on bright lights inside for now, then go out once it's up.";
+  else if(now>down)t="The sun is down. Tomorrow it's up at "+hhmm(wx.daily.sunrise[1])+", so plan to step out after that.";
+  else t=k==="clear"?"It's clear out. 5 to 10 minutes outside is enough.":"It's gray out, so stay out 15 to 20 minutes.";
+ }
+ $("lightnow").textContent=t;$("walkline").textContent=w};
 
-  /* ---- shape parts ---- */
-  const G = {}, mats = {};
-  const geo = (k,f) => G[k] || (G[k]=f());
-  const sph = () => geo("sph",()=>new X.SphereGeometry(1,28,20)), box = () => geo("box",()=>new X.BoxGeometry(1,1,1));
-  const cyl = (a,b,n=24) => geo("cyl"+a+b+n,()=>new X.CylinderGeometry(a,b,1,n)), cone = (n=24) => geo("cone"+n,()=>new X.ConeGeometry(1,1,n));
-  const tor = (r,n=40,a=PI*2) => geo("tor"+r+n+a,()=>new X.TorusGeometry(1,r,10,n,a));
-  const mat = c => mats[c] || (mats[c]=new X.MeshBasicMaterial({color:c}));
-  const m = (g,c,x=0,y=0,z=0,sx=1,sy=sx,sz=sx,rx=0,ry=0,rz=0) => { const o=new X.Mesh(g,mat(c)); o.userData.c=c; o.position.set(x,y,z); o.scale.set(sx,sy,sz); o.rotation.set(rx,ry,rz); return o; };
-  const g = (...a) => { const o=new X.Group(); o.add(...a.flat()); return o; };
-  const many = (n,f) => Array.from({length:n},(_,i)=>f(i,i/n*PI*2));
-  const cut = (k,draw,depth=.3) => geo("cut"+k,()=>{ const s=new X.Shape(); draw(s); const e=new X.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelSize:.06,bevelThickness:.06,bevelSegments:2,curveSegments:14}); e.center(); return e; });
-  const poly = pts => s => pts.forEach(([x,y],i)=>i?s.lineTo(x,y):s.moveTo(x,y));
-  const starG = () => cut("star",poly(many(10,(i,a)=>[Math.sin(a)*(i%2?.42:1),Math.cos(a)*(i%2?.42:1)])));
-  const heartG = () => cut("heart",s=>{ s.moveTo(0,-.9); s.bezierCurveTo(-1.5,.1,-.8,1.15,0,.45); s.bezierCurveTo(.8,1.15,1.5,.1,0,-.9); });
-  const leafG = () => cut("leaf",s=>{ s.moveTo(0,-1); s.bezierCurveTo(.95,-.35,.6,.6,0,1.05); s.bezierCurveTo(-.6,.6,-.95,-.35,0,-1); },.08);
-  const lathe = (k,p) => geo("lathe"+k,()=>new X.LatheGeometry(p.map(q=>new X.Vector2(...q)),28));
-  const WOOD="#c08a55", GREEN="#45b85c", GOLD="#f2c14e", DARK="hole"; /* DARK parts, like eyes, become gaps in the dots */ mats[DARK]=mat("#000000");
+const weatherDraw=()=>{const box=$("wx");$("unit").textContent=metric?"Show °F":"Show °C";
+ if(wx){const c=wx.current,[name,kind]=CODES(c.weather_code);box.replaceChildren(el("strong",{textContent:deg(c.temperature_2m)}),el("span",{textContent:name}),el("span",{className:"mute",textContent:place.name+(place===DEFAULT_PLACE?" (default city)":"")}));theme(kind,place.lat)}
+ wear();light()};
+const weather=async()=>{const mine=++wxTry;try{
+  const j=await load("https://api.open-meteo.com/v1/forecast?latitude="+place.lat+"&longitude="+place.lon+"&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=sunrise,sunset,temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=2");
+  if(mine!==wxTry)return;if(!j.current||!j.daily)throw new Error("Empty");wx=j;wxAt=Date.now();weatherDraw()
+ }catch(e){if(mine!==wxTry)return;wx=null;weatherDraw();theme(null,place.lat);
+  const b=el("button",{className:"link",textContent:"Try again"});b.onclick=()=>{$("wx").replaceChildren(el("span",{className:"mute",textContent:"Checking the weather"}));weather()};
+  $("wx").replaceChildren(el("span",{textContent:"Weather isn't loading right now."}),b)}};
+const setPlace=p=>{place=p;store.set("place",p);$("place").hidden=true;$("placebtn").setAttribute("aria-expanded","false");$("cities").replaceChildren();$("placemsg").textContent="";$("placebtn").focus();weather()};
+$("placebtn").onclick=()=>{const o=$("place").hidden;$("place").hidden=!o;$("placebtn").setAttribute("aria-expanded",o);if(o)$("city").focus()};
+$("unit").onclick=()=>{metric=!metric;store.set("metric",metric);if(wx)weatherDraw();else $("unit").textContent=metric?"Show °F":"Show °C"};
+$("geo").onclick=()=>{const m=$("placemsg"),no=()=>m.textContent="Your browser didn't share a location. Type your city instead.";if(!navigator.geolocation)return no();m.textContent="Finding you";navigator.geolocation.getCurrentPosition(p=>setPlace({name:"Your location",lat:+p.coords.latitude.toFixed(2),lon:+p.coords.longitude.toFixed(2)}),no,{timeout:10000,maximumAge:36e5})};
+$("cityform").onsubmit=async e=>{e.preventDefault();const m=$("placemsg"),q=$("city").value.trim();if(!q)return;m.textContent="Searching";$("cities").replaceChildren();try{
+  const r=(await load("https://geocoding-api.open-meteo.com/v1/search?count=5&name="+encodeURIComponent(q))).results||[];m.textContent=r.length?"Pick yours:":"No match. Try just the city name.";
+  $("cities").replaceChildren(...r.map(c=>{const b=el("button",{type:"button",className:"pill",textContent:[c.name,c.admin1,c.country_code].filter(Boolean).join(", ")});b.onclick=()=>setPlace({name:c.name,lat:c.latitude,lon:c.longitude});return b}))
+ }catch{m.textContent="City search isn't loading. Try again in a minute."}};
 
-  /* ---- the shapes. c is the main color, d is the next color in the theme ---- */
-  const SHAPES = {
-    ornament:(c,d)=>g(m(sph(),c,0,-.1,0,.85),m(cyl(1,1),GOLD,0,.82,0,.24,.2,.24),m(tor(.18),GOLD,0,1.03,0,.13),m(tor(.06),d,0,-.1,0,.85,.85,.85,PI/2)),
-    tree:c=>g(m(cone(9),c==="#ffffff"?c:GREEN,0,-.3,0,.95,1,.95),m(cone(9),c==="#ffffff"?c:GREEN,0,.2,0,.72,.9,.72),m(cone(9),c==="#ffffff"?c:GREEN,0,.68,0,.48,.75,.48),m(cyl(1,1),WOOD,0,-.95,0,.16,.35,.16)),
-    gift:(c,d)=>{ if(c===d) d="#ffffff"; return g(m(box(),c,0,-.15,0,1.35,1.1,1.35),m(box(),d,0,-.15,0,.26,1.13,1.38),m(box(),d,0,-.15,0,1.38,1.13,.26),m(tor(.22),d,-.25,.58,0,.25,.18,.25,0,0,.5),m(tor(.22),d,.25,.58,0,.25,.18,.25,0,0,-.5)); },
-    star:c=>m(starG(),c),
-    cane:()=>g(many(6,i=>m(cyl(1,1),i%2?"#ffffff":"#d8203a",.4,-.85+i*.25,0,.17,.25,.17)),many(6,i=>{const a=(i+.5)/6*PI;return m(sph(),i%2?"#ffffff":"#d8203a",Math.cos(a)*.4,.55+Math.sin(a)*.4,0,.18)})),
-    burst:(c,d)=>g(m(sph(),d,0,0,0,.16),many(12,(i,a)=>g(m(cone(6),i%2?c:d,Math.cos(a)*.62,Math.sin(a)*.62,(i%3-1)*.25,.09,.75,.09,0,0,a+PI/2),m(sph(),i%2?c:d,Math.cos(a)*1.02,Math.sin(a)*1.02,(i%3-1)*.42,.09)))),
-    ball:(c,d)=>g(m(sph(),c,0,0,0,.85),many(3,i=>m(tor(.07),d===c?"#ffffff":d,0,0,0,.86,.86,.86,0,i*PI/3,0))),
-    glass:(c,d)=>g(m(cone(),d,0,.35,0,.5,1.1,.5,PI),m(cyl(1,1),c,0,-.45,0,.05,.8,.05),m(cyl(1,1),c,0,-.85,0,.4,.07,.4)),
-    column:c=>g(m(box(),c,0,.95,0,1,.18,1),m(box(),c,0,-.95,0,1,.18,1),m(cyl(.88,1),c,0,0,0,.36,1.75,.36),many(10,(i,a)=>m(cyl(1,1,8),c,Math.cos(a)*.34,0,Math.sin(a)*.34,.07,1.72,.07))),
-    candle:c=>g(m(cyl(1,1),c,0,-.35,0,.3,1.2,.3),m(sph(),"#ffb52e",0,.52,0,.15,.3,.15),m(sph(),"#fff3b8",0,.47,.08,.08,.16,.08)),
-    heart:c=>m(heartG(),c),
-    flower:(c,d)=>g(many(6,(i,a)=>m(sph(),c,Math.cos(a)*.56,Math.sin(a)*.56,0,.38,.38,.16)),m(sph(),d===c?GOLD:"#ffd34d",0,0,.08,.34,.34,.22)),
-    tophat:(c,d)=>g(m(cyl(1,1),c==="#f5c542"?GREEN:c,0,-.55,0,1,.1,1),m(cyl(1.05,.95),c==="#f5c542"?GREEN:c,0,.1,0,.62,1.25,.62),m(cyl(1,1),GOLD,0,-.33,0,.645,.24,.645)),
-    clover:()=>g(many(4,(i,a)=>m(heartG(),"#5fdc7f",Math.cos(a+PI/4)*.52,Math.sin(a+PI/4)*.52,0,.55,.55,.5,0,0,a-PI/4)),m(cyl(1,1),"#5fdc7f",.12,-.75,0,.06,.8,.06,0,0,.25)),
-    coin:()=>g(m(cyl(1,1,36),GOLD,0,0,0,.85,.16,.85,PI/2),m(tor(.08),"#d99a1c",0,0,.09,.66),m(tor(.08),"#d99a1c",0,0,-.09,.66)),
-    hamantasch:(c,d)=>g(m(cyl(1,1.15,3),"#e3b368",0,0,0,1,.4,1,PI/2),m(sph(),"#d2477d",0,0,.2,.42,.42,.16)),
-    crown:c=>g(m(cyl(1,1),GOLD,0,-.4,0,.8,.45,.8),many(7,(i,a)=>g(m(cone(4),GOLD,Math.cos(a)*.7,.12,Math.sin(a)*.7,.24,.75,.24),m(sph(),c,Math.cos(a)*.7,.55,Math.sin(a)*.7,.12)))),
-    mask:(c,d)=>g(m(cut("mask",s=>{ s.moveTo(0,.25); s.bezierCurveTo(.5,.7,1.1,.6,1.2,.35); s.bezierCurveTo(1.1,-.5,.4,-.65,0,-.1); s.bezierCurveTo(-.4,-.65,-1.1,-.5,-1.2,.35); s.bezierCurveTo(-1.1,.6,-.5,.7,0,.25); },.12),c),m(sph(),DARK,-.55,.1,.1,.25,.14,.08),m(sph(),DARK,.55,.1,.1,.25,.14,.08)),
-    matzah:()=>g(m(box(),"#e6cf9b",0,0,0,1.6,1.6,.12),many(16,i=>m(sph(),"#b98c4a",(i%4-1.5)*.38,((i>>2)-1.5)*.38,.06,.075,.075,.03)),many(16,i=>m(sph(),"#b98c4a",(i%4-1.5)*.38,((i>>2)-1.5)*.38,-.06,.075,.075,.03))),
-    cup:c=>g(m(lathe("cup",[[0,-.95],[.5,-.95],[.45,-.85],[.1,-.75],[.09,-.25],[.45,0],[.6,.5],[.55,.9],[.5,.9],[.5,.5],[0,.1]]),"#dfe4ec"),m(cyl(1,1),"#e0527c",0,.66,0,.52,.04,.52)),
-    magen:c=>g(m(tor(.1,3),c,0,0,0,.98,.98,.98,0,0,PI/2),m(tor(.1,3),c,0,0,0,.98,.98,.98,0,0,-PI/2)),
-    egg:(c,d)=>g(m(sph(),c,0,0,0,.72,.95,.72),m(tor(.07),d,0,.2,0,.71,.71,.9,PI/2),m(tor(.07),"#ffffff",0,-.2,0,.71,.71,.9,PI/2)),
-    bunny:()=>g(m(sph(),"#ffffff",0,-.3,0,.62),many(2,i=>m(sph(),"#ffffff",i?-.24:.24,.62,0,.15,.55,.12,0,0,i?.18:-.18)),many(2,i=>m(sph(),"#ff9cc4",i?-.24:.24,.62,.08,.08,.4,.07,0,0,i?.18:-.18)),many(2,i=>m(sph(),"#4a6cff",i?-.22:.22,-.16,.58,.1)),m(sph(),"#ff7aa8",0,-.36,.6,.08)),
-    poppy:()=>g(many(4,(i,a)=>m(sph(),"#c93444",Math.cos(a)*.42,Math.sin(a)*.42,0,.52,.52,.17)),m(sph(),"#ffd9a0",0,0,.13,.24,.24,.14)),
-    tie:c=>g(m(cut("tie",poly([[-.2,.65],[.2,.65],[.42,-.65],[0,-1.1],[-.42,-.65]]),.14),c,0,-.15,0),m(cut("knot",poly([[-.32,.2],[.32,.2],[.18,-.2],[-.18,-.2]]),.22),c,0,.82,0)),
-    mug:c=>g(m(cyl(1,1),c,0,0,0,.6,1.15,.6),m(cyl(1,1),"#c08a55",0,.56,0,.52,.06,.52),m(tor(.2),c,.65,0,0,.34)),
-    rocket:c=>g(m(cyl(1,1),c,0,0,0,.28,1.2,.28),m(cone(),"#ffffff",0,.82,0,.36,.5,.36),m(cyl(1,1),"#d9b98a",.3,-.65,0,.05,1.1,.05)),
-    gear:c=>g(m(tor(.28),c,0,0,0,.62),many(8,(i,a)=>m(box(),c,Math.cos(a)*.88,Math.sin(a)*.88,0,.3,.26,.3,0,0,a))),
-    hardhat:c=>g(m(geo("dome",()=>new X.SphereGeometry(1,28,14,0,PI*2,0,PI/2)),"#ffc02e",0,-.2,0,.82,.85,.82),m(cyl(1,1),"#ffc02e",0,-.24,.08,1,.09,1.08),m(box(),"#e59e12",0,.28,0,.2,.95,1.2)),
-    apple:()=>g(many(4,(i,a)=>m(sph(),"#ea3c4e",Math.cos(a)*.22,-.1,Math.sin(a)*.22,.62,.72,.62)),m(cyl(1,1),WOOD,0,.72,0,.05,.4,.05),m(leafG(),"#7fc069",.24,.8,0,.26,.26,.3,0,0,-1.1)),
-    honey:()=>g(m(sph(),"#f0a52a",0,-.15,0,.78,.7,.78),m(cyl(1,1),"#f7e3b0",0,.52,0,.5,.2,.5),m(cyl(1,1),WOOD,.18,.95,0,.05,1,.05,0,0,-.3)),
-    pomegranate:()=>g(m(sph(),"#c93a5c",0,-.1,0,.8),many(6,(i,a)=>m(cone(4),"#c93a5c",Math.cos(a)*.17,.8,Math.sin(a)*.17,.12,.38,.12))),
-    orb:c=>m(sph(),c,0,0,0,.6),
-    pumpkin:()=>g(many(7,(i,a)=>m(sph(),"#ff7a1a",Math.cos(a)*.4,-.1,Math.sin(a)*.4,.5,.66,.5)),m(cyl(.7,1,8),GREEN,0,.7,0,.12,.4,.12,0,0,.15)),
-    ghost:()=>g(m(cut("ghost",s=>{ s.moveTo(-.62,-.9); s.lineTo(-.62,.3); s.absarc(0,.3,.62,PI,0,true); s.lineTo(.62,-.9); s.quadraticCurveTo(.42,-.55,.21,-.9); s.quadraticCurveTo(0,-.55,-.21,-.9); s.quadraticCurveTo(-.42,-.55,-.62,-.9); },.3),"#e4d8ff"),many(2,i=>m(sph(),DARK,i?-.22:.22,.36,0,.12,.18,.6)),m(sph(),DARK,0,.02,0,.1,.12,.6)),
-    bat:()=>g(m(cut("bat",poly([[0,-.35],[.3,-.1],[.55,-.35],[.8,-.05],[1.25,-.2],[1,.4],[.5,.3],[.2,.3],[.15,.55],[0,.38],[-.15,.55],[-.2,.3],[-.5,.3],[-1,.4],[-1.25,-.2],[-.8,-.05],[-.55,-.35],[-.3,-.1]]),.12),"#a56be6")),
-    leaf:c=>g(m(leafG(),c),m(cyl(1,1),WOOD,0,-.45,.02,.035,1.7,.1)),
-    acorn:()=>g(m(sph(),"#c98544",0,-.2,0,.52,.75,.52),m(sph(),"#a8703f",0,.22,0,.64,.36,.64),m(cyl(1,1),"#a8703f",0,.65,0,.06,.32,.06)),
-    pie:()=>g(m(cyl(1,.8),"#d99a50",0,-.1,0,.95,.35,.95,.7),m(cyl(1,1),"#e8762c",0,.05,.13,.8,.08,.8,.7),m(sph(),"#ffffff",0,.14,.22,.22,.14,.22)),
-    dreidel:(c,d)=>g(m(box(),c,0,.1,0,.95,.95,.95),m(cone(4),c,0,-.68,0,.67,.6,.67,PI,PI/4),m(cyl(1,1),d,0,.85,0,.1,.6,.1),m(box(),d,0,.1,0,.99,.12,.99)),
-    butterfly:(c,d)=>g(many(2,i=>g(m(sph(),c,i?-.5:.5,.28,0,.5,.42,.07,0,0,i?-.5:.5),m(sph(),d,i?-.4:.4,-.36,0,.34,.3,.07,0,0,i?.4:-.4))),m(sph(),"#ffffff",0,0,0,.09,.55,.09)),
-    sun:()=>g(m(sph(),"#ffb400",0,0,0,.55),many(10,(i,a)=>m(cone(4),"#ff8a1f",Math.cos(a)*.87,Math.sin(a)*.87,0,.13,.42,.13,0,0,a-PI/2))),
-    melon:()=>g(m(cut("melon",s=>{ s.moveTo(-1,.4); s.absarc(0,.4,1,PI,0,false); s.lineTo(-1,.4); },.26),"#2f9e4f"),m(cut("melon2",s=>{ s.moveTo(-.84,.4); s.absarc(0,.4,.84,PI,0,false); s.lineTo(-.84,.4); },.3),"#ff5d57",0,.09,0),many(5,i=>m(sph(),DARK,(i-2)*.28,.1-(i%2)*.24,.24,.05,.08,.03)))
-  };
-  const rnd = (a,b) => a+Math.random()*(b-a), pickOne = a => a[Math.random()*a.length|0];
+/* ================= NEWS ================= */
+let newsOpen=false,newsReady=false;
+const ago=t=>{const h=(Date.now()-t)/36e5;return!isFinite(h)||h<0?"":h<1?"Just in":h<24?Math.floor(h)+"h ago":Math.floor(h/24)+"d ago"};
+const newsFrom={
+ NPR:async()=>(await load("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent("https://feeds.npr.org/1001/rss.xml"))).items.map(i=>({t:i.title,u:i.link,d:Date.parse(String(i.pubDate).replace(" ","T")+"Z")})),
+ "The New York Times":async()=>[...new DOMParser().parseFromString(await load("https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml","text"),"text/xml").querySelectorAll("item")].map(i=>({t:i.querySelector("title")?.textContent,u:i.querySelector("link")?.textContent,d:Date.parse(i.querySelector("pubDate")?.textContent)}))};
+const plain=s=>new DOMParser().parseFromString(String(s),"text/html").body.textContent.trim();
+const newsVis=()=>{const hide=mood==="calm"&&!newsOpen;$("newslist").hidden=hide;$("newsshow").hidden=!hide;$("newsline").textContent=hide?"Tucked away so you can start slow.":newsReady||"Getting today's headlines."};
+const news=async()=>{let got=null;
+ for(const src in newsFrom){try{const l=(await newsFrom[src]()).map(i=>({t:plain(i.t||""),u:safe(i.u),d:i.d})).filter(i=>i.t&&i.u).slice(0,5);if(l.length===5){got={src,l,at:Date.now()};store.set("news",got);break}}catch{}}
+ if(got)newsReady="From "+got.src+", updated through the day.";
+ else{const old=store.get("news");if(old?.l?.length&&Date.now()-old.at<1728e5){got=old;newsReady="New headlines aren't loading. These are from your last visit."}}
+ if(got)$("newslist").replaceChildren(...got.l.map(i=>row(i.t,ago(i.d),safe(i.u))));
+ else{newsReady="Headlines aren't loading right now. Read them at the source:";$("newslist").replaceChildren(row("NPR top stories","","https://www.npr.org/sections/news/"),row("Associated Press","","https://apnews.com/"),row("BBC News","","https://www.bbc.com/news"))}
+ newsVis()};
+$("newsshow").onclick=()=>{newsOpen=true;newsVis();$("newslist").querySelector("a")?.focus()};
 
-  /* ---- turning a shape into dots: scatter them over its surface ---- */
-  function fromShape(o){
-    o.updateMatrixWorld(true);
-    const list=[], balls=[], holes=[], a=new X.Vector3(), b=new X.Vector3(), c=new X.Vector3(), q=new X.Vector3();
-    o.traverse(e=>{ if(!e.isMesh) return;
-      const inv=e.matrixWorld.clone().invert(); if(e.userData.c===DARK){ holes.push(inv); return; }
-      const P=e.geometry.attributes.position, I=e.geometry.index, n=I?I.count:P.count, tri=[], sum=[]; let area=0;
-      for(let i=0;i<n;i+=3){ const t=[0,1,2].map(k=>new X.Vector3().fromBufferAttribute(P,I?I.getX(i+k):i+k).applyMatrix4(e.matrixWorld)); a.subVectors(t[1],t[0]); b.subVectors(t[2],t[0]); const f=c.crossVectors(a,b).length()/2; if(f>1e-7){ area+=f; tri.push([...t,c.clone().normalize()]); sum.push(area); } }
-      const it={e,tri,sum,area,w:Math.pow(area,.8),col:new X.Color(e.userData.c),box:e.geometry.type==="BoxGeometry"}; list.push(it);
-      if(e.geometry.type==="SphereGeometry") balls.push({e,inv}); });
-    const total=list.reduce((s,i)=>s+i.w,0), out=[];
-    const spot = () => { let r=Math.random()*total, k=0; while(k<list.length-1&&r>list[k].w) r-=list[k++].w; const it=list[k], p=new X.Vector3(), n=new X.Vector3();
-      if(it.box && Math.random()<.5){ const v=[rnd(-.5,.5),rnd(-.5,.5),rnd(-.5,.5)], f=Math.random()*3|0; [0,1,2].forEach(i=>{ if(i!==f) v[i]=Math.random()<.5?-.5:.5; }); p.set(...v).applyMatrix4(it.e.matrixWorld); v[f]=0; n.set(...v).transformDirection(it.e.matrixWorld); }
-      else { const r=Math.random()*it.area; let lo=0, hi=it.sum.length-1; while(lo<hi){ const m=lo+hi>>1; it.sum[m]<r?lo=m+1:hi=m; } const t=it.tri[lo]; let u=Math.random(), v=Math.random(); if(u+v>1){u=1-u;v=1-v;} p.copy(t[0]).addScaledVector(a.subVectors(t[1],t[0]),u).addScaledVector(b.subVectors(t[2],t[0]),v); n.copy(t[3]); }
-      return {p,n,it}; };
-    for(let i=0;i<N;i++){ let s, tries=0;
-      do s=spot(); while(tries++<8 && (holes.some(h=>q.copy(s.p).applyMatrix4(h).length()<1.25) || balls.some(w=>w.e!==s.it.e && q.copy(s.p).applyMatrix4(w.inv).length()<.95)));
-      out.push([s.p.x,s.p.y,s.p.z,s.n.x,s.n.y,s.n.z,s.it.col]); }
-    /* center it and make every shape the same size */
-    const box=new X.Box3(); out.forEach(d=>box.expandByPoint(q.set(d[0],d[1],d[2]))); const mid=box.getCenter(a), w=box.getSize(b), k=2/Math.max(w.y,Math.hypot(w.x,w.z*.8)*1.1);
-    out.forEach(d=>{ d[0]=(d[0]-mid.x)*k; d[1]=(d[1]-mid.y)*k; d[2]=(d[2]-mid.z)*k; });
-    return out;
-  }
+/* ================= ON THIS DAY ================= */
+const HEAVY=/kill|murder|massacre|bomb|crash|shoot|shot |attack|terror|execut|assassin|genocid|tsunami|earthquake|dead|death|died|suicid|rape|abus|explo[ds]|hijack|slave|war\b|troops|invad|sank|disaster|convict/i;
+const thisDay=async()=>{const d=new Date(),key=today(),wiki="https://en.wikipedia.org/wiki/"+["January","February","March","April","May","June","July","August","September","October","November","December"][d.getMonth()]+"_"+d.getDate();$("otdlink").href=wiki;let l=store.get("otd");
+ if(l?.key!==key){l=null;try{const all=(await load("https://en.wikipedia.org/api/rest_v1/feed/onthisday/selected/"+pad(d.getMonth()+1)+"/"+pad(d.getDate()))).selected.map(s=>({y:s.year,t:plain(s.text).replace(/\s*\([^)]*pictured[^)]*\)/gi,""),u:safe(s.pages?.[0]?.content_urls?.desktop?.page)}));
+  const ok=all.filter(s=>!HEAVY.test(s.t)).sort((a,b)=>a.t.length-b.t.length).slice(0,3).sort((a,b)=>b.y-a.y);if(ok.length){l={key,ok};store.set("otd",l)}}catch{}}
+ $("otd").replaceChildren(...(l?l.ok.map(s=>row(s.t,"",safe(s.u)||wiki,s.y<0?-s.y+" BC":String(s.y))):[row("Today's history isn't loading here. Read it on Wikipedia.","",wiki)]))};
 
-  /* ---- shapes drawn straight from dots. Each dot is x, y, z, the way it faces, and a color ---- */
-  const C = h => new X.Color(h), flat = (x,y,z,c) => [x,y,z,0,0,1,c];
-  /* A person made of dots, from the same drawing the stretch list uses */
-  function figure(mv,T){
-    const main=C(T.accent), bits=T.bits.map(C), at=([x,y])=>[(x-50)/50,(50-y)/50], segs=[]; let sum=0;
-    mv.lines.forEach((l,j)=>l.slice(1).forEach((p,i)=>{ const a=at(l[i]), b=at(p), n=Math.hypot(b[0]-a[0],b[1]-a[1]); sum+=n; segs.push({a,b,n,j}); }));
-    const [hx,hy]=at(mv.head);
-    return Array.from({length:N},(_,i)=>{ const t=i/N*Math.PI*2*97, q=Math.sqrt(Math.random());
-      if(i<N*.17) return flat(hx+Math.cos(t)*q*.17,hy+Math.sin(t)*q*.17,rnd(-.1,.1),main);
-      let r=Math.random()*sum, k=0; while(k<segs.length-1&&r>segs[k].n) r-=segs[k++].n; const s=segs[k], u=r/s.n; return flat(s.a[0]+(s.b[0]-s.a[0])*u+Math.cos(t)*q*.065,s.a[1]+(s.b[1]-s.a[1])*u+Math.sin(t)*q*.065,rnd(-.06,.06),s.j===0?main:bits[s.j%bits.length]); });
-  }
-  const DRAW = {
-    dial(T){ const lit=[T.accent,...T.bits].map(C), dim=C(T.accent).lerp(C("#39415c"),.86), pale=C("#dfe4f5");
-      return Array.from({length:N},(_,i)=>{ const r=Math.random(); let n, rad, a, c;
-        if(r<.56){ n=i%15; a=(n+.5+rnd(-.36,.36))/60*TAU; rad=rnd(.79,.97); c=Math.random()<.5?lit[0]:lit[n%lit.length]; }           /* the first 15 minutes */
-        else if(r<.86){ n=15+i%45; a=(n+.5+rnd(-.07,.07))/60*TAU; rad=rnd(n%5?.87:.82,.95); c=dim; }                                /* the other 45 */
-        else { n=-1; a=Math.random()*TAU; rad=1.02+Math.pow(Math.random(),3)*.05; c=Math.random()<.2?pale:dim; }                    /* the outer edge */
-        return [...flat(Math.sin(a)*rad,Math.cos(a)*rad,rnd(-.03,.03),c),n]; }); },
-    sunrise(T){ const gold=C("#ffd27a"), ac=C(T.accent), bits=T.bits.map(C), y0=-.3;
-      return Array.from({length:N},()=>{ const r=Math.random();
-        if(r<.36){ const a=Math.random()*PI, q=Math.random()<.35?.5:.5*Math.sqrt(Math.random()); return flat(Math.cos(a)*q,y0+Math.sin(a)*q,Math.sqrt(.25-Math.min(.25,q*q)),gold); }
-        if(r<.68){ const j=Math.random()*11|0, a=(j+.5)/11*PI, q=rnd(.6,j%2?.86:1.05); return flat(Math.cos(a)*q+rnd(-.02,.02),y0+Math.sin(a)*q+rnd(-.02,.02),0,bits[j%bits.length]); }
-        if(r<.76) return flat(rnd(-1.15,1.15),y0-.03,rnd(-.1,.1),ac);
-        const j=1+(Math.random()*6|0), w=(j%2?.95:.7)-j*.07, x=rnd(-w,w); return flat(x,y0-.03-j*.1+Math.sin(x*11+j*2)*.014,rnd(-.15,.15),Math.abs(x)<.28?gold:ac); }); },
-    snowflake(T){ const bits=T.bits.map(C), L=[[0,0,0,1.15],[0,.42,.3,.72],[0,.42,-.3,.72],[0,.72,.24,.98],[0,.72,-.24,.98],[0,.18,.17,.3],[0,.18,-.17,.3]];
-      return Array.from({length:N},(_,i)=>{ const l=Math.random()<.42?L[0]:L[1+(Math.random()*6|0)], t=Math.random(), a=(i%6)/6*TAU, x=l[0]+(l[2]-l[0])*t+rnd(-.028,.028), y=l[1]+(l[3]-l[1])*t+rnd(-.028,.028); return flat(x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a),rnd(-.06,.06),bits[(i%6+(l===L[0]?0:1))%bits.length]); }); },
-    stretch(T){ return figure(MOVES[pose.i],T); },
-    path(T){ const ac=C(T.accent), pale=C("#ffffff"), bits=T.bits.map(C), gold=C("#ffd27a");
-      const mid=t=>Math.sin(t*5.6+.4)*.5*(1-t*.75), wide=t=>.34*Math.pow(1-t,1.3)+.018, up=t=>-1+Math.pow(t,.8)*1.35;
-      return Array.from({length:N},()=>{ const r=Math.random(), t=1-Math.pow(Math.random(),.6);
-        if(r<.4) return flat(mid(t)+(Math.random()<.5?-1:1)*wide(t),up(t),-t,ac);
-        if(r<.6){ const k=Math.random()*15|0, s=1-Math.pow(1-(k+.5)/15,.8), w=wide(s), a=Math.random()*TAU, q=Math.sqrt(Math.random()); return flat(mid(s)+(k%2?.4:-.4)*w+Math.cos(a)*q*w*.2,up(s)+Math.sin(a)*q*w*.36,-s,pale); }          /* 15 footprints, one for each minute */
-        if(r<.76){ const s=Math.random(), side=Math.random()<.5?-1:1, x=mid(s)+side*(wide(s)+rnd(.03,.75)); return flat(Math.max(-1.1,Math.min(1.1,x)),up(s)+rnd(0,.05)*(1-s),-s,pickOne(bits)); }
-        if(r<.84){ const x=rnd(-1.1,1.1); return flat(x,.36+Math.sin(x*3+1)*.06,-1,ac); }
-        const a=Math.random()*TAU, q=Math.random()<.3?.24:.24*Math.sqrt(Math.random()); return flat(.42+Math.cos(a)*q,.76+Math.sin(a)*q,-1,gold); }); }
-  };
+/* ================= PICK YOUR MORNING ================= */
+let mood=MOODS[store.get("mood")]?store.get("mood"):"energy";
+const paint=()=>{const m=MOODS[mood],n=dayNo();stopMoves();
+ document.querySelector(`#moods [value=${mood}]`).checked=true;$("moodline").textContent=m.line;$("mvintro").textContent=m.intro;
+ $("moves").replaceChildren(...m.moves.map(([a,b])=>el("li",{className:"row"},el("i",{className:"dot"}),el("b",{},a,el("small",{textContent:b})),el("span",{textContent:"1 min"}))));
+ const q=QUOTES[mood][n%QUOTES[mood].length];$("qt").textContent="“"+q[0]+"”";$("qby").replaceChildren(q[1]+", ",el("cite",{textContent:q[2]}));
+ $("pods").replaceChildren(...[mood,...Object.keys(PODS).filter(k=>k!==mood)].map(k=>{const p=PODS[k],e=p.eps[n%p.eps.length],li=row(e[1],e[2]+" min","https://open.spotify.com/episode/"+e[0]);li.querySelector("b").append(el("small",{textContent:p.show+(k===mood?", best for "+k:""),style:"display:block;color:var(--mute);font-weight:400;font-size:15px"}));return li}));
+ newsVis()};
+$("moods").onchange=e=>{mood=e.target.value;newsOpen=false;store.set("mood",mood);paint()};
 
-  /* ---- the cloud. The graphics chip moves the dots between two shapes, so phones stay fast ---- */
-  const U = {uK:{value:0},uT:{value:0},uPR:{value:1},uOp:{value:0},uDot:{value:1},uUsed:{value:-1},uSec:{value:-1},uDA:{value:0},uDB:{value:0},
-    uOA:{value:new X.Vector3()},uOB:{value:new X.Vector3()},uSA:{value:1},uSB:{value:1},uRA:{value:new X.Matrix3()},uRB:{value:new X.Matrix3()}};
-  const look = new X.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,blending:X.AdditiveBlending,uniforms:U,
-    vertexShader:`attribute vec3 pA,pB,nA,nB,cA,cB; attribute float aSize,aPh,aMin;
-      uniform float uK,uT,uPR,uDot,uUsed,uSec,uDA,uDB,uSA,uSB; uniform vec3 uOA,uOB; uniform mat3 uRA,uRB; varying vec3 vC; varying float vA;
-      void main(){
-        float burst=sin(uK*3.14159), dial=uDA*(1.-uK)+uDB*uK, size=aSize, a=1.;
-        vec3 p=mix(uRA*pA*uSA+uOA, uRB*pB*uSB+uOB, uK);
-        p+=vec3(cos(aPh)*sin(aPh*1.7),sin(aPh*2.3),cos(aPh*1.3))*burst*.8;
-        p+=vec3(sin(uT*.7+aPh),cos(uT*.6+aPh),0.)*mix(.022,.008,dial);
-        float nz=mix((uRA*nA).z,(uRB*nB).z,uK); a*=mix(.16,1.,smoothstep(-.3,.35,nz));
-        if(dial>.01 && aMin>-.5){
-          float now=1.-step(.5,abs(aMin-uSec));
-          if(aMin<14.5 && uUsed>=0.) a*=mix(1.,mix(.22,1.15,clamp(uUsed*15.-aMin,0.,1.)),dial);
-          a*=1.+now*dial*step(14.5,aMin)*1.2; size*=1.+now*dial*mix(.25,.7,step(14.5,aMin));
-        }
-        vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv; gl_PointSize=size*uDot*uPR*(31./-mv.z);
-        vC=mix(cA,cB,uK); vA=a; }`,
-    fragmentShader:`uniform float uOp; varying vec3 vC; varying float vA; void main(){ float d=length(gl_PointCoord-.5), a=smoothstep(.5,0.,d); gl_FragColor=vec4(vC,min(1.,a*a*vA*uOp)); }`});
-  const cloud = new X.Points(new X.BufferGeometry(),look); cloud.frustumCulled=false; cloud.renderOrder=2;
-  const sky = new X.Group(); S.add(sky,cloud);
-  const size=new Float32Array(N), phase=new Float32Array(N); for(let i=0;i<N;i++){ size[i]=(small?1:.75)+Math.random()*(Math.random()<.86?1.1:1.9); phase[i]=Math.random()*TAU; }
+/* ================= TIMERS ================= */
+let audio=null;
+const wakeAudio=()=>{try{audio??=new(window.AudioContext||window.webkitAudioContext)();audio.resume()}catch{}};
+const chime=(n=1)=>{if(!audio)return;for(let i=0;i<n;i++){const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.45;o.frequency.value=528+i*132;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+1.4);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+1.5)}};
+let lock=null;const keepOn=async()=>{try{lock=await navigator.wakeLock.request("screen");return true}catch{return false}};const letOff=()=>{lock?.release().catch(()=>{});lock=null};
+const mmss=s=>Math.floor(s/60)+":"+pad(s%60);
 
-  const paint = (w,h,f) => { const c=document.createElement("canvas"); c.width=w; c.height=h; f(c.getContext("2d")); return new X.CanvasTexture(c); };
-  const puff = (x,a,b,r,stops,w,h) => { const q=x.createRadialGradient(a,b,0,a,b,r); stops.forEach(([k,c])=>q.addColorStop(k,c)); x.fillStyle=q; x.fillRect(0,0,w,h); };
-  const tDot = paint(64,64,x=>puff(x,32,32,32,[[0,"#fff"],[.25,"#ffffffcc"],[1,"#fff0"]],64,64));
-  const tSoft = paint(128,128,x=>puff(x,64,64,64,[[0,"#ffffffcc"],[.2,"#ffffff66"],[.5,"#ffffff22"],[1,"#fff0"]],128,128));
-  const tCloud = paint(256,128,x=>[[70,80,44],[110,58,50],[160,66,46],[196,84,34],[128,88,40]].forEach(([a,b,r])=>puff(x,a,b,r,[[0,"#ffffffcc"],[.55,"#ffffff66"],[1,"#fff0"]],256,128)));
+let mvT=0,mvEnd=0,mvI=-1;
+function stopMoves(msg=""){clearInterval(mvT);mvT=0;mvI=-1;$("mvgo").textContent="Start 3 minute timer";$("mvstat").textContent=msg;$("mvstat").setAttribute("role","status");if(!$("pd").open)letOff()}
+$("mvgo").onclick=()=>{if(mvT){stopMoves();[...$("moves").children].forEach(l=>l.classList.remove("on","done"));return}
+ wakeAudio();keepOn();mvEnd=Date.now()+18e4;$("mvgo").textContent="Stop";$("mvstat").removeAttribute("role");
+ const step=()=>{const s=Math.max(0,Math.ceil((mvEnd-Date.now())/1000)),i=Math.min(2,Math.floor((180-s)/60));
+  if(!s){[...$("moves").children].forEach(l=>{l.classList.remove("on");l.classList.add("done")});chime(2);stopMoves("Done. Go get dressed.");return}
+  if(i!==mvI){if(mvI>=0)chime();mvI=i;[...$("moves").children].forEach((l,k)=>{l.classList.toggle("on",k===i);l.classList.toggle("done",k<i)})}
+  $("mvstat").textContent=MOODS[mood].moves[i][0]+", "+mmss(s-(2-i)*60)+" left"};
+ mvT=setInterval(step,250);step()};
 
-  let W=0, H=1, half=3.64, halfW=1, narrow=false, home={x:0,y:0,r:1}, side={x:0,u:1}, marks=[], sets=[], pair="", theme=null, wx="", anim=[], quality=small?1.5:2, soft=0, order="", goal=null; const globe=document.getElementById("globe");
+let pdT=0,pdEnd=0,pdMin=0,pdI=-1;
+const PLAN={15:[[0,"Sit up and take a slow breath"],[1,"Stretch"],[4,"Get dressed"],[6,"Drink some water and open the blinds"],[8,"Think about one thing you want from today"],[10,"Go outside and get some light"]],10:[[0,"Stretch"],[3,"Get dressed"],[5,"Go outside and get some light"]],5:[[0,"Go outside and get some light"]]};
+const pdReset=()=>{clearInterval(pdT);pdT=0;pdI=-1;letOff();$("pdpick").hidden=false;$("pdrun").hidden=true;$("pdtitle").textContent="Put your phone down";$("pdnote").textContent="";$("pdclose").textContent="Close"};
+const pdStart=()=>{stopMoves();[...$("moves").children].forEach(l=>l.classList.remove("on","done"));pdReset();$("pd").showModal()};
+$("pdopen").onclick=$("pdopen2").onclick=pdStart;$("pdclose").onclick=()=>$("pd").close();$("pd").addEventListener("close",pdReset);
+const pdTick=()=>{const s=Math.max(0,Math.ceil((pdEnd-Date.now())/1000)),gone=(pdMin*60-s)/60,P=PLAN[pdMin];$("left").textContent=mmss(s);
+ if(!s){clearInterval(pdT);pdT=0;letOff();chime(3);$("pdtitle").textContent="That's your "+pdMin+" minutes";$("pdstep").textContent="Go have a good day.";$("pdnote").textContent="";$("pdclose").textContent="Done";return}
+ let i=0;P.forEach((p,k)=>{if(gone>=p[0])i=k});if(i!==pdI){if(pdI>=0)chime();pdI=i;$("pdstep").textContent=P[i][1]}};
+$("pdpick").onclick=async e=>{const b=e.target.closest("[data-min]");if(!b)return;wakeAudio();chime();pdMin=+b.dataset.min;pdEnd=Date.now()+pdMin*6e4;pdI=-1;$("pdpick").hidden=true;$("pdrun").hidden=false;$("pdtitle").textContent="Phone down";$("pdclose").textContent="End early";$("pdclose").focus();pdTick();pdT=setInterval(pdTick,250);
+ const ok=await keepOn();if(pdT)$("pdnote").textContent=ok?"The screen stays on so the chime can play. Keep your sound on.":"Your browser may let the screen lock, and then the chime can't play. Keep this page open with sound on."};
 
-  function measure(){
-    const w=root.clientWidth, h=canvas.clientHeight||innerHeight;
-    if (w!==W || Math.abs(h-H)>2) { W=w; H=h; const pr=Math.min(devicePixelRatio||1,quality); R.setPixelRatio(pr); U.uPR.value=pr; R.setSize(W,H,false); cam.aspect=W/H; cam.updateProjectionMatrix(); }
-    half = Math.tan(cam.fov*PI/360)*cam.position.z; halfW = half*W/H; narrow = W<=1000;
-    const k=2*half/H, b=document.getElementById("dial").getBoundingClientRect(), edge=document.querySelector("main .band .card").getBoundingClientRect().right, open=W-edge-50;
-    home = {x:(b.left+b.width/2-W/2)*k, y:-(b.top+scrollY+b.height/2-H/2)*k, r:b.width/2*k*.97};
-    side = narrow ? {x:0, u:Math.min(half*.42,halfW*.62)} : {x:(edge+open/2-W/2)*k, u:Math.min(half*.56, open*k*.34)};
-    { const u=side.u/k*1.42, x=W/2+side.x/k; globe.style.cssText+=`;width:${u*2}px;height:${u*2}px;left:${x-u}px;top:${H/2-u}px`; }
-    /* On wide screens a shape is ready when its card is centered. On narrow ones, when the gap above its card is centered. */
-    let above=0;
-    marks = [...document.querySelectorAll("[data-scene]")].map((e,i)=>{ const q=(e.querySelector(".card,.dial")||e).getBoundingClientRect(), mid=narrow?(above+q.top)/2:q.top+q.height/2; above=q.bottom; return {name:e.dataset.scene, at:i?Math.max(1,mid+scrollY-innerHeight/2):0}; });
-    const end = root.scrollHeight-innerHeight; if (marks.length>1) marks[marks.length-1].at = Math.max(marks[marks.length-2].at+1, Math.min(end,marks[marks.length-1].at));
-  }
+/* ================= 3D SUN: rises as you scroll from minute 0 to 15 ================= */
+const sun=(()=>{const cv=$("sun"),c=cv.getContext("2d");let W=0,H=0,cols=["#c23a22","#ffb59c","#f8f2ee"],raf=0,last=0,p=0,want=0;
+ const N=innerWidth<600?800:1300,G=Math.PI*(3-Math.sqrt(5)),ball=[],sea=[];
+ for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),a=i*G;ball.push([Math.cos(a)*r,y,Math.sin(a)*r,(i*7919%97)/97,i%11===0?2:i%3===0?0:1])}
+ for(let z=0;z<16;z++)for(let x=-22;x<=22;x++)sea.push([x/6,z/5]);
+ const size=()=>{const d=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);go()};
+ const draw=t=>{c.clearRect(0,0,W,H);const s=t/1000,R=Math.min(W,H)*(.2+.1*p),cx=W/2,cy=H*(1.1-.76*p),hz=H*.8,ay=s*.12+p*4,ax=.35-p*.5,cA=Math.cos(ay),sA=Math.sin(ay),cX=Math.cos(ax),sX=Math.sin(ax),loose=(1-p)*(1-p)*.9;
+  const g=c.createRadialGradient(cx,cy,0,cx,cy,R*2.6);g.addColorStop(0,cols[0]+"88");g.addColorStop(1,cols[0]+"00");c.fillStyle=g;c.fillRect(0,0,W,H);
+  for(const b of ball){const k=1+loose*b[3];let x=b[0]*k,y=b[1]*k,z=b[2]*k;const x1=x*cA+z*sA,z1=z*cA-x*sA,y1=y*cX-z1*sX,z2=z1*cX+y*sX,f=2.6/(2.6+z2);const sy=cy+y1*R*f;if(sy>hz+H*.2*p+30&&p<.6)continue;c.globalAlpha=Math.max(.12,Math.min(1,.62-z2*.42));c.fillStyle=cols[b[4]];const q=2.3*f;c.fillRect(cx+x1*R*f,sy,q,q)}
+  c.fillStyle=cols[1];for(const w of sea){const d=1/(.55+w[1]),wave=Math.sin(w[0]*2+s*.7+p*9)*Math.cos(w[1]*2.2+s*.5);c.globalAlpha=Math.min(.6,.22*d);c.fillRect(cx+w[0]*W*.3*d,hz+H*.2*(d-.25)*.75+wave*9*d,1.8*d,1.8*d)}
+  c.globalAlpha=1};
+ const frame=t=>{raf=0;if(t-last>30){const m=scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight);want=Math.min(1,Math.max(0,m));p+=(want-p)*.12;last=t;draw(t)}if(!document.hidden)raf=requestAnimationFrame(frame)};
+ const go=()=>{cancelAnimationFrame(raf);raf=0;if(calmMotion.matches){p=.62;draw(0)}else raf=requestAnimationFrame(frame)};
+ addEventListener("resize",size);document.addEventListener("visibilitychange",()=>{if(!document.hidden)go()});calmMotion.addEventListener?.("change",go);
+ return{colors(a,b,d){cols=[a,b,d];if(calmMotion.matches)go()},size}})();
 
-  /* ---- build every shape for today's theme and weather ---- */
-  function build(T, weather, night){
-    const ids=[...document.querySelectorAll("[data-scene]")].map(e=>e.id).join(), same = theme===T && order===ids && sets.length; order=ids; goal=null; theme=T; wx=weather; measure();
-    if (!same) {
-      const old=cloud.geometry, ge=cloud.geometry=new X.BufferGeometry(), done={}; sets.forEach((s,i)=>Object.keys(s).forEach(k=>{ if(s[k].isBufferAttribute) old.setAttribute("x"+k+i,s[k]); })); old.dispose();
-      let turn=0; const n=T.bits.length;
-      sets = marks.map(e=>{
-        let key=e.name; if(key==="holiday"){ key=T.shapes[turn%T.shapes.length]; const seen=T.shapes.indexOf(key)!==turn%T.shapes.length||turn>=T.shapes.length; e.mix=seen?turn:0; turn++; }
-        if (!DRAW[key] && !SHAPES[key]) key="star";
-        const id=key+"|"+(e.mix||0); if(done[id]) return done[id];
-        const j=(e.mix||0)+T.shapes.indexOf(key)+n, D=DRAW[key] ? DRAW[key](T) : fromShape(g(SHAPES[key](T.bits[j%n],T.bits[(j+1)%n])));
-        const p=new Float32Array(N*3), nn=new Float32Array(N*3), c=new Float32Array(N*3), min=new Float32Array(N).fill(-1);
-        const z=DRAW[key]&&key!=="dial"?.84:1;
-        D.forEach((d,i)=>{ p.set([d[0]*z,d[1]*z,d[2]*z],i*3); nn.set(d.slice(3,6),i*3); const l=key==="dial"?0:rnd(0,.28); c.set([d[6].r+(1-d[6].r)*l,d[6].g+(1-d[6].g)*l,d[6].b+(1-d[6].b)*l],i*3); if(d.length>7) min[i]=d[7]; });
-        return done[id]={p:new X.BufferAttribute(p,3),n:new X.BufferAttribute(nn,3),c:new X.BufferAttribute(c,3),min:new X.BufferAttribute(min,1),dial:key==="dial"};
-      });
-      ge.setAttribute("aSize",new X.BufferAttribute(size,1)); ge.setAttribute("aPh",new X.BufferAttribute(phase,1)); ge.setAttribute("aMin",sets[0].min); pair="";
-      Object.values(G).forEach(x=>x.dispose()); 
-    }
-    sky.traverse(o=>{ if(o.isPoints||o.isLineSegments) o.geometry.dispose(); if(o.material) o.material.dispose(); }); sky.clear(); anim=[];
-    const few=small?.5:1;
-    dust(small?90:240);
-    if (wx==="snow") drops(480*few|0, new X.PointsMaterial({map:tDot,color:"#e6ecff",size:.1,transparent:true,depthWrite:false,opacity:.8,blending:X.AdditiveBlending}), .75, .35);
-    if (wx==="rain") rain(420*few|0, "#8fa9ff");
-    if (wx==="cloudy"||wx==="rain"||wx==="snow") clouds(wx==="cloudy"?10:6, "#8d9cc8", wx==="cloudy"?.3:.2, 1.05);
-    if (wx==="fog") clouds(13, "#8d9cc8", .2, -.15);
-    if (wx==="clear") night ? stars() : sunshine();
-    if (T.party && !T.quiet) confetti(T.bits, 110*few|0);
-    wake();
-  }
+/* ================= MINUTE BAR ================= */
+const links=[...document.querySelectorAll("#bar a")],spots=links.map(a=>document.querySelector(a.getAttribute("href")));let cur=-1;
+const mark=()=>{let i=0;spots.forEach((s,k)=>{if(s.getBoundingClientRect().top<innerHeight*.45)i=k});if(scrollY+innerHeight>=document.documentElement.scrollHeight-4)i=spots.length-1;if(i===cur)return;cur=i;links.forEach((a,k)=>k===i?a.setAttribute("aria-current","step"):a.removeAttribute("aria-current"));const o=$("bar").querySelector("ol");o.scrollLeft=links[i].offsetLeft-o.offsetLeft-o.clientWidth/2+links[i].offsetWidth/2};
+addEventListener("scroll",mark,{passive:true});
 
-  /* ---- weather ---- */
-  function field(n){ const p=new Float32Array(n*3); for(let i=0;i<n;i++){ p[i*3]=rnd(-1,1)*halfW*1.5; p[i*3+1]=rnd(-1,1)*half*1.5; p[i*3+2]=rnd(-5,3); } return p; }
-  const pointsOf = (p,ma,c) => { const ge=new X.BufferGeometry(); ge.setAttribute("position",new X.BufferAttribute(p,3)); if(c) ge.setAttribute("color",new X.BufferAttribute(c,3)); const o=new X.Points(ge,ma); o.frustumCulled=false; sky.add(o); return ge.attributes.position; };
-  const glow = (color,sz,opacity) => new X.PointsMaterial({map:tDot,color,size:sz,transparent:true,depthWrite:false,opacity,blending:X.AdditiveBlending});
-  function dust(n){ const p=field(n); for(let i=0;i<n;i++) p[i*3+2]=rnd(-9,0); pointsOf(p,glow("#99adff",.05,.5)); }
-  function drops(n,material,speed,sway){
-    const p=field(n), v=Float32Array.from({length:n},()=>rnd(.6,1.4)), at=pointsOf(p,material);
-    anim.push((dt,t)=>{ for(let i=0;i<n;i++){ p[i*3+1]-=v[i]*speed*dt; p[i*3]+=Math.sin(t*.8+i)*sway*dt; if(p[i*3+1]<-half*1.5) p[i*3+1]=half*1.5; } at.needsUpdate=true; });
-  }
-  function rain(n,color){
-    const ge=new X.BufferGeometry(), a=field(n), p=new Float32Array(n*6), v=Float32Array.from({length:n},()=>rnd(6,10)); ge.setAttribute("position",new X.BufferAttribute(p,3));
-    const o=new X.LineSegments(ge,new X.LineBasicMaterial({color,transparent:true,opacity:.42,depthWrite:false,blending:X.AdditiveBlending})); o.frustumCulled=false; sky.add(o);
-    const f=dt=>{ for(let i=0;i<n;i++){ const j=i*3, x=a[j], z=a[j+2]; a[j+1]-=v[i]*dt; if(a[j+1]<-half*1.5) a[j+1]=half*1.5; const y=a[j+1], q=i*6; p[q]=x; p[q+1]=y; p[q+2]=z; p[q+3]=x+.03; p[q+4]=y+.36; p[q+5]=z; } ge.attributes.position.needsUpdate=true; }; f(0); anim.push(f);
-  }
-  function clouds(n,color,opacity,level){
-    for(let i=0;i<n;i++){ const o=new X.Sprite(new X.SpriteMaterial({map:tCloud,color,transparent:true,opacity:opacity*rnd(.6,1),depthWrite:false})), s=rnd(2.8,5.4); o.scale.set(s,s/2,1); o.position.set((i/n*2-1)*halfW*1.6, half*(level>0?rnd(.62,1.02):rnd(-.9,.9)), rnd(-4,-1)); sky.add(o); const v=rnd(.05,.16); anim.push(dt=>{ o.position.x+=v*dt; if(o.position.x>halfW*2) o.position.x=-halfW*2; }); }
-  }
-  function sunshine(){
-    [[9,.3],[3.2,.55]].forEach(([s,opacity])=>{ const o=new X.Sprite(new X.SpriteMaterial({map:tSoft,color:"#ffc56e",transparent:true,opacity:opacity*(theme.quiet?.5:1),depthWrite:false,blending:X.AdditiveBlending})); o.scale.set(s,s,1); o.position.set(-halfW*1.2,half*1.25,-3); sky.add(o); });
-  }
-  function stars(){
-    const n=260, p=field(n); for(let i=0;i<n;i++) p[i*3+2]=-5; const ma=glow("#ffffff",.085,.8); pointsOf(p,ma); anim.push((dt,t)=>{ ma.opacity=.75+Math.sin(t*.7)*.2; });
-  }
-  function confetti(colors,n){
-    const p=field(n), c=new Float32Array(n*3), col=new X.Color(); for(let i=0;i<n;i++) col.set(colors[i%colors.length]).toArray(c,i*3);
-    const at=pointsOf(p,new X.PointsMaterial({size:.075,vertexColors:true,transparent:true,opacity:.85}),c);
-    anim.push((dt,t)=>{ for(let i=0;i<n;i++){ p[i*3+1]-=(.35+i%5*.08)*dt; p[i*3]+=Math.sin(t*2+i)*.25*dt; if(p[i*3+1]<-half*1.5) p[i*3+1]=half*1.5; } at.needsUpdate=true; });
-  }
-
-  /* ---- each frame ---- */
-  const ease = x => { x=Math.min(1,Math.max(0,(x-.2)/.6)); return x*x*x*(x*(x*6-15)+10); }, M4=new X.Matrix4(), EU=new X.Euler();
-  let time=0, mx=0, my=0, gx=0, gy=0;
-  addEventListener("pointermove",e=>{ if(e.pointerType==="mouse"){ mx=e.clientX/innerWidth-.5; my=e.clientY/innerHeight-.5; } },{passive:true});
-  function aim(i,off,rot){                      /* where shape i sits, how big it is and which way it faces */
-    if(sets[i].dial){ off.set(home.x,home.y+scrollY*2*half/H,0); rot.identity(); return home.r; }
-    const still=state.still, v=theme.quiet?.2:.42; off.set(side.x,0,0);
-    EU.set(.1+(still?0:Math.sin(time*v*.7+i)*.07+gy*.25), still?-.3:Math.sin(time*v+i*1.7)*.5+gx*.5, 0); rot.setFromMatrix4(M4.makeRotationFromEuler(EU)); return side.u;
-  }
-  function draw(dt){
-    if(!sets.length) return;
-    const still=state.still; time+=dt; soft = still ? scrollY : soft+(scrollY-soft)*Math.min(1,dt*8); gx+=(mx-gx)*Math.min(1,dt*4); gy+=(my-gy)*Math.min(1,dt*4);
-    let i=0; while(i<marks.length-2 && soft>=marks[i+1].at) i++;
-    const j=Math.min(i+1,marks.length-1), f=i===j?0:(soft-marks[i].at)/(marks[j].at-marks[i].at), e=still?(f<.5?0:1):ease(f), A=sets[i], B=sets[j], ge=cloud.geometry;
-    if(pair!==i+"-"+j){ pair=i+"-"+j; ge.setAttribute("position",A.p); ge.setAttribute("pA",A.p); ge.setAttribute("nA",A.n); ge.setAttribute("cA",A.c); ge.setAttribute("pB",B.p); ge.setAttribute("nB",B.n); ge.setAttribute("cB",B.c); }
-    U.uSA.value=aim(i,U.uOA.value,U.uRA.value); U.uSB.value=aim(j,U.uOB.value,U.uRB.value);
-    U.uK.value=e; U.uT.value=time; U.uDA.value=A.dial?1:0; U.uDB.value=B.dial?1:0; U.uUsed.value=state.used==null?-1:state.used; U.uSec.value=still?-1:new Date().getSeconds();
-    const rest=narrow?.75:.95, d=(A.dial?1-e:0)+(B.dial?e:0); U.uOp.value=rest+(1-rest)*d; U.uDot.value=narrow?.85:Math.min(1.25,Math.max(.9,H/900)); U.uDot.value*=1+.3*(1-d);
-    globe.style.opacity=Math.max(0,1-d*1.6).toFixed(2);
-    if(goal){ const p=goal.set.p, a=p.array, g=goal.to; let far=0; for(let n=0;n<a.length;n++){ const v=g[n]-a[n]; if(Math.abs(v)>far) far=Math.abs(v); a[n]+=still?v:v*Math.min(1,dt*5); } p.needsUpdate=true; if(far<.004||still) goal=null; }
-    if(!still) anim.forEach(a=>a(dt,time));
-    R.render(S,cam);
-  }
-
-  /* ---- run only while it can be seen, and lower the detail if the device is slow ---- */
-  let raf=0, last=0, slowN=0;
-  function loop(now){ raf=0; const dt=Math.min(.05,Math.max(0,now-last)/1000); if(now-last>34) slowN++; else slowN=Math.max(0,slowN-1); last=now;
-    if(slowN>50){ slowN=0; if(quality>1){ quality=quality>1.3?1.3:1; W=0; measure(); } else cloud.geometry.setDrawRange(0,N*.55|0); }
-    draw(dt); if(!state.still&&!document.hidden&&!state.dim) raf=requestAnimationFrame(loop); }
-  function wake(){ measure(); if(state.still) { cancelAnimationFrame(raf); raf=0; draw(0); } else if(!raf){ last=performance.now(); raf=requestAnimationFrame(loop); } }
-  /* Move the dots into the next stretch */
-  function poseTo(i){ const n=marks.findIndex(m=>m.name==="stretch"); if(n<0||!sets[n]) return; const to=new Float32Array(N*3); figure(MOVES[i],theme).forEach((d,j)=>to.set([d[0]*.84,d[1]*.84,d[2]*.84],j*3)); goal={set:sets[n],to}; if(state.still) draw(0); }
-  document.addEventListener("visibilitychange",()=>{ if(!document.hidden) wake(); });
-  addEventListener("scroll",()=>{ if(state.still&&!raf) raf=requestAnimationFrame(()=>{ raf=0; draw(0); if(!state.still) wake(); }); },{passive:true});
-  let rt; const later=()=>{ clearTimeout(rt); rt=setTimeout(wake,120); };
-  addEventListener("resize",later); new ResizeObserver(later).observe(document.body);
-  setInterval(()=>{ if(state.still&&state.used!=null) draw(0); },15000);
-  canvas.addEventListener("webglcontextlost",e=>{ e.preventDefault(); canvas.classList.remove("on"); root.classList.remove("on3d"); });
-  canvas.addEventListener("webglcontextrestored",()=>location.reload());
-  await (document.fonts?document.fonts.ready:0);
-  soft=scrollY; build(THEMES[state.theme], pre.weather||state.weather, state.night);
-  window.scene3d={build,wake,draw,pose:poseTo};
-  canvas.classList.add("on"); root.classList.add("on3d"); root.classList.remove("waking");
+/* ================= START ================= */
+const daily=()=>{paint();theme(wx&&CODES(wx.current.weather_code)[1],place.lat);thisDay();news();weather()};
+sun.size();tick();setInterval(tick,1000);light();daily();mark();
+document.addEventListener("visibilitychange",()=>{if(document.hidden)return;tick();if(Date.now()-wxAt>18e5)weather();if($("pd").open&&pdT)keepOn()});
 }
 </script>
 </body>
